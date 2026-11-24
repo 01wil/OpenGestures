@@ -176,7 +176,7 @@ private struct GestureParameter: View {
             choice("Tap side", $draft.side, Gesture.Side.allCases) { $0.rawValue.capitalized }
         case .edgeSwipe, .edgeSlide:
             choice("Edge", $draft.edge, Gesture.Edge.allCases) { $0.rawValue.capitalized }
-        case .cornerTap:
+        case .cornerTap, .cornerForceClick:
             choice("Corner", $draft.corner, Gesture.Corner.allCases) { $0.title.capitalized }
         case .tap, .forceClick:
             EmptyView()

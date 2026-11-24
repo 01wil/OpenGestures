@@ -16,6 +16,7 @@ extension Gesture {
         case let .cornerTap(c): "Tap \(c.title) corner"
         case let .edgeSlide(e): "Slide along \(e.rawValue) edge"
         case let .forceClick(n): "\(n)-finger force click"
+        case let .cornerForceClick(c): "Force click \(c.title) corner"
         }
     }
 
@@ -30,6 +31,7 @@ extension Gesture {
         case let .cornerTap(c): "rectangle.inset.\(c.rawValue).filled"
         case let .edgeSlide(e): e == .left || e == .right ? "slider.vertical.3" : "slider.horizontal.3"
         case .forceClick: "hand.tap.fill"
+        case let .cornerForceClick(c): "rectangle.inset.\(c.rawValue).filled"
         }
     }
 }

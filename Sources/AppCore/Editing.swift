@@ -4,7 +4,7 @@ import Config
 import Model
 
 public enum GestureKind: String, CaseIterable, Sendable {
-    case swipe, tap, pinch, rotate, tipTap, edgeSwipe, cornerTap, edgeSlide, forceClick
+    case swipe, tap, pinch, rotate, tipTap, edgeSwipe, cornerTap, edgeSlide, forceClick, cornerForceClick
 
     public var title: String {
         switch self {
@@ -17,6 +17,7 @@ public enum GestureKind: String, CaseIterable, Sendable {
         case .cornerTap: "Corner tap"
         case .edgeSlide: "Slide along edge"
         case .forceClick: "Force click"
+        case .cornerForceClick: "Corner force click"
         }
     }
 
@@ -53,6 +54,7 @@ public struct GestureDraft: Equatable, Sendable {
         case let .cornerTap(c): (kind, corner) = (.cornerTap, c)
         case let .edgeSlide(e): (kind, edge) = (.edgeSlide, e)
         case let .forceClick(n): (kind, fingers) = (.forceClick, n)
+        case let .cornerForceClick(c): (kind, corner) = (.cornerForceClick, c)
         }
     }
 
@@ -68,6 +70,7 @@ public struct GestureDraft: Equatable, Sendable {
         case .cornerTap: .cornerTap(corner: corner)
         case .edgeSlide: .edgeSlide(edge: edge)
         case .forceClick: .forceClick(fingers: n)
+        case .cornerForceClick: .cornerForceClick(corner: corner)
         }
     }
 
@@ -81,6 +84,7 @@ public struct GestureDraft: Equatable, Sendable {
         + Gesture.Corner.allCases.map { Gesture.cornerTap(corner: $0) }
         + Gesture.Edge.allCases.map { Gesture.edgeSlide(edge: $0) }
         + Gesture.forceClickFingers.map { Gesture.forceClick(fingers: $0) }
+        + Gesture.Corner.allCases.map { Gesture.cornerForceClick(corner: $0) }
 }
 
 extension Configuration {

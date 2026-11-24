@@ -57,9 +57,13 @@ public final class GestureRecognizer {
     /// Fingers on the trackpad now, palms and unconfirmed contacts not counted.
     public var fingersDown: Int { positions.count }
 
-    /// Something outside the recogniser (a force click) claimed this touch: nothing fires until all fingers lift.
-    public func claimTouch() {
+    /// macOS reported a force click: which one it is for the fingers down now, or nil with none down. The touch
+    /// is claimed, so nothing else fires until all fingers lift (the press is not also a tap).
+    public func forceClick() -> Gesture? {
+        guard !positions.isEmpty else { return nil }
         session?.done = true
+        if positions.count == 1, let p = positions.values.first, let c = corner(p, zone: tuning.cornerForceZone) { return .cornerForceClick(corner: c) }
+        return .forceClick(fingers: min(positions.count, Gesture.forceClickFingers.upperBound))
     }
 
     public func reset() {
@@ -207,8 +211,8 @@ public final class GestureRecognizer {
         return tapper.start.x < restNow.x ? .left : .right
     }
 
-    private func corner(_ p: Point) -> Gesture.Corner? {
-        let z = tuning.cornerZone
+    private func corner(_ p: Point, zone: Double? = nil) -> Gesture.Corner? {
+        let z = zone ?? tuning.cornerZone
         switch (p.x <= z, p.x >= 1 - z, p.y <= z, p.y >= 1 - z) {
         case (true, _, _, true): return .topLeft
         case (_, true, _, true): return .topRight

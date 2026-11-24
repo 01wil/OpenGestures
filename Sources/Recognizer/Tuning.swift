@@ -42,6 +42,8 @@ public struct Tuning: Sendable, Equatable {
     let tapMinDuration = 0.01
     let tapMaxMove = 0.03
     let cornerZone = 0.10
+    /// A hard press lands further in than a tap: recorded corner presses sat at 0.05-0.10 from the edges.
+    let cornerForceZone = 0.15
 
     /// A TipTap's resting finger has been down this long, moving at most `restMaxMove`, when the tapping finger lands.
     let restTime = 0.15

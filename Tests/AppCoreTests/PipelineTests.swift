@@ -59,6 +59,22 @@ func fourFingerSwipeLeft() -> [TouchFrame] {
         #expect(p.forceClick() == nil)
     }
 
+    @Test func oneFingerInACornerIsACornerForceClick() {
+        func pressed(at x: Float, _ y: Float) -> GestureEvent? {
+            let p = GesturePipeline()
+            for t in stride(from: 0.0, through: 0.2, by: 1 / 90) {
+                _ = p.process(device: 1, frame: TouchFrame(timestamp: t, touches: [Touch(id: 1, x: x, y: y)]))
+            }
+            return p.forceClick()
+        }
+        #expect(pressed(at: 0.97, 0.03) == GestureEvent(.cornerForceClick(corner: .bottomRight)))
+        #expect(pressed(at: 0.03, 0.97) == GestureEvent(.cornerForceClick(corner: .topLeft)))
+        // Where a real top-right press landed, outside the tap corner zone.
+        #expect(pressed(at: 0.978, 0.88) == GestureEvent(.cornerForceClick(corner: .topRight)))
+        #expect(pressed(at: 0.2, 0.03) == GestureEvent(.forceClick(fingers: 1)))
+        #expect(pressed(at: 0.5, 0.5) == GestureEvent(.forceClick(fingers: 1)))
+    }
+
     @Test func forceClickIsNotAlsoATap() {
         let p = GesturePipeline()
         let press = threeFingersDown(until: 0.12)

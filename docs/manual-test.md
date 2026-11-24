@@ -44,6 +44,7 @@ Add a binding for each in the settings window, with any gesture you like, and fi
 - [ ] Adjust: an edge slide changes volume or brightness while you move, and stops when you lift.
 - [ ] Each remaining gesture type (tap, pinch, rotate, TipTap, edge swipe, corner tap) triggers a binding.
 - [ ] Force click: bind a 3-finger force click to ⌘⇥. A hard press with three fingers switches to the previous app, a normal 3-finger click does not, and a binding for a 3-finger tap does not fire as well.
+- [ ] Corner force click: bind a bottom-right corner force click. A hard press with one finger in that corner fires it; a hard press in the middle does not, and a corner tap binding for the same corner does not fire as well.
 
 ## Modifiers and per-app bindings
 

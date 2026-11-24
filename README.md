@@ -52,6 +52,8 @@ cornertap.<topleft|topright|bottomleft|bottomright>
                                    one finger taps in a corner
 edgeslide.<left|right|top|bottom>  one finger slides along an edge (continuous)
 forceclick.<1-5>                   press harder than a click with 1 to 5 fingers
+cornerforceclick.<topleft|topright|bottomleft|bottomright>
+                                   one finger force clicks in a corner
 ```
 
 An edge slide reports a value while you move, so it only pairs with the adjust action (volume or brightness). Every other gesture fires once.
@@ -321,6 +323,7 @@ OpenGestures makes no network connections and collects no telemetry. It needs on
 0.2.0 (2026-11-24)
 
 - New gesture: force click with 1 to 5 fingers (`forceclick.<n>`). Press harder than a normal click to trigger it. Thanks to the Reddit user who asked for it.
+- New gesture: force click in a corner of the trackpad with one finger (`cornerforceclick.<corner>`). The corner area is a little larger than for corner taps, because a hard press lands further in. A one-finger force click anywhere else is still `forceclick.1`.
 - Fix: with the menu bar icon hidden, the settings window opened after every restart. Starting at login now stays in the background. Opening the app by hand still shows the window.
 
 0.1.0 (2026-11-21)

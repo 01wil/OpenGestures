@@ -16,6 +16,8 @@ public enum Gesture: Hashable, Sendable {
     case edgeSlide(edge: Edge)
     /// The trackpad pressed past the normal click (Force Touch trackpads), with this many fingers on it.
     case forceClick(fingers: Int)
+    /// One finger force clicks inside a corner.
+    case cornerForceClick(corner: Corner)
 
     public enum Direction: String, Sendable, CaseIterable { case left, right, up, down }
     public enum PinchDirection: String, Sendable, CaseIterable { case pinchIn = "in", pinchOut = "out" }
@@ -47,6 +49,7 @@ public enum Gesture: Hashable, Sendable {
         case let .cornerTap(c): "cornertap.\(c.rawValue)"
         case let .edgeSlide(e): "edgeslide.\(e.rawValue)"
         case let .forceClick(n): "forceclick.\(n)"
+        case let .cornerForceClick(c): "cornerforceclick.\(c.rawValue)"
         }
     }
 
@@ -83,6 +86,9 @@ public enum Gesture: Hashable, Sendable {
         case ("forceclick", 2):
             guard let n = fingers(p[1], Self.forceClickFingers) else { return nil }
             self = .forceClick(fingers: n)
+        case ("cornerforceclick", 2):
+            guard let c = Corner(rawValue: p[1]) else { return nil }
+            self = .cornerForceClick(corner: c)
         default:
             return nil
         }
