@@ -15,9 +15,13 @@ public struct Tuning: Sendable, Equatable {
     /// Contacts larger than this (`Touch.size`) are treated as a resting palm or thumb and ignored.
     public var palmSize: Float
 
-    public init(sensitivity: Double = 0.5, palmSize: Float = 2) {
+    /// Size of a corner as a fraction of the trackpad, for corner taps. Settings offer 0.05...0.20.
+    public var cornerSize: Double
+
+    public init(sensitivity: Double = 0.5, palmSize: Float = 2, cornerSize: Double = 0.10) {
         self.sensitivity = sensitivity
         self.palmSize = palmSize
+        self.cornerSize = cornerSize
     }
 
     /// 2 at sensitivity 0, 1 at 0.5, 0.5 at 1; multiplies every movement threshold.
@@ -41,9 +45,9 @@ public struct Tuning: Sendable, Equatable {
     /// Shorter contacts are sensor noise; a light real tap touches for 16 ms.
     let tapMinDuration = 0.01
     let tapMaxMove = 0.03
-    let cornerZone = 0.10
+    var cornerZone: Double { min(max(cornerSize, 0.05), 0.20) }
     /// A hard press lands further in than a tap: recorded corner presses sat at 0.05-0.10 from the edges.
-    let cornerForceZone = 0.15
+    var cornerForceZone: Double { cornerZone * 1.5 }
 
     /// A second tap starting this soon after the first one ends makes a double tap.
     let doubleTapGap = 0.3

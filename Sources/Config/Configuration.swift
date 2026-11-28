@@ -9,15 +9,32 @@ public struct Settings: Codable, Equatable, Sendable {
     public var launchAtLogin: Bool
     /// 0...1, higher recognises gestures from smaller movements.
     public var sensitivity: Double
+    /// Corner size for corner gestures, a fraction of the trackpad (0.05...0.20).
+    public var cornerSize: Double
+    /// Keep apps from also scrolling or swiping while a gesture of three or more fingers is on the trackpad.
+    public var blockAppResponses: Bool
+    /// Look for a new version once a day.
+    public var checkForUpdates: Bool
+    /// Open the editor with every detail shown instead of the sentence.
+    public var alwaysShowDetails: Bool
 
-    public init(enabled: Bool = true, showMenuBarIcon: Bool = true, launchAtLogin: Bool = false, sensitivity: Double = 0.5) {
+    public init(enabled: Bool = true, showMenuBarIcon: Bool = true, launchAtLogin: Bool = false, sensitivity: Double = 0.5,
+                cornerSize: Double = 0.10, blockAppResponses: Bool = true, checkForUpdates: Bool = true, alwaysShowDetails: Bool = false) {
         self.enabled = enabled
         self.showMenuBarIcon = showMenuBarIcon
         self.launchAtLogin = launchAtLogin
         self.sensitivity = sensitivity
+        self.cornerSize = cornerSize
+        self.blockAppResponses = blockAppResponses
+        self.checkForUpdates = checkForUpdates
+        self.alwaysShowDetails = alwaysShowDetails
     }
 
-    private enum CodingKeys: String, CodingKey { case enabled, showMenuBarIcon, launchAtLogin, sensitivity }
+    public static let cornerSizes = 0.05...0.20
+
+    private enum CodingKeys: String, CodingKey {
+        case enabled, showMenuBarIcon, launchAtLogin, sensitivity, cornerSize, blockAppResponses, checkForUpdates, alwaysShowDetails
+    }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -26,6 +43,10 @@ public struct Settings: Codable, Equatable, Sendable {
         showMenuBarIcon = try c.decodeIfPresent(Bool.self, forKey: .showMenuBarIcon) ?? d.showMenuBarIcon
         launchAtLogin = try c.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? d.launchAtLogin
         sensitivity = try c.decodeIfPresent(Double.self, forKey: .sensitivity) ?? d.sensitivity
+        cornerSize = try c.decodeIfPresent(Double.self, forKey: .cornerSize) ?? d.cornerSize
+        blockAppResponses = try c.decodeIfPresent(Bool.self, forKey: .blockAppResponses) ?? d.blockAppResponses
+        checkForUpdates = try c.decodeIfPresent(Bool.self, forKey: .checkForUpdates) ?? d.checkForUpdates
+        alwaysShowDetails = try c.decodeIfPresent(Bool.self, forKey: .alwaysShowDetails) ?? d.alwaysShowDetails
     }
 }
 

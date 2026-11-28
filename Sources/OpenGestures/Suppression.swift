@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import AppCore
+import CoreGraphics
+import Foundation
+
+/// Keeps apps from also scrolling, zooming or swiping between pages while a gesture OpenGestures claimed is on
+/// the trackpad. One active tap at the HID level, on its own thread, switched on only while armed: the rest of
+/// the time it is out of the event path, so pointing and scrolling never wait on OpenGestures.
+final class Suppression: @unchecked Sendable {
+    private var tap: CFMachPort?
+    private var filter = ScrollFilter()
+    private var armed = false
+    private var disarmTimer: CFRunLoopTimer?
+    private var runLoop: CFRunLoop?
+    /// Read on the multitouch thread to avoid hopping threads on every frame.
+    private let lock = NSLock()
+    private var wantedArmed = false
+
+    /// Tags events OpenGestures posts itself, so they always pass.
+    static let ownEventTag: Int64 = 0x4F47
+
+    init() {
+        let ready = DispatchSemaphore(value: 0)
+        let thread = Thread { [weak self] in
+            self?.runLoop = CFRunLoopGetCurrent()
+            ready.signal()
+            // A run loop with no sources returns at once; a timer far in the future keeps it alive.
+            let keepAlive = CFRunLoopTimerCreateWithHandler(nil, .greatestFiniteMagnitude, 0, 0, 0) { _ in }
+            CFRunLoopAddTimer(CFRunLoopGetCurrent(), keepAlive, .commonModes)
+            CFRunLoopRun()
+        }
+        thread.qualityOfService = .userInteractive
+        thread.name = "OpenGestures.suppression"
+        thread.start()
+        ready.wait()
+    }
+
+    /// From the multitouch thread on every frame; acts only when the state changes. Lifting keeps the tap on a
+    /// little longer to swallow the momentum scroll that follows a claimed gesture.
+    func update(claimed: Bool, fingersDown: Bool) {
+        let change: Bool? = lock.withLock {
+            if claimed, !wantedArmed { wantedArmed = true; return true }
+            if wantedArmed, !fingersDown { wantedArmed = false; return false }
+            return nil
+        }
+        guard let change else { return }
+        perform { [self] in change ? arm() : lifted() }
+    }
+
+    /// Accessibility arrived or went: a tap created without it gets no events.
+    func reset() {
+        perform { [self] in
+            disarm()
+            if let tap { CFMachPortInvalidate(tap) }
+            tap = nil
+        }
+    }
+
+    private func perform(_ body: @escaping () -> Void) {
+        guard let runLoop else { return }
+        CFRunLoopPerformBlock(runLoop, CFRunLoopMode.commonModes.rawValue, body)
+        CFRunLoopWakeUp(runLoop)
+    }
+
+    private func arm() {
+        cancelDisarm()
+        guard !armed else { return }
+        if tap == nil { install() }
+        guard let tap else { return }
+        armed = true
+        filter = ScrollFilter()
+        CGEvent.tapEnable(tap: tap, enable: true)
+    }
+
+    private func lifted() {
+        guard armed else { return }
+        filter.fingersLifted()
+        cancelDisarm()
+        let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + 1.5, 0, 0, 0) { [weak self] _ in self?.disarm() }
+        disarmTimer = timer
+        CFRunLoopAddTimer(runLoop, timer, .commonModes)
+    }
+
+    private func disarm() {
+        cancelDisarm()
+        guard armed else { return }
+        armed = false
+        tap.map { CGEvent.tapEnable(tap: $0, enable: false) }
+    }
+
+    private func cancelDisarm() {
+        if let disarmTimer { CFRunLoopTimerInvalidate(disarmTimer) }
+        disarmTimer = nil
+    }
+
+    private func install() {
+        // rotate, scrollWheel, gesture, magnify, swipe, smartMagnify
+        let types: [UInt64] = [18, 22, 29, 30, 31, 32]
+        let mask = types.reduce(CGEventMask(0)) { $0 | (CGEventMask(1) << $1) }
+        let callback: CGEventTapCallBack = { _, type, event, info in
+            guard let info else { return Unmanaged.passUnretained(event) }
+            return Unmanaged<Suppression>.fromOpaque(info).takeUnretainedValue().handle(type, event)
+        }
+        guard let port = CGEvent.tapCreate(tap: .cghidEventTap, place: .headInsertEventTap, options: .defaultTap,
+                                           eventsOfInterest: mask, callback: callback,
+                                           userInfo: Unmanaged.passUnretained(self).toOpaque()) else {
+            log.info("app response blocking unavailable until Accessibility is granted")
+            return
+        }
+        CGEvent.tapEnable(tap: port, enable: false)
+        CFRunLoopAddSource(runLoop, CFMachPortCreateRunLoopSource(nil, port, 0), .commonModes)
+        tap = port
+    }
+
+    /// On the tap thread. Reads integer fields only; converting to NSEvent here would be too slow.
+    private func handle(_ type: CGEventType, _ event: CGEvent) -> Unmanaged<CGEvent>? {
+        let pass = Unmanaged.passUnretained(event)
+        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            log.info("app response blocking was switched off by macOS; this gesture may also reach the app")
+            disarm()
+            return pass
+        }
+        guard armed, event.getIntegerValueField(.eventSourceUserData) != Self.ownEventTag else { return pass }
+        let verdict: ScrollFilter.Verdict = switch type.rawValue {
+        case 22:
+            filter.scroll(phase: event.getIntegerValueField(.scrollWheelEventScrollPhase),
+                          momentum: event.getIntegerValueField(.scrollWheelEventMomentumPhase),
+                          continuous: event.getIntegerValueField(.scrollWheelEventIsContinuous) != 0)
+        case 29:
+            // Field 110 is the gesture subtype (undocumented).
+            filter.gesture(subtype: event.getIntegerValueField(CGEventField(rawValue: 110)!))
+        default:
+            .drop
+        }
+        switch verdict {
+        case .pass: return pass
+        case .drop: return nil
+        case .passAndDisarm:
+            disarm()
+            return pass
+        case .passZeroed:
+            for f: CGEventField in [.scrollWheelEventDeltaAxis1, .scrollWheelEventDeltaAxis2,
+                                    .scrollWheelEventFixedPtDeltaAxis1, .scrollWheelEventFixedPtDeltaAxis2,
+                                    .scrollWheelEventPointDeltaAxis1, .scrollWheelEventPointDeltaAxis2] {
+                event.setIntegerValueField(f, value: 0)
+            }
+            return pass
+        }
+    }
+}
+
+/// Holds the pointer still for the length of an edge slide. Every way out releases it, and launch releases it
+/// unconditionally in case the app died mid-slide.
+@MainActor
+final class PointerFreeze {
+    private(set) var isFrozen = false
+
+    static func releaseAtLaunch() { CGAssociateMouseAndMouseCursorPosition(1) }
+
+    func freeze() {
+        guard !isFrozen else { return }
+        isFrozen = true
+        CGAssociateMouseAndMouseCursorPosition(0)
+    }
+
+    func release() {
+        guard isFrozen else { return }
+        isFrozen = false
+        CGAssociateMouseAndMouseCursorPosition(1)
+    }
+}

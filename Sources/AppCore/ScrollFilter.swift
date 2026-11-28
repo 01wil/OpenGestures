@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+/// Pure: what the suppression tap does with one event while a claimed gesture is under way. Values are the raw
+/// CGEvent fields, so this can be tested without a window server.
+public struct ScrollFilter: Sendable {
+    public enum Verdict: Equatable, Sendable {
+        case pass
+        case drop
+        /// Pass with the scroll deltas set to zero, so an app that saw a scroll begin also sees it end.
+        case passZeroed
+        /// A new scroll started after the fingers lifted: the gesture is over, stop filtering and pass.
+        case passAndDisarm
+    }
+
+    // CGScrollPhase and CGMomentumScrollPhase raw values.
+    static let began: Int64 = 1, changed: Int64 = 2, ended: Int64 = 4, cancelled: Int64 = 8, mayBegin: Int64 = 128
+    static let momentumEnd: Int64 = 3
+
+    /// Gesture-event subtypes apps act on: rotate, magnify, navigation swipe, smart zoom. Touches and pressure pass.
+    static let droppedSubtypes: Set<Int64> = [5, 8, 16, 22]
+
+    private var swallowMomentum = false
+    /// All fingers are off the trackpad; only the momentum of the claimed gesture is still being swallowed.
+    private var lifted = false
+
+    public init() {}
+
+    public mutating func fingersLifted() { lifted = true }
+
+    public mutating func scroll(phase: Int64, momentum: Int64, continuous: Bool) -> Verdict {
+        guard continuous else { return .pass }
+        if momentum != 0 {
+            guard swallowMomentum else { return .pass }
+            if momentum == Self.momentumEnd { swallowMomentum = false }
+            return .drop
+        }
+        if lifted, phase == Self.began || phase == Self.mayBegin { return .passAndDisarm }
+        switch phase {
+        case Self.changed: return .drop
+        case Self.ended:
+            swallowMomentum = true
+            return .passZeroed
+        case Self.cancelled:
+            swallowMomentum = false
+            return .passZeroed
+        default: return .passZeroed
+        }
+    }
+
+    public func gesture(subtype: Int64) -> Verdict {
+        Self.droppedSubtypes.contains(subtype) ? .drop : .pass
+    }
+}

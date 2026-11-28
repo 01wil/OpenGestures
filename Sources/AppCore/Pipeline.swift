@@ -19,11 +19,17 @@ public final class GesturePipeline: @unchecked Sendable {
         self.tuning = tuning
     }
 
-    public func setSensitivity(_ sensitivity: Double) {
+    public func setSensitivity(_ sensitivity: Double, cornerSize: Double = 0.10) {
         lock.withLock {
             tuning.sensitivity = sensitivity
+            tuning.cornerSize = cornerSize
             for r in recognizers.values { r.tuning = tuning }
         }
+    }
+
+    /// The most fingers down on any trackpad right now.
+    public var fingersDown: Int {
+        lock.withLock { recognizers.values.map(\.fingersDown).max() ?? 0 }
     }
 
     public func process(device: Int, frame: TouchFrame) -> [GestureEvent] {

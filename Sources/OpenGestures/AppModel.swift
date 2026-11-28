@@ -120,7 +120,7 @@ final class AppModel {
         config = c
         pending = ActionApproval.pending(c.bindings, approved: approvals.load())
         let waiting = Set(pending.map(\.id))
-        engine.configure(bindings: c.bindings.filter { !waiting.contains($0.id) }, enabled: c.settings.enabled, sensitivity: c.settings.sensitivity)
+        engine.configure(bindings: c.bindings.filter { !waiting.contains($0.id) }, settings: c.settings)
         loginItem?.sync(wanted: c.settings.launchAtLogin)
     }
 

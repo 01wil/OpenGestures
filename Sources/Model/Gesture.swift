@@ -47,6 +47,16 @@ public enum Gesture: Hashable, Sendable {
     public static let clickFingers = 3...5
     public static let forceSwipeFingers = 1...5
 
+    /// Fingers on the trackpad while the gesture happens.
+    public var fingers: Int {
+        switch self {
+        case let .swipe(n, _), let .tap(n), let .doubleTap(n), let .hold(n), let .click(n), let .pinch(n, _),
+             let .forceClick(n), let .forceSwipe(n, _): n
+        case .rotate, .tipTap: 2
+        case .edgeSwipe, .cornerTap, .edgeSlide, .cornerForceClick: 1
+        }
+    }
+
     public var isContinuous: Bool {
         if case .edgeSlide = self { return true }
         return false

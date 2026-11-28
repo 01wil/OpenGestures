@@ -3,6 +3,7 @@
 import Actions
 import AppCore
 import AppKit
+import Config
 import IOKit
 import Model
 import MultitouchBridge
@@ -19,6 +20,10 @@ final class Engine {
         Task { @MainActor in self?.report(error.message, error.kind) }
     })
     private var bindings: [Binding] = []
+    private let suppression = Suppression()
+    private let freeze = PointerFreeze()
+    /// Shared with the multitouch thread.
+    private let touchState = TouchState()
     private var taps = TapArbiter<Modifiers>()
     private var tapTimer: DispatchWorkItem?
     private var enabled = false
@@ -36,7 +41,11 @@ final class Engine {
     }
 
     func start() {
+        PointerFreeze.releaseAtLaunch()
         windows.start()
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { self.freeze.release() }
+        }
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { self.restartSoon() }
         }
@@ -47,6 +56,7 @@ final class Engine {
     /// Accessibility was just granted: the window tracker needs AX to follow focus.
     func accessibilityGranted() {
         windows.restart()
+        suppression.reset()
         // A tap created before access was granted gets no events, so make a new one.
         if running {
             stopPressureTap()
@@ -54,11 +64,14 @@ final class Engine {
         }
     }
 
-    func configure(bindings: [Binding], enabled: Bool, sensitivity: Double) {
+    func configure(bindings: [Binding], settings: Settings) {
         self.bindings = bindings
-        self.enabled = enabled
-        pipeline.setSensitivity(sensitivity)
+        self.enabled = settings.enabled
+        pipeline.setSensitivity(settings.sensitivity, cornerSize: settings.cornerSize)
         updateWants()
+        // Finger counts that claim the touch from apps: three or more, used by an enabled binding.
+        touchState.setClaimedCounts(settings.blockAppResponses
+            ? Set(bindings.filter(\.enabled).map(\.gesture.fingers).filter { $0 >= 3 }) : [])
         updateRunning()
     }
 
@@ -114,9 +127,14 @@ final class Engine {
         guard wanted != running else { return }
         running = wanted
         if wanted {
-            let pipeline = pipeline
+            let pipeline = pipeline, suppression = suppression, touchState = touchState
             MultitouchBridge.shared.start(perDevice: { device, frame in
                 let events = pipeline.process(device: device, frame: frame)
+                let n = pipeline.fingersDown
+                suppression.update(claimed: touchState.claims(n), fingersDown: n > 0)
+                if touchState.fingersChanged(to: n) {
+                    DispatchQueue.main.async { MainActor.assumeIsolated { self.fingersChanged(n) } }
+                }
                 guard !events.isEmpty else { return }
                 let modifiers = Modifiers(CGEventSource.flagsState(.combinedSessionState))
                 DispatchQueue.main.async {
@@ -127,6 +145,7 @@ final class Engine {
             startPressureTap()
         } else {
             stopPressureTap()
+            freeze.release()
             rescans.cancel()
             MultitouchBridge.shared.stop()
             pipeline.reset()
@@ -159,10 +178,29 @@ final class Engine {
             }
             switch dispatch {
             case let .run(action)?: runner.run(action)
-            case let .adjust(target, delta)?: runner.adjust(target, delta: delta)
+            case let .adjust(target, delta)?:
+                if keepsPointerStill(event.gesture, modifiers: modifiers, app: app) { holdPointer() }
+                runner.adjust(target, delta: delta)
             case nil: break
             }
         }
+    }
+
+    // MARK: Pointer
+
+    private func keepsPointerStill(_ gesture: Gesture, modifiers: Modifiers, app: String?) -> Bool {
+        BindingResolver.resolve(bindings, gesture: gesture, modifiers: modifiers, app: app)?.keepPointerStill ?? false
+    }
+
+    /// The slide was recognised a little after the finger started moving; put the pointer back where it was.
+    private func holdPointer() {
+        guard !freeze.isFrozen else { return }
+        freeze.freeze()
+        if let origin = touchState.pointerAtTouch { CGWarpMouseCursorPosition(origin) }
+    }
+
+    private func fingersChanged(_ n: Int) {
+        if n == 0 { freeze.release() }
     }
 
     // MARK: Force click
@@ -279,4 +317,28 @@ struct WindowCommandsAdapter: WindowCommands {
     func moveFocusedWindowToNextDisplay() throws { try perform("No other display to move the window to.") { $0.moveFocusedWindowToNextDisplay() } }
     func apply(layout: WindowLayout) throws { try perform("No window to arrange.") { $0.apply(layout: layout) } }
     func moveCursorToNextDisplay() throws { try perform("No other display to move the pointer to.") { $0.moveCursorToNextDisplay() } }
+}
+
+/// State the multitouch thread reads on every frame, kept cheap and lock-protected.
+final class TouchState: @unchecked Sendable {
+    private let lock = NSLock()
+    private var claimedCounts: Set<Int> = []
+    private var lastCount = 0
+    private var pointer: CGPoint?
+
+    func setClaimedCounts(_ counts: Set<Int>) { lock.withLock { claimedCounts = counts } }
+
+    func claims(_ fingers: Int) -> Bool { lock.withLock { claimedCounts.contains(fingers) } }
+
+    /// True when the count differs from the last frame. The first finger down records where the pointer was.
+    func fingersChanged(to n: Int) -> Bool {
+        lock.withLock {
+            guard n != lastCount else { return false }
+            if lastCount == 0, n > 0 { pointer = CGEvent(source: nil)?.location }
+            lastCount = n
+            return true
+        }
+    }
+
+    var pointerAtTouch: CGPoint? { lock.withLock { pointer } }
 }

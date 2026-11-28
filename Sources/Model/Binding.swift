@@ -58,9 +58,11 @@ public struct Binding: Identifiable, Equatable, Codable, Sendable {
     public var enabled: Bool
     /// Optional label shown in the editor.
     public var name: String?
+    /// For sliding gestures: the pointer stays where it was while the finger slides.
+    public var keepPointerStill: Bool
 
     public init(id: UUID = UUID(), gesture: Gesture, modifiers: Modifiers = [], apps: [String] = [], place: Place = .anywhere,
-                action: Action, enabled: Bool = true, name: String? = nil) {
+                action: Action, enabled: Bool = true, name: String? = nil, keepPointerStill: Bool = true) {
         self.id = id
         self.gesture = gesture
         self.modifiers = modifiers
@@ -69,11 +71,12 @@ public struct Binding: Identifiable, Equatable, Codable, Sendable {
         self.action = action
         self.enabled = enabled
         self.name = name
+        self.keepPointerStill = keepPointerStill
     }
 
     public var isGlobal: Bool { apps.isEmpty }
 
-    private enum CodingKeys: String, CodingKey { case id, gesture, modifiers, apps, place, action, enabled, name }
+    private enum CodingKeys: String, CodingKey { case id, gesture, modifiers, apps, place, action, enabled, name, keepPointerStill }
 
     /// Lenient on optional fields so hand-written config stays short.
     public init(from decoder: Decoder) throws {
@@ -86,6 +89,7 @@ public struct Binding: Identifiable, Equatable, Codable, Sendable {
         action = try c.decode(Action.self, forKey: .action)
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
         name = try c.decodeIfPresent(String.self, forKey: .name)
+        keepPointerStill = try c.decodeIfPresent(Bool.self, forKey: .keepPointerStill) ?? true
     }
 
     /// Writes `place` only when it is not `anywhere`, so most bindings in the file stay as they were.
@@ -99,5 +103,6 @@ public struct Binding: Identifiable, Equatable, Codable, Sendable {
         try c.encode(action, forKey: .action)
         try c.encode(enabled, forKey: .enabled)
         try c.encodeIfPresent(name, forKey: .name)
+        if !keepPointerStill { try c.encode(false, forKey: .keepPointerStill) }
     }
 }
