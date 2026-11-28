@@ -116,11 +116,13 @@ final class Suppression: @unchecked Sendable {
     /// On the tap thread. Reads integer fields only; converting to NSEvent here would be too slow.
     private func handle(_ type: CGEventType, _ event: CGEvent) -> Unmanaged<CGEvent>? {
         let pass = Unmanaged.passUnretained(event)
-        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            log.info("app response blocking was switched off by macOS; this gesture may also reach the app")
+        // Disabling the tap ourselves also arrives here, as "by user input"; only a timeout is news.
+        if type == .tapDisabledByTimeout {
+            log.info("macOS switched app response blocking off (timeout); this gesture may also reach the app")
             disarm()
             return pass
         }
+        if type == .tapDisabledByUserInput { return pass }
         guard armed, event.getIntegerValueField(.eventSourceUserData) != Self.ownEventTag else { return pass }
         let verdict: ScrollFilter.Verdict = switch type.rawValue {
         case 22:

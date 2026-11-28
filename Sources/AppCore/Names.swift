@@ -242,6 +242,7 @@ extension WindowCommand {
         case .quitApp: "Quit app"
         case .previousApp: "Switch to previous app"
         case .showAppWindows: "Show the app’s windows"
+        case .bringAppForward: "Bring all the app’s windows forward"
         }
     }
 }

@@ -35,6 +35,8 @@ public enum WindowCommand: String, Codable, Sendable, CaseIterable {
     case previousApp
     /// App Exposé for the target app.
     case showAppWindows
+    /// Unhide the target app, restore its minimized windows and bring them all to the front.
+    case bringAppForward
 }
 
 public enum MouseButton: String, Codable, Sendable, CaseIterable { case left, right, middle }

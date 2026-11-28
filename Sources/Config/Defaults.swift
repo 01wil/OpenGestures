@@ -94,8 +94,8 @@ extension Preset {
             p(70, .system, .cornerForceClick(corner: .topRight), do: .systemKey(.lockScreen), on: false),
             p(71, .system, .cornerForceClick(corner: .topLeft), do: .systemKey(.sleep), on: false),
 
-            p(80, .dock, u2, place: .dock, do: .window(.showAppWindows), on: false),
-            p(81, .dock, d2, place: .dock, do: .window(.hideApp), on: false),
+            p(80, .dock, u2, place: .dock, do: .window(.bringAppForward)),
+            p(81, .dock, d2, place: .dock, do: .window(.hideApp)),
             p(82, .dock, .pinch(fingers: 2, direction: .pinchIn), place: .dock, do: .window(.quitApp), on: false),
 
             p(90, .menuBar, l2, place: .menuBar, do: .previousWindow, on: false),

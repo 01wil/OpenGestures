@@ -224,7 +224,26 @@ extension WindowController {
             guard let w = targetWindow() else { return false }
             let on = AX.value(w, "AXFullScreen") as? Bool ?? false
             return AX.set(w, "AXFullScreen", (!on) as CFBoolean)
-        case .hideApp: return targetApp()?.hide() ?? false
+        case .hideApp:
+            // Accessibility can hide the front app, which NSRunningApplication.hide() is often refused.
+            guard let app = targetApp() else { return false }
+            return AX.set(AX.application(app.processIdentifier), kAXHiddenAttribute, kCFBooleanTrue) || app.hide()
+        case .bringAppForward:
+            guard let app = targetApp() else { return false }
+            let pid = app.processIdentifier
+            let element = AX.application(pid)
+            AX.set(element, kAXHiddenAttribute, kCFBooleanFalse)
+            let windows = AX.value(element, kAXWindowsAttribute) as? [AXUIElement] ?? []
+            // Back to front, so the window that was in front stays in front.
+            for w in windows.reversed() {
+                if AX.value(w, kAXMinimizedAttribute) as? Bool == true { AX.set(w, kAXMinimizedAttribute, kCFBooleanFalse) }
+                AXUIElementPerformAction(w, kAXRaiseAction as CFString)
+            }
+            if case let .dockApp(_, item)? = target, windows.isEmpty {
+                // No window at all: a click on the icon opens one.
+                return AXUIElementPerformAction(item, kAXPressAction as CFString) == .success
+            }
+            return activate(app, pid: pid)
         case .hideOthers:
             guard let keep = targetApp() else { return false }
             let me = ProcessInfo.processInfo.processIdentifier
