@@ -38,9 +38,14 @@ struct NotesSection: View {
     }
 }
 
-struct GesturesPane: View {
+/// The gestures of one category (or all, in sections), each a row with its drawing and a switch.
+struct GestureList: View {
+    let category: GestureCategory
     @Environment(AppModel.self) private var model
     @ViewState private var editing: Editing?
+    @ViewState private var search = ""
+    /// A gesture just switched on shares its trigger with these; the dialog offers to switch them off.
+    @ViewState private var clash: (on: GestureBinding, others: [GestureBinding])?
 
     struct Editing: Identifiable {
         var binding: GestureBinding
@@ -49,67 +54,131 @@ struct GesturesPane: View {
     }
 
     var body: some View {
-        let bindings = model.config.bindings
-        let notes = Notes(bindings)
-        VStack(spacing: 0) {
-            if bindings.isEmpty && model.canEdit {
+        let bindings = filtered
+        let sections = category == .all
+            ? GestureCategory.allCases.dropFirst().compactMap { c in
+                let list = bindings.filter { GestureCategory.of($0) == c }
+                return list.isEmpty ? nil : (c, list)
+            }
+            : [(category, bindings)]
+        Group {
+            if model.config.bindings.isEmpty && model.canEdit {
                 ContentUnavailableView {
                     Label("No Gestures", systemImage: "hand.draw")
                 } description: {
                     Text("Add a gesture to switch windows, open apps or press shortcuts.")
                 } actions: {
-                    Button("Add Gesture…", action: add)
+                    Button("New Gesture…", action: add)
                 }
+            } else if bindings.isEmpty {
+                ContentUnavailableView.search(text: search)
             } else {
                 Form {
-                    if let error = model.configError {
+                    Banners()
+                    ForEach(sections, id: \.0) { c, list in
                         Section {
-                            Label(error, systemImage: "xmark.octagon").foregroundStyle(.red)
-                            Text("Your last working gestures stay active. Fix the file and it reloads by itself, or delete it to start over.")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    if !model.pending.isEmpty {
-                        Section {
-                            Label("\(model.pending.count) action\(model.pending.count == 1 ? "" : "s") from the config file \(model.pending.count == 1 ? "is" : "are") waiting for your approval. Until you allow \(model.pending.count == 1 ? "it" : "them"), nothing happens.", systemImage: "hand.raised")
-                            Button("Review…", action: model.reviewPending)
-                        }
-                        .foregroundStyle(.secondary)
-                    }
-                    NotesSection(notes: notes)
-                    ForEach(BindingGroup.groups(bindings)) { group in
-                        Section {
-                            ForEach(group.bindings) { b in
-                                BindingRow(binding: b, waiting: model.pending.contains { $0.id == b.id }) { on in
-                                    model.setEnabled(on, id: b.id)
-                                }
-                                .contentShape(Rectangle())
-                                .onTapGesture { if model.canEdit { editing = Editing(binding: b, isNew: false) } }
-                                .contextMenu {
-                                    Button("Edit…") { editing = Editing(binding: b, isNew: false) }
-                                    Button("Delete", role: .destructive) { model.update { $0.remove(id: b.id) } }
-                                }
-                                .disabled(!model.canEdit)
+                            ForEach(list) { b in
+                                GestureRow(binding: b, waiting: model.pending.contains { $0.id == b.id }) { on in toggle(b, on) }
+                                    .contentShape(Rectangle())
+                                    .onTapGesture { if model.canEdit { editing = Editing(binding: b, isNew: false) } }
+                                    .contextMenu {
+                                        Button("Edit…") { editing = Editing(binding: b, isNew: false) }
+                                        Button("Duplicate") { duplicate(b) }
+                                        Divider()
+                                        Button("Delete", role: .destructive) { model.update { $0.remove(id: b.id) } }
+                                    }
+                                    .disabled(!model.canEdit)
                             }
                         } header: {
-                            ScopeHeader(apps: group.apps)
+                            if category == .all || c.note != nil {
+                                VStack(alignment: .leading, spacing: Design.spacing / 2) {
+                                    if category == .all { Text(c.title) }
+                                    if let note = c.note { Text(note).font(.subheadline).foregroundStyle(.secondary).textCase(nil) }
+                                }
+                            }
                         }
                     }
                 }
                 .formStyle(.grouped)
-                HStack {
-                    Spacer()
-                    Button("Add Gesture…", action: add).disabled(!model.canEdit)
-                }
-                .padding()
             }
         }
-        .frame(width: Design.paneWidth, height: Design.gesturesPaneHeight)
-        .sheet(item: $editing) { BindingEditor(binding: $0.binding, isNew: $0.isNew) }
+        .navigationTitle(category.title)
+        .searchable(text: $search, placement: .toolbar, prompt: "Search gestures")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("New Gesture", systemImage: "plus", action: add).disabled(!model.canEdit)
+            }
+        }
+        .sheet(item: $editing) { GestureEditor(binding: $0.binding, isNew: $0.isNew) }
+        .confirmationDialog(clashTitle, isPresented: .init(get: { clash != nil }, set: { if !$0 { clash = nil } })) {
+            if let clash {
+                Button("Turn Off \(clash.others.count == 1 ? "the Other" : "the Others")") {
+                    model.update { c in for o in clash.others { c.setEnabled(false, id: o.id) } }
+                }
+                Button("Keep Both", role: .cancel) {}
+            }
+        } message: {
+            Text("Only the first one runs while both are on.")
+        }
+    }
+
+    private var clashTitle: String {
+        guard let clash else { return "" }
+        let names = clash.others.map { "“\($0.title)”" }.joined(separator: ", ")
+        return "\(names) uses the same gesture as “\(clash.on.title)”."
+    }
+
+    private var filtered: [GestureBinding] {
+        let all = model.config.bindings.filter { category == .all || GestureCategory.of($0) == category }
+        let q = search.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !q.isEmpty else { return all }
+        return all.filter { "\($0.title) \($0.gestureDescription)".lowercased().contains(q) }
+    }
+
+    private func toggle(_ b: GestureBinding, _ on: Bool) {
+        model.setEnabled(on, id: b.id)
+        guard on else { return }
+        let others = model.config.bindings.filter { $0.id != b.id && $0.enabled && Self.sameTrigger($0, b) }
+        if !others.isEmpty { clash = (b, others) }
+    }
+
+    private static func sameTrigger(_ a: GestureBinding, _ b: GestureBinding) -> Bool {
+        guard a.gesture == b.gesture, a.after == b.after, a.modifiers == b.modifiers, a.place == b.place else { return false }
+        return (a.isGlobal && b.isGlobal) || !Set(a.apps).isDisjoint(with: b.apps)
+    }
+
+    private func duplicate(_ b: GestureBinding) {
+        var copy = b
+        copy.id = UUID()
+        copy.enabled = false
+        model.update { $0.bindings.append(copy) }
+        editing = Editing(binding: copy, isNew: false)
     }
 
     private func add() {
         editing = Editing(binding: GestureBinding(gesture: .swipe(fingers: 3, direction: .up), action: .nextWindow), isNew: true)
+    }
+}
+
+/// The config file's state and actions waiting for approval, above the list.
+struct Banners: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if let error = model.configError {
+            Section {
+                Label(error, systemImage: "xmark.octagon").foregroundStyle(.red)
+                Text("Your last working gestures stay active. Fix the file and it reloads by itself, or delete it to start over.")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        if !model.pending.isEmpty {
+            Section {
+                Label("\(model.pending.count) action\(model.pending.count == 1 ? "" : "s") from the config file \(model.pending.count == 1 ? "is" : "are") waiting for your approval. Until you allow \(model.pending.count == 1 ? "it" : "them"), nothing happens.", systemImage: "hand.raised")
+                Button("Review…", action: model.reviewPending)
+            }
+            .foregroundStyle(.secondary)
+        }
     }
 }
 
@@ -139,26 +208,66 @@ struct AppLabel: View {
     }
 }
 
-struct BindingRow: View {
+struct GestureRow: View {
     let binding: GestureBinding
     var waiting = false
     let setEnabled: @MainActor @Sendable (Bool) -> Void
+    @Environment(AppModel.self) private var model
+    @ViewState private var showNotes = false
 
     var body: some View {
-        HStack(spacing: Design.spacing) {
-            Image(systemName: binding.gesture.symbolName)
-                .frame(width: Design.glyphWidth)
+        let notes = Notes(model.config.bindings, only: binding.id)
+        HStack(spacing: Design.spacing * 1.5) {
+            GestureDrawing(gesture: binding.gesture, after: binding.after, animate: binding.enabled)
+                .opacity(binding.enabled ? 1 : 0.55)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(waiting ? "Waiting for approval" : binding.title)
+                    .foregroundStyle(binding.enabled ? .primary : .secondary)
+                HStack(spacing: Design.spacing / 2) {
+                    if let symbol = binding.place.symbol { Image(systemName: symbol) }
+                    Text(binding.gestureDescription)
+                }
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
-            Text(binding.gesture.title)
-            ForEach(binding.modifiers.symbols, id: \.self) { ModifierChip(symbol: $0) }
-            Spacer()
-            Text(waiting ? "Waiting for approval" : binding.action.summary(appName: System.appName)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-            Toggle("Enabled", isOn: .init(get: { binding.enabled }, set: setEnabled))
+                .lineLimit(1)
+            }
+            Spacer(minLength: Design.spacing)
+            ForEach(binding.apps, id: \.self) { id in
+                Image(nsImage: System.appIcon(id)).resizable().frame(width: Design.appIcon, height: Design.appIcon)
+                    .help(System.appName(id) ?? id)
+            }
+            if !notes.messages.isEmpty, binding.enabled {
+                Button { showNotes.toggle() } label: {
+                    Label("Note", systemImage: "exclamationmark.triangle").labelStyle(.iconOnly).foregroundStyle(.orange)
+                }
+                .buttonStyle(.borderless)
+                .help(notes.messages.joined(separator: "\n"))
+                .popover(isPresented: $showNotes, arrowEdge: .bottom) {
+                    VStack(alignment: .leading, spacing: Design.spacing) {
+                        ForEach(notes.messages, id: \.self) { Text($0) }
+                        if notes.hasConflict {
+                            Button("Open Trackpad Settings…") { NSWorkspace.shared.open(System.trackpadSettings) }
+                        }
+                    }
+                    .padding()
+                    .frame(width: 300)
+                }
+            }
+            Toggle("On", isOn: .init(get: { binding.enabled }, set: setEnabled))
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.small)
         }
-        .foregroundStyle(binding.enabled ? .primary : .tertiary)
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension GestureBinding {
+    /// The row title: the user's name for it, or what it does.
+    @MainActor var title: String {
+        if let name, !name.isEmpty { return name }
+        return action.summary(appName: System.appName)
     }
 }
 

@@ -22,6 +22,10 @@ final class Engine {
     private var bindings: [Binding] = []
     private let suppression = Suppression()
     private let freeze = PointerFreeze()
+    private let feedback = Feedback()
+    private var settings = Settings()
+    private var lastKeyDown = 0.0
+    private var keyMonitor: Any?
     /// Shared with the multitouch thread.
     private let touchState = TouchState()
     private var taps = TapArbiter<Modifiers>()
@@ -32,6 +36,7 @@ final class Engine {
     private var enabled = false
     private var running = false
     private var recorder: ((Gesture, Modifiers) -> Void)?
+    private var touchObserver: (@MainActor ([Touch]) -> Void)?
     private var notificationPort: IONotificationPortRef?
     private var pressureTap: CFMachPort?
     private var pressureStage = 0
@@ -69,6 +74,8 @@ final class Engine {
 
     func configure(bindings: [Binding], settings: Settings) {
         self.bindings = bindings
+        self.settings = settings
+        watchTyping(settings.ignoreTapsWhileTyping)
         self.enabled = settings.enabled
         pipeline.setSensitivity(settings.sensitivity, cornerSize: settings.cornerSize)
         updateWants()
@@ -82,6 +89,16 @@ final class Engine {
     func record(_ completion: @escaping (Gesture, Modifiers) -> Void) {
         recorder = completion
         updateWants()
+        updateRunning()
+    }
+
+    /// Live touches for the editor's drawing, on the main actor, about 30 times a second; nil stops it.
+    /// Keeps the trackpad read while paused, like recording.
+    func observeTouches(_ observer: (@MainActor ([Touch]) -> Void)?) {
+        touchObserver = observer
+        touchState.setObserving(observer != nil) { touches in
+            DispatchQueue.main.async { MainActor.assumeIsolated { self.touchObserver?(touches) } }
+        }
         updateRunning()
     }
 
@@ -127,7 +144,7 @@ final class Engine {
     }
 
     private func updateRunning() {
-        let wanted = enabled || recorder != nil
+        let wanted = enabled || recorder != nil || touchObserver != nil
         guard wanted != running else { return }
         running = wanted
         if wanted {
@@ -139,6 +156,7 @@ final class Engine {
                 // start a scroll before the rest land; counting hovering contacts arms the filter that much earlier.
                 let near = frame.touches.filter { (2...4).contains($0.state) && $0.size < 2 }.count
                 suppression.update(claimed: touchState.claims(max(n, near)), fingersDown: n > 0 || near > 0)
+                touchState.observe(frame)
                 if touchState.fingersChanged(to: n) {
                     DispatchQueue.main.async { MainActor.assumeIsolated { self.fingersChanged(n) } }
                 }
@@ -171,6 +189,10 @@ final class Engine {
                 continue
             }
             guard enabled else { return }
+            if settings.ignoreTapsWhileTyping, Self.isTap(event.gesture), now - lastKeyDown < Self.typingPause {
+                log.info("gesture \(event.gesture.id, privacy: .public) ignored while typing")
+                continue
+            }
             let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
             let hit = place(for: event)
             let dispatch = Dispatcher.dispatch(event, bindings: bindings, modifiers: modifiers, app: app, places: hit.places)
@@ -196,11 +218,36 @@ final class Engine {
                 windows.target = binding.flatMap { target($0.place, hit) }
                 runner.run(action)
                 windows.target = nil
+                if settings.showFeedback, let binding { feedback.show(binding.title, symbol: event.gesture.symbolName) }
             case let .adjust(target, delta)?:
                 if keepsPointerStill(event.gesture, modifiers: modifiers, app: app) { holdPointer() }
                 runner.adjust(target, delta: delta)
             case nil: break
             }
+        }
+    }
+
+    // MARK: Typing
+
+    /// A hand resting on the trackpad while typing can register taps; skip them this soon after a key press.
+    private static let typingPause = 0.5
+
+    private static func isTap(_ g: Gesture) -> Bool {
+        switch g {
+        case .tap, .doubleTap, .tipTap, .cornerTap: true
+        default: false
+        }
+    }
+
+    private func watchTyping(_ on: Bool) {
+        if on, keyMonitor == nil {
+            // Only the time of the press is kept, never the key.
+            keyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] _ in
+                MainActor.assumeIsolated { self?.lastKeyDown = ProcessInfo.processInfo.systemUptime }
+            }
+        } else if !on, let monitor = keyMonitor {
+            NSEvent.removeMonitor(monitor)
+            keyMonitor = nil
         }
     }
 
@@ -385,4 +432,21 @@ final class TouchState: @unchecked Sendable {
     }
 
     var pointerAtTouch: CGPoint? { lock.withLock { pointer } }
+
+    private var observer: (@Sendable ([Touch]) -> Void)?
+    private var lastSent = 0.0
+
+    func setObserving(_ on: Bool, _ deliver: @escaping @Sendable ([Touch]) -> Void) {
+        lock.withLock { observer = on ? deliver : nil }
+    }
+
+    /// Passes frames on at most 30 times a second, and always the one where the fingers lift.
+    func observe(_ frame: TouchFrame) {
+        let send: (@Sendable ([Touch]) -> Void)? = lock.withLock {
+            guard let observer, frame.touches.isEmpty || frame.timestamp - lastSent >= 1 / 30 else { return nil }
+            lastSent = frame.timestamp
+            return observer
+        }
+        send?(frame.touches)
+    }
 }

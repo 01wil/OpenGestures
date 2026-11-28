@@ -8,12 +8,17 @@ import SwiftUI
 
 struct GeneralPane: View {
     @Environment(AppModel.self) private var model
-    /// 0 = Easy (reacts to small movements) … 1 = Precise; the config stores sensitivity the other way round.
+    /// While a slider is dragged; written to the config when it is let go, not on every step.
     @ViewState private var precision: Double?
+    @ViewState private var corner: Double?
 
     var body: some View {
         Form {
             Section {
+                Toggle(isOn: setting(\.enabled)) {
+                    Text("Gestures on")
+                    Text("Pause every gesture at once. The menu bar icon has the same switch.")
+                }
                 Toggle("Launch at login", isOn: launchAtLogin)
                 if let login = model.loginItem {
                     if let error = login.error {
@@ -32,7 +37,62 @@ struct GeneralPane: View {
                     Text("When hidden, open OpenGestures again to get here.")
                 }
             }
-            .disabled(!model.canEdit)
+            Section("Feel") {
+                LabeledContent {
+                    Slider(value: .init(get: { precision ?? 1 - model.config.settings.sensitivity }, set: { precision = $0 }), in: 0...1) {
+                        Text("Sensitivity")
+                    } minimumValueLabel: { Text("Easy") } maximumValueLabel: { Text("Precise") } onEditingChanged: { editing in
+                        guard !editing, let p = precision else { return }
+                        model.update { $0.settings.sensitivity = 1 - p }
+                        precision = nil
+                    }
+                    .labelsHidden()
+                    .frame(maxWidth: 260)
+                } label: {
+                    Text("Sensitivity")
+                    Text("Easy reacts to small movements; Precise needs deliberate ones.")
+                }
+                LabeledContent {
+                    Slider(value: .init(get: { corner ?? model.config.settings.cornerSize }, set: { corner = $0 }),
+                           in: Settings.cornerSizes) {
+                        Text("Corner size")
+                    } minimumValueLabel: { Text("Small") } maximumValueLabel: { Text("Large") } onEditingChanged: { editing in
+                        guard !editing, let c = corner else { return }
+                        model.update { $0.settings.cornerSize = c }
+                        corner = nil
+                    }
+                    .labelsHidden()
+                    .frame(maxWidth: 260)
+                } label: {
+                    Text("Corner size")
+                    Text("How far into the trackpad a corner tap or corner force click reaches.")
+                }
+                Toggle(isOn: setting(\.showFeedback)) {
+                    Text("Show what ran")
+                    Text("A small label near the pointer names the action, then fades.")
+                }
+            }
+            Section("Behavior") {
+                Toggle(isOn: setting(\.blockAppResponses)) {
+                    Text("Keep apps from reacting to gestures")
+                    Text("While a gesture of three or more fingers is on the trackpad, apps don’t also scroll or go back a page.")
+                }
+                Toggle(isOn: setting(\.ignoreTapsWhileTyping)) {
+                    Text("Ignore taps while typing")
+                    Text("Taps right after a key press are skipped, so a resting hand doesn’t trigger them.")
+                }
+                Toggle(isOn: setting(\.alwaysShowDetails)) {
+                    Text("Always show details in the editor")
+                    Text("Open every gesture with the full form instead of the sentence alone.")
+                }
+            }
+            Section("Updates") {
+                Toggle(isOn: setting(\.checkForUpdates)) {
+                    Text("Check for updates automatically")
+                    Text("Once a day OpenGestures asks GitHub for the latest version. Nothing about you or your Mac is sent.")
+                }
+                UpdateRow()
+            }
             Section {
                 LabeledContent {
                     HStack {
@@ -45,31 +105,18 @@ struct GeneralPane: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
+            } header: {
+                Text("Your gestures")
             } footer: {
-                Text("Keep it in a dotfiles repo and symlink it here to share your gestures.")
+                Text("Everything lives in this one file. Keep it in a dotfiles repo and symlink it here to share your gestures between Macs.")
                     .foregroundStyle(.secondary)
             }
-            Section {
-                Slider(value: .init(get: { precision ?? 1 - model.config.settings.sensitivity }, set: { precision = $0 }),
-                       in: 0...1) {
-                    Text("Sensitivity")
-                } minimumValueLabel: {
-                    Text("Easy")
-                } maximumValueLabel: {
-                    Text("Precise")
-                } onEditingChanged: { editing in
-                    guard !editing, let p = precision else { return }
-                    model.update { $0.settings.sensitivity = 1 - p }
-                    precision = nil
-                }
-            }
-            .disabled(!model.canEdit)
         }
         .formStyle(.grouped)
+        .disabled(!model.canEdit)
+        .navigationTitle("General")
         .task { model.refreshLoginItem() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.refreshLoginItem() }
-        .frame(width: Design.paneWidth)
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var delegate: AppDelegate? { NSApp.delegate as? AppDelegate }
@@ -82,6 +129,13 @@ struct GeneralPane: View {
 
     private func setting(_ key: WritableKeyPath<Config.Settings, Bool>) -> Binding<Bool> {
         .init(get: { model.config.settings[keyPath: key] }, set: { value in model.update { $0.settings[keyPath: key] = value } })
+    }
+}
+
+/// Placeholder until the updater lands: shows the running version.
+struct UpdateRow: View {
+    var body: some View {
+        LabeledContent("Version", value: System.version)
     }
 }
 
@@ -148,8 +202,7 @@ struct PermissionsPane: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: Design.paneWidth)
-        .fixedSize(horizontal: false, vertical: true)
+        .navigationTitle("Permissions")
     }
 }
 
@@ -166,6 +219,7 @@ struct AboutPane: View {
                 .padding(.top)
         }
         .padding()
-        .frame(width: Design.paneWidth)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .navigationTitle("About")
     }
 }

@@ -17,6 +17,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusMenu = StatusMenu(model: model, delegate: self)
         if model.isFirstRun {
             showOnboarding()
+        } else if !model.newPresets.isEmpty {
+            // Never a window at login: keep it for the next time the user opens OpenGestures.
+            if Self.launchedAtLogin {
+                UserDefaults.standard.set(model.newPresets.map(\.id.uuidString), forKey: Self.whatsNewKey)
+            } else {
+                showWhatsNew()
+            }
         } else if !model.config.settings.showMenuBarIcon && !Self.launchedAtLogin {
             showSettings(nil)
         }
@@ -40,9 +47,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return false
     }
 
-    @objc func showSettings(_ sender: Any?) { settings.show(nil) }
+    private static let whatsNewKey = "WhatsNewPending"
 
-    func showSettings(pane: Pane) { settings.show(pane) }
+    @objc func showSettings(_ sender: Any?) {
+        settings.show(nil)
+        showPendingWhatsNew()
+    }
+
+    /// New presets an update added while OpenGestures started at login.
+    private func showPendingWhatsNew() {
+        guard let ids = UserDefaults.standard.stringArray(forKey: Self.whatsNewKey) else { return }
+        UserDefaults.standard.removeObject(forKey: Self.whatsNewKey)
+        let wanted = Set(ids.compactMap(UUID.init(uuidString:)))
+        model.newPresets = model.config.bindings.filter { wanted.contains($0.id) }
+        if !model.newPresets.isEmpty { showWhatsNew() }
+    }
+
+    func showSettings(pane: Pane) {
+        settings.show(pane)
+        showPendingWhatsNew()
+    }
 
     func showOnboarding() {
         onboarding?.close()
@@ -56,6 +80,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.isReleasedWhenClosed = false
         window.center()
         onboarding = window
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    private(set) var whatsNew: NSWindow?
+
+    func showWhatsNew() {
+        let added = model.newPresets
+        let window = NSWindow(contentViewController: NSHostingController(rootView: WhatsNewView(added: added) { [weak self] in
+            self?.whatsNew?.close()
+            self?.whatsNew = nil
+            self?.model.newPresets = []
+        }.environment(model)))
+        window.styleMask = [.titled, .closable, .fullSizeContentView]
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.isReleasedWhenClosed = false
+        window.center()
+        whatsNew = window
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
     }

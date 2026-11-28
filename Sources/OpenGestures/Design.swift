@@ -16,6 +16,20 @@ enum Design {
     static let aboutIcon: CGFloat = 64
     static let onboardingSize = CGSize(width: 460, height: 340)
     static let stateChange = Animation.easeInOut(duration: 0.2)
+
+    static let drawingRow = CGSize(width: 44, height: 30)
+    static let drawingMenu = CGSize(width: 28, height: 19)
+    static let drawingStage = CGSize(width: 300, height: 190)
+    static let radiusSmall: CGFloat = 5
+    static let radiusLarge: CGFloat = 16
+    static let sidebarWidth: CGFloat = 200
+    static let windowSize = CGSize(width: 780, height: 580)
+    static let windowMinSize = CGSize(width: 640, height: 440)
+    static let sheetWidth: CGFloat = 560
+    static let tokenPadding = EdgeInsets(top: 2, leading: 7, bottom: 2, trailing: 7)
+    static let feedbackIn = 0.12
+    static let feedbackHold = 0.9
+    static let feedbackOut = 0.2
 }
 
 /// The macOS 27 SDK declares `@State` as a macro whose plugin ships only with Xcode; the property wrapper

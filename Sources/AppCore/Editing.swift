@@ -136,31 +136,43 @@ extension Configuration {
 /// What the binding editor shows and changes. The rest of a binding (id, enabled) is left as it is.
 public struct BindingFields: Equatable, Sendable {
     public var gesture: Gesture
+    /// The first step of a chain, when this binding is its second step.
+    public var after: Gesture?
     public var modifiers: Modifiers
     /// Empty means all apps.
     public var apps: [String]
+    public var place: Place
     public var action: Action
     /// Empty means no name.
     public var name: String
+    public var keepPointerStill: Bool
 
-    public init(gesture: Gesture, modifiers: Modifiers, apps: [String], action: Action, name: String) {
+    public init(gesture: Gesture, after: Gesture? = nil, modifiers: Modifiers, apps: [String], place: Place = .anywhere,
+                action: Action, name: String, keepPointerStill: Bool = true) {
         self.gesture = gesture
+        self.after = after
         self.modifiers = modifiers
         self.apps = apps
+        self.place = place
         self.action = action
         self.name = name
+        self.keepPointerStill = keepPointerStill
     }
 
     public init(_ binding: Binding) {
-        self.init(gesture: binding.gesture, modifiers: binding.modifiers, apps: binding.apps, action: binding.action, name: binding.name ?? "")
+        self.init(gesture: binding.gesture, after: binding.after, modifiers: binding.modifiers, apps: binding.apps, place: binding.place,
+                  action: binding.action, name: binding.name ?? "", keepPointerStill: binding.keepPointerStill)
     }
 
     public func applied(to binding: Binding) -> Binding {
         var b = binding
         b.gesture = gesture
+        b.after = after
         b.modifiers = modifiers
         b.apps = apps
+        b.place = place
         b.action = action.normalized
+        b.keepPointerStill = keepPointerStill
         b.name = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : name
         return b
     }

@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import AppCore
 import AppKit
+import Config
+import Model
 import SwiftUI
 
-enum Pane: Int, CaseIterable {
+/// The app's own pages in the sidebar, below the gesture categories.
+enum Pane: String, CaseIterable, Hashable {
     case gestures, general, permissions, about
 
     var title: String {
@@ -23,54 +27,162 @@ enum Pane: Int, CaseIterable {
         case .about: "info.circle"
         }
     }
+}
 
-    @MainActor @ViewBuilder var view: some View {
+/// Gestures grouped by what they are for. Shipped presets carry their group; gestures the user made are theirs.
+enum GestureCategory: Hashable, CaseIterable {
+    case all
+    case preset(Preset.Group)
+    case custom
+
+    static var allCases: [GestureCategory] { [.all] + Preset.Group.allCases.map(GestureCategory.preset) + [.custom] }
+
+    static func of(_ b: GestureBinding) -> GestureCategory { Preset.preset(for: b.id).map { .preset($0.group) } ?? .custom }
+
+    var title: String {
         switch self {
-        case .gestures: GesturesPane()
-        case .general: GeneralPane()
-        case .permissions: PermissionsPane()
-        case .about: AboutPane()
+        case .all: "All Gestures"
+        case .custom: "Your Gestures"
+        case let .preset(g):
+            switch g {
+            case .switching: "Switching"
+            case .titleBar: "Title Bar"
+            case .layout: "Window Layout"
+            case .clicks: "Clicks"
+            case .music: "Music & Video"
+            case .tabs: "Tabs"
+            case .levels: "Volume & Brightness"
+            case .screenshots: "Screenshots"
+            case .system: "Lock & Sleep"
+            case .dock: "Dock"
+            case .menuBar: "Menu Bar"
+            }
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .all: "square.grid.2x2"
+        case .custom: "hand.draw"
+        case let .preset(g):
+            switch g {
+            case .switching: "rectangle.on.rectangle"
+            case .titleBar: "macwindow"
+            case .layout: "rectangle.split.2x1"
+            case .clicks: "cursorarrow.click"
+            case .music: "music.note"
+            case .tabs: "rectangle.stack"
+            case .levels: "speaker.wave.2"
+            case .screenshots: "camera.viewfinder"
+            case .system: "lock"
+            case .dock: "dock.rectangle"
+            case .menuBar: "menubar.rectangle"
+            }
+        }
+    }
+
+    /// One line under the section title, saying what the group is for when it is not obvious.
+    var note: String? {
+        switch self {
+        case .preset(.titleBar): "Point at the empty part of a window’s title bar, then use two fingers. It works on any window, not just the front one. Keep your fingers down and swipe on to reach a quarter."
+        case .preset(.layout): "After a five-finger swipe to one side, keep your fingers down and swipe up or down for a quarter."
+        case .preset(.music): "Two setups. Turning one on offers to turn off the other where they share a gesture."
+        case .preset(.tabs): "For browsers and other apps with tabs. TipTap here replaces TipTap for music."
+        case .preset(.dock): "Point at an app’s icon in the Dock, then use two fingers."
+        case .preset(.menuBar): "Point at an empty part of the menu bar, then use two fingers."
+        case .preset(.system): "Set up but off, so they never surprise you."
+        default: nil
         }
     }
 }
 
+enum SidebarItem: Hashable {
+    case gestures(GestureCategory)
+    case pane(Pane)
+}
+
+@MainActor @Observable
+final class SettingsNavigation {
+    var selection: SidebarItem? = .gestures(.all)
+}
+
 @MainActor
 final class SettingsWindowController {
-    private static let paneKey = "SettingsPane"
-    private let tabs = PaneTabs()
+    private static let frameName = "OpenGesturesSettings"
     let window: NSWindow
+    let navigation = SettingsNavigation()
 
     init(model: AppModel) {
-        tabs.tabStyle = .toolbar
-        for pane in Pane.allCases {
-            let host = NSHostingController(rootView: pane.view.environment(model))
-            host.sizingOptions = .preferredContentSize
-            let item = NSTabViewItem(viewController: host)
-            item.label = pane.title
-            item.image = NSImage(systemSymbolName: pane.symbol, accessibilityDescription: pane.title)
-            tabs.addTabViewItem(item)
-        }
-        tabs.selectedTabViewItemIndex = min(UserDefaults.standard.integer(forKey: Self.paneKey), Pane.allCases.count - 1)
-        tabs.title = tabs.tabViewItems[tabs.selectedTabViewItemIndex].label
-        window = NSWindow(contentViewController: tabs)
-        window.styleMask = [.titled, .closable]
-        window.toolbarStyle = .preference
+        let host = NSHostingController(rootView: SettingsRoot().environment(model).environment(navigation))
+        host.sizingOptions = []
+        host.preferredContentSize = Design.windowSize
+        window = NSWindow(contentViewController: host)
+        window.title = "OpenGestures"
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        window.toolbarStyle = .unified
         window.isReleasedWhenClosed = false
-        window.center()
+        window.contentMinSize = Design.windowMinSize
+        window.setContentSize(Design.windowSize)
+        if !window.setFrameUsingName(Self.frameName) { window.center() }
+        window.setFrameAutosaveName(Self.frameName)
     }
 
     func show(_ pane: Pane?) {
-        if let pane { tabs.selectedTabViewItemIndex = pane.rawValue }
+        if let pane { navigation.selection = pane == .gestures ? .gestures(.all) : .pane(pane) }
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
     }
+}
 
-    private final class PaneTabs: NSTabViewController {
-        override func tabView(_ tabView: NSTabView, didSelect item: NSTabViewItem?) {
-            super.tabView(tabView, didSelect: item)
-            UserDefaults.standard.set(selectedTabViewItemIndex, forKey: SettingsWindowController.paneKey)
-            // The window title follows the content view controller's title.
-            title = item?.label
+struct SettingsRoot: View {
+    @Environment(AppModel.self) private var model
+    @Environment(SettingsNavigation.self) private var navigation
+
+    var body: some View {
+        @Bindable var navigation = navigation
+        let split = NavigationSplitView {
+            List(selection: $navigation.selection) {
+                Section("Gestures") {
+                    ForEach(visibleCategories, id: \.self) { category in
+                        Label(category.title, systemImage: category.symbol)
+                            .badge(count(category))
+                            .tag(SidebarItem.gestures(category))
+                    }
+                }
+                Section("OpenGestures") {
+                    ForEach([Pane.general, .permissions, .about], id: \.self) { pane in
+                        Label {
+                            Text(pane.title)
+                        } icon: {
+                            Image(systemName: pane.symbol)
+                        }
+                        .badge(pane == .permissions && !model.accessibilityGranted ? Text("!") : nil)
+                        .tag(SidebarItem.pane(pane))
+                    }
+                }
+            }
+            .navigationSplitViewColumnWidth(min: Design.sidebarWidth, ideal: Design.sidebarWidth)
+        } detail: {
+            switch navigation.selection ?? .gestures(.all) {
+            case let .gestures(category): GestureList(category: category)
+            case .pane(.general): GeneralPane()
+            case .pane(.permissions): PermissionsPane()
+            case .pane(.about): AboutPane()
+            case .pane(.gestures): GestureList(category: .all)
+            }
         }
+        split.frame(minWidth: Design.windowMinSize.width, idealWidth: Design.windowSize.width,
+                    minHeight: Design.windowMinSize.height, idealHeight: Design.windowSize.height)
+    }
+
+    /// Categories with at least one gesture, so the sidebar never lists empty pages.
+    private var visibleCategories: [GestureCategory] {
+        let present = Set(model.config.bindings.map(GestureCategory.of))
+        return GestureCategory.allCases.filter { $0 == .all || present.contains($0) }
+    }
+
+    /// Switched-on gestures in a category.
+    private func count(_ category: GestureCategory) -> Int {
+        model.config.bindings.filter { $0.enabled && (category == .all || GestureCategory.of($0) == category) }.count
     }
 }

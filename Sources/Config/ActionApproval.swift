@@ -21,6 +21,9 @@ public enum ActionApproval {
         var gesture: Gesture
         var modifiers: Modifiers
         var apps: [String]
+        /// Nil for the defaults, so fingerprints made before places and chains existed stay valid.
+        var after: Gesture?
+        var place: Place?
     }
 
     /// Identifies the action's content and its trigger and scope, so a changed script or URL, or the same one
@@ -28,7 +31,8 @@ public enum ActionApproval {
     public static func fingerprint(_ binding: Binding) -> String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        let approved = Approved(action: binding.action, gesture: binding.gesture, modifiers: binding.modifiers, apps: binding.apps.sorted())
+        let approved = Approved(action: binding.action, gesture: binding.gesture, modifiers: binding.modifiers, apps: binding.apps.sorted(),
+                                after: binding.after, place: binding.place == .anywhere ? nil : binding.place)
         let data = (try? encoder.encode(approved)) ?? Data()
         return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }

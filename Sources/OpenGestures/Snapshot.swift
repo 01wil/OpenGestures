@@ -2,6 +2,7 @@
 
 #if DEBUG
 import AppKit
+import Config
 import Model
 import SwiftUI
 
@@ -11,13 +12,19 @@ extension AppDelegate {
     func snapshotIfRequested() {
         guard let dir = ProcessInfo.processInfo.environment["OG_SNAPSHOT_DIR"] else { return }
         let samples: [(String, GestureBinding)] = [
-            ("editor", model.config.bindings.last),
+            ("editor", model.config.bindings.first { $0.after != nil && $0.place == .titleBar }),
             ("editor-shortcut", GestureBinding(gesture: .swipe(fingers: 3, direction: .down), action: .keyboardShortcut(KeyCombo(key: "t", modifiers: [.command, .shift])))),
-            ("editor-url", GestureBinding(gesture: .tap(fingers: 4), action: .openURL(""))),
+            ("editor-slide", model.config.bindings.first { $0.gesture.isContinuous }),
         ].compactMap { name, binding in binding.map { (name, $0) } }
         let editors = samples.map { name, binding in
-            (name, NSWindow(contentViewController: NSHostingController(rootView: BindingEditor(binding: binding, isNew: false).environment(model))))
+            (name, NSWindow(contentViewController: NSHostingController(rootView: GestureEditor(binding: binding, isNew: false).environment(model))))
         }
+        let ideas = model.config.bindings.filter { !$0.enabled && Preset.preset(for: $0.id) != nil }
+        let whatsNew = NSWindow(contentViewController: NSHostingController(rootView: WhatsNewView(added: ideas) {}.environment(model)))
+        let pages: [(String, SidebarItem)] = [
+            ("all", .gestures(.all)), ("titlebar", .gestures(.preset(.titleBar))), ("general", .pane(.general)),
+            ("permissions", .pane(.permissions)), ("about", .pane(.about)),
+        ]
         Task {
             for (name, suffix) in [(NSAppearance.Name.aqua, "light"), (.darkAqua, "dark")] {
                 NSApp.appearance = NSAppearance(named: name)
@@ -25,16 +32,21 @@ extension AppDelegate {
                     try? await Task.sleep(for: .milliseconds(500))
                     Self.write(onboarding, to: "\(dir)/onboarding-\(suffix).png")
                 }
+                whatsNew.orderFront(nil)
+                try? await Task.sleep(for: .milliseconds(700))
+                Self.write(whatsNew, to: "\(dir)/whatsnew-\(suffix).png")
+                whatsNew.orderOut(nil)
                 for (name, editor) in editors {
                     editor.orderFront(nil)
                     try? await Task.sleep(for: .milliseconds(500))
                     Self.write(editor, to: "\(dir)/\(name)-\(suffix).png", chrome: false)
                     editor.orderOut(nil)
                 }
-                for pane in Pane.allCases {
-                    showSettings(pane: pane)
-                    try? await Task.sleep(for: .milliseconds(700))
-                    Self.write(settings.window, to: "\(dir)/settings-\(pane.title.lowercased())-\(suffix).png")
+                for (name, item) in pages {
+                    settings.navigation.selection = item
+                    settings.show(nil)
+                    try? await Task.sleep(for: .milliseconds(900))
+                    Self.write(settings.window, to: "\(dir)/settings-\(name)-\(suffix).png")
                 }
             }
             NSApp.terminate(nil)

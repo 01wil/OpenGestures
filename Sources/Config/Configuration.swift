@@ -17,9 +17,14 @@ public struct Settings: Codable, Equatable, Sendable {
     public var checkForUpdates: Bool
     /// Open the editor with every detail shown instead of the sentence.
     public var alwaysShowDetails: Bool
+    /// A small label near the pointer names the action that ran.
+    public var showFeedback: Bool
+    /// Taps are ignored for a moment after a key press, so a resting hand does not fire them while typing.
+    public var ignoreTapsWhileTyping: Bool
 
     public init(enabled: Bool = true, showMenuBarIcon: Bool = true, launchAtLogin: Bool = false, sensitivity: Double = 0.5,
-                cornerSize: Double = 0.10, blockAppResponses: Bool = true, checkForUpdates: Bool = true, alwaysShowDetails: Bool = false) {
+                cornerSize: Double = 0.10, blockAppResponses: Bool = true, checkForUpdates: Bool = true, alwaysShowDetails: Bool = false,
+                showFeedback: Bool = true, ignoreTapsWhileTyping: Bool = true) {
         self.enabled = enabled
         self.showMenuBarIcon = showMenuBarIcon
         self.launchAtLogin = launchAtLogin
@@ -28,12 +33,14 @@ public struct Settings: Codable, Equatable, Sendable {
         self.blockAppResponses = blockAppResponses
         self.checkForUpdates = checkForUpdates
         self.alwaysShowDetails = alwaysShowDetails
+        self.showFeedback = showFeedback
+        self.ignoreTapsWhileTyping = ignoreTapsWhileTyping
     }
 
     public static let cornerSizes = 0.05...0.20
 
     private enum CodingKeys: String, CodingKey {
-        case enabled, showMenuBarIcon, launchAtLogin, sensitivity, cornerSize, blockAppResponses, checkForUpdates, alwaysShowDetails
+        case enabled, showMenuBarIcon, launchAtLogin, sensitivity, cornerSize, blockAppResponses, checkForUpdates, alwaysShowDetails, showFeedback, ignoreTapsWhileTyping
     }
 
     public init(from decoder: Decoder) throws {
@@ -47,6 +54,8 @@ public struct Settings: Codable, Equatable, Sendable {
         blockAppResponses = try c.decodeIfPresent(Bool.self, forKey: .blockAppResponses) ?? d.blockAppResponses
         checkForUpdates = try c.decodeIfPresent(Bool.self, forKey: .checkForUpdates) ?? d.checkForUpdates
         alwaysShowDetails = try c.decodeIfPresent(Bool.self, forKey: .alwaysShowDetails) ?? d.alwaysShowDetails
+        showFeedback = try c.decodeIfPresent(Bool.self, forKey: .showFeedback) ?? d.showFeedback
+        ignoreTapsWhileTyping = try c.decodeIfPresent(Bool.self, forKey: .ignoreTapsWhileTyping) ?? d.ignoreTapsWhileTyping
     }
 }
 
