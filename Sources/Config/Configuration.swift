@@ -51,25 +51,31 @@ public struct Settings: Codable, Equatable, Sendable {
 }
 
 public struct Configuration: Codable, Equatable, Sendable {
-    public static let currentVersion = 1
+    /// 2: places, chains, new gestures and actions, `offered`.
+    public static let currentVersion = 2
 
     public var version: Int
     public var settings: Settings
     public var bindings: [Binding]
+    /// Shipped bindings this config has already been offered (nil in configs written before 1.0).
+    public var offered: [UUID]?
 
-    public init(version: Int = Configuration.currentVersion, settings: Settings = Settings(), bindings: [Binding] = []) {
+    public init(version: Int = Configuration.currentVersion, settings: Settings = Settings(), bindings: [Binding] = [],
+                offered: [UUID]? = nil) {
         self.version = version
         self.settings = settings
         self.bindings = bindings
+        self.offered = offered
     }
 
-    private enum CodingKeys: String, CodingKey { case version, settings, bindings }
+    private enum CodingKeys: String, CodingKey { case version, settings, bindings, offered }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 1
         settings = try c.decodeIfPresent(Settings.self, forKey: .settings) ?? Settings()
         bindings = try c.decodeIfPresent([Binding].self, forKey: .bindings) ?? []
+        offered = try c.decodeIfPresent([UUID].self, forKey: .offered)
     }
 
     /// Stable, diff-friendly JSON for the config file.
@@ -90,36 +96,12 @@ public struct Configuration: Codable, Equatable, Sendable {
         guard config.version <= currentVersion else {
             throw ConfigError.unsupportedVersion(found: config.version, supported: currentVersion)
         }
-        // Migration hook: when the schema changes, upgrade `config` step by step here
-        // (while config.version < currentVersion { ... }). Version 1 is the first schema.
+        // 1 -> 2 adds only optional fields; new presets are added by `addingNewPresets` when the app loads it.
         config.version = currentVersion
         return config
     }
 
-    public static let `default` = Configuration(settings: Settings(launchAtLogin: true, sensitivity: 0.65), bindings: [
-        Binding(id: UUID(uuidString: "0F1E2D3C-0001-4000-8000-000000000001")!, gesture: .swipe(fingers: 4, direction: .left),
-                action: .previousWindow, name: "Previous window"),
-        Binding(id: UUID(uuidString: "0F1E2D3C-0002-4000-8000-000000000002")!, gesture: .swipe(fingers: 4, direction: .right),
-                action: .nextWindow, name: "Next window"),
-        Binding(id: UUID(uuidString: "0F1E2D3C-0003-4000-8000-000000000003")!, gesture: .swipe(fingers: 4, direction: .left),
-                modifiers: .command, action: .previousDisplay, name: "Move window to previous display"),
-        Binding(id: UUID(uuidString: "0F1E2D3C-0004-4000-8000-000000000004")!, gesture: .swipe(fingers: 4, direction: .right),
-                modifiers: .command, action: .nextDisplay, name: "Move window to next display"),
-        Binding(id: UUID(uuidString: "6349CB89-9A09-4589-864E-A2FA5024B2CF")!, gesture: .swipe(fingers: 5, direction: .right),
-                action: .windowLayout(.rightHalf)),
-        Binding(id: UUID(uuidString: "B0B37239-E0BC-4BA1-A4E4-2F9798C17D7F")!, gesture: .swipe(fingers: 5, direction: .left),
-                action: .windowLayout(.leftHalf)),
-        Binding(id: UUID(uuidString: "38FE07E9-9CC1-49B7-92F2-06E9729CD628")!, gesture: .tap(fingers: 4),
-                action: .windowLayout(.maximize)),
-        Binding(id: UUID(uuidString: "FE46E500-D1E8-45C3-876B-BF390E278544")!, gesture: .tap(fingers: 5),
-                action: .windowLayout(.center)),
-        Binding(id: UUID(uuidString: "9EB22F46-DC30-499E-B4DB-A6B3F0C6034C")!, gesture: .tipTap(side: .right),
-                action: .systemKey(.nextTrack)),
-        Binding(id: UUID(uuidString: "5323397C-6E81-4CE7-B925-1430D143D0D5")!, gesture: .tipTap(side: .left),
-                action: .systemKey(.previousTrack)),
-        Binding(id: UUID(uuidString: "04B9F741-B0A1-4196-B206-AA15C09E9913")!, gesture: .edgeSlide(edge: .right),
-                action: .adjust(.volume)),
-        Binding(id: UUID(uuidString: "C5BA5ADD-6FCC-4B8D-85BA-ED3F353B77FC")!, gesture: .edgeSlide(edge: .left),
-                action: .adjust(.brightness)),
-    ])
+    /// A fresh install: every preset, ideas switched off.
+    public static let `default` = Configuration(settings: Settings(launchAtLogin: true, sensitivity: 0.65),
+                                                bindings: Preset.catalog.map(\.binding), offered: Preset.catalog.map(\.binding.id))
 }

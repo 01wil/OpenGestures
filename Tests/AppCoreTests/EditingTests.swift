@@ -66,7 +66,6 @@ import Testing
             #expect(saved)
         }
         #expect(config == Configuration.default)
-        #expect(config.bindings.first?.name == "Previous window")
     }
 
     @Test func theNameIsKeptEditedOrClearedWhenEmpty() {

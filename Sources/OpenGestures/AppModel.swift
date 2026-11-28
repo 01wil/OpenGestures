@@ -21,6 +21,8 @@ final class AppModel {
     /// The last action that failed, until the menu has shown it.
     var notice: String?
     private(set) var isFirstRun = false
+    /// Presets this launch added to an existing config, switched off.
+    var newPresets: [GestureBinding] = []
     private(set) var accessibilityGranted = System.accessibilityGranted
     @ObservationIgnored private(set) lazy var engine = Engine { [weak self] message, kind in self?.report(message, kind: kind) }
     /// Nil outside an app bundle. Shows the real status and the last failure.
@@ -37,7 +39,15 @@ final class AppModel {
     func start() {
         isFirstRun = !FileManager.default.fileExists(atPath: store.url.path)
         do {
-            apply(try store.load())
+            var loaded = try store.load()
+            // An update offers its new presets once, switched off; the What's New sheet lets the user turn them on.
+            let (migrated, added) = loaded.addingNewPresets()
+            if migrated != loaded {
+                do { try store.save(migrated) } catch { report(error.localizedDescription, kind: "save failed") }
+                loaded = migrated
+            }
+            if !isFirstRun { newPresets = added }
+            apply(loaded)
         } catch {
             configError = error.localizedDescription
             log.error("config: \(error.localizedDescription, privacy: .private)")
