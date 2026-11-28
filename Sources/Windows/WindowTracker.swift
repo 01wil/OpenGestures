@@ -38,6 +38,13 @@ public final class WindowTracker {
     func previous() -> (id: CGWindowID, pid: pid_t)? { step { $0.previous(now: $1) } }
     func next() -> (id: CGWindowID, pid: pid_t)? { step { $0.next(now: $1) } }
 
+    /// The most recently used window of an app other than `pid`: the window of the previous app.
+    func previousApp(excluding pid: pid_t) -> (id: CGWindowID, pid: pid_t)? {
+        let alive = Dictionary(showableWindows().map { ($0.id, $0.pid) }, uniquingKeysWith: { a, _ in a })
+        history.retain(alive: Set(alive.keys))
+        return history.order.lazy.compactMap { id in alive[id].map { (id, $0) } }.first { $0.1 != pid }
+    }
+
     /// The most recently used window that still exists, if any.
     func current() -> (id: CGWindowID, pid: pid_t)? { step { h, _ in h.order.first } }
 

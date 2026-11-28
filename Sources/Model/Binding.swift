@@ -50,6 +50,8 @@ public enum Place: String, Codable, Sendable, CaseIterable {
 public struct Binding: Identifiable, Equatable, Codable, Sendable {
     public var id: UUID
     public var gesture: Gesture
+    /// A chained step: this binding fires when `gesture` follows `after` without the fingers lifting.
+    public var after: Gesture?
     public var modifiers: Modifiers
     /// Bundle identifiers. Empty means global.
     public var apps: [String]
@@ -61,10 +63,11 @@ public struct Binding: Identifiable, Equatable, Codable, Sendable {
     /// For sliding gestures: the pointer stays where it was while the finger slides.
     public var keepPointerStill: Bool
 
-    public init(id: UUID = UUID(), gesture: Gesture, modifiers: Modifiers = [], apps: [String] = [], place: Place = .anywhere,
+    public init(id: UUID = UUID(), gesture: Gesture, after: Gesture? = nil, modifiers: Modifiers = [], apps: [String] = [], place: Place = .anywhere,
                 action: Action, enabled: Bool = true, name: String? = nil, keepPointerStill: Bool = true) {
         self.id = id
         self.gesture = gesture
+        self.after = after
         self.modifiers = modifiers
         self.apps = apps
         self.place = place
@@ -76,13 +79,14 @@ public struct Binding: Identifiable, Equatable, Codable, Sendable {
 
     public var isGlobal: Bool { apps.isEmpty }
 
-    private enum CodingKeys: String, CodingKey { case id, gesture, modifiers, apps, place, action, enabled, name, keepPointerStill }
+    private enum CodingKeys: String, CodingKey { case id, gesture, after, modifiers, apps, place, action, enabled, name, keepPointerStill }
 
     /// Lenient on optional fields so hand-written config stays short.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
         gesture = try c.decode(Gesture.self, forKey: .gesture)
+        after = try c.decodeIfPresent(Gesture.self, forKey: .after)
         modifiers = try c.decodeIfPresent(Modifiers.self, forKey: .modifiers) ?? []
         apps = try c.decodeIfPresent([String].self, forKey: .apps) ?? []
         place = try c.decodeIfPresent(Place.self, forKey: .place) ?? .anywhere
@@ -97,6 +101,7 @@ public struct Binding: Identifiable, Equatable, Codable, Sendable {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(id, forKey: .id)
         try c.encode(gesture, forKey: .gesture)
+        try c.encodeIfPresent(after, forKey: .after)
         try c.encode(modifiers, forKey: .modifiers)
         try c.encode(apps, forKey: .apps)
         if place != .anywhere { try c.encode(place, forKey: .place) }

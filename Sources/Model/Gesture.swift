@@ -156,9 +156,12 @@ extension Gesture: Codable {
 public struct GestureEvent: Equatable, Sendable {
     public var gesture: Gesture
     public var delta: Double?
+    /// The step this one followed without the fingers lifting ("and then"), if any.
+    public var after: Gesture?
 
-    public init(_ gesture: Gesture, delta: Double? = nil) {
+    public init(_ gesture: Gesture, delta: Double? = nil, after: Gesture? = nil) {
         self.gesture = gesture
         self.delta = delta
+        self.after = after
     }
 }

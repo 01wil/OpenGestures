@@ -12,6 +12,14 @@ public final class WindowController {
     private var memory = RestoreMemory<CGWindowID>()
     private let watcher = RestoreWatcher()
 
+    /// What the next window command applies to, set for gestures limited to a place; nil means the focused
+    /// window and the front app. The caller clears it after the command.
+    public enum Target {
+        case window(AXUIElement, pid: pid_t)
+        case dockApp(pid: pid_t, item: AXUIElement)
+    }
+    public var target: Target?
+
     public init() {
         watcher.onEvent = { [weak self] id, event in self?.windowEvent(id, event) }
     }
@@ -163,7 +171,8 @@ public final class WindowController {
     private func focusedWindowOnScreen() -> (AXUIElement, CGRect, [NSScreen], Int)? {
         guard AX.trusted else { return nil }
         var window: AXUIElement?
-        if let app = NSWorkspace.shared.frontmostApplication, app.activationPolicy == .regular,
+        if case let .window(w, _)? = target { window = w }
+        if window == nil, let app = NSWorkspace.shared.frontmostApplication, app.activationPolicy == .regular,
            app.processIdentifier != ProcessInfo.processInfo.processIdentifier {
             window = AX.focusedWindow(pid: app.processIdentifier)
         }
@@ -191,5 +200,83 @@ public final class WindowController {
         else { return false }
         let b = CGDisplayBounds(CGDirectDisplayID(number.uint32Value))
         return CGWarpMouseCursorPosition(CGPoint(x: b.midX, y: b.midY)) == .success
+    }
+}
+
+// MARK: Window and app commands
+
+extension WindowController {
+    @discardableResult public func perform(_ command: WindowCommand) -> Bool {
+        guard AX.trusted else { return false }
+        switch command {
+        case .minimize: return targetWindow().map { minimize($0) } ?? false
+        case .restoreOrMinimize:
+            guard let w = targetWindow() else { return false }
+            if let id = AX.windowID(w), let original = memory.original(of: id) {
+                forget(id)
+                return AX.setFrame(original, of: w)
+            }
+            return minimize(w)
+        case .close:
+            guard let w = targetWindow(), let button = AX.element(w, kAXCloseButtonAttribute) else { return false }
+            return AXUIElementPerformAction(button, kAXPressAction as CFString) == .success
+        case .fullScreen:
+            guard let w = targetWindow() else { return false }
+            let on = AX.value(w, "AXFullScreen") as? Bool ?? false
+            return AX.set(w, "AXFullScreen", (!on) as CFBoolean)
+        case .hideApp: return targetApp()?.hide() ?? false
+        case .hideOthers:
+            guard let keep = targetApp() else { return false }
+            let me = ProcessInfo.processInfo.processIdentifier
+            for app in NSWorkspace.shared.runningApplications where app.activationPolicy == .regular
+                && app.processIdentifier != keep.processIdentifier && app.processIdentifier != me {
+                app.hide()
+            }
+            return true
+        case .quitApp:
+            // Finder relaunches itself, and quitting ourselves from a gesture would only surprise.
+            guard let app = targetApp(), app.bundleIdentifier != "com.apple.finder",
+                  app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return false }
+            return app.terminate()
+        case .previousApp:
+            let front = NSWorkspace.shared.frontmostApplication?.processIdentifier ?? 0
+            return focus(tracker.previousApp(excluding: front))
+        case .showAppWindows:
+            if case let .dockApp(_, item)? = target {
+                return AXUIElementPerformAction(item, "AXShowExpose" as CFString) == .success
+            }
+            // App Exposé for the front app: Control-Down, the default shortcut.
+            for down in [true, false] {
+                let e = CGEvent(keyboardEventSource: nil, virtualKey: 125, keyDown: down)
+                e?.flags = .maskControl
+                e?.post(tap: .cghidEventTap)
+            }
+            return true
+        }
+    }
+
+    private func targetWindow() -> AXUIElement? {
+        switch target {
+        case let .window(w, _)?: return w
+        case let .dockApp(pid, _)?: return AX.focusedWindow(pid: pid)
+        case nil: return focusedWindowOnScreen()?.0
+        }
+    }
+
+    private func targetApp() -> NSRunningApplication? {
+        switch target {
+        case let .window(_, pid)?, let .dockApp(pid, _)?: return NSRunningApplication(processIdentifier: pid)
+        case nil: return NSWorkspace.shared.frontmostApplication
+        }
+    }
+
+    private func minimize(_ w: AXUIElement) -> Bool {
+        // Accessibility ignores minimizing a full-screen window; leave full screen first.
+        if AX.value(w, "AXFullScreen") as? Bool == true {
+            AX.set(w, "AXFullScreen", kCFBooleanFalse)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { AX.set(w, kAXMinimizedAttribute, kCFBooleanTrue) }
+            return true
+        }
+        return AX.set(w, kAXMinimizedAttribute, kCFBooleanTrue)
     }
 }

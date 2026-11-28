@@ -225,6 +225,10 @@ private struct ActionFields: View {
             ScriptField(title: "Script", text: .init(get: { script }, set: { action = .appleScript($0) }))
         case let .shortcut(name):
             TextField("Shortcut name", text: .init(get: { name }, set: { action = .shortcut(name: $0) }), prompt: Text("As named in Shortcuts"))
+        case let .window(command):
+            Picker("Command", selection: .init(get: { command }, set: { action = .window($0) })) {
+                ForEach(WindowCommand.allCases, id: \.self) { Text($0.title) }
+            }
         case let .systemKey(key):
             Picker("Key", selection: .init(get: { key }, set: { action = .systemKey($0) })) {
                 ForEach(SystemKey.allCases, id: \.self) { Text($0.title) }

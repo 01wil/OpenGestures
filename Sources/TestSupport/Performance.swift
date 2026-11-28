@@ -97,3 +97,28 @@ extension Synth {
         return render([Finger(id: 1, down: 0, up: 0.35, path: linear(from: start, by: move, start: 0.05, duration: 0.25))], seed: seed)
     }
 }
+
+extension Performance {
+    /// A swipe that turns without lifting: `first` for 0.15, then `then` for 0.15, starting from a row of fingers.
+    public static func chain(fingers n: Int, _ first: Gesture.Direction, then second: Gesture.Direction,
+                             holdFirst: Double = 0, seed: UInt64 = 1) -> [Input] {
+        let a = Synth.vector(first, 0.18), b = Synth.vector(second, 0.18)
+        let start = 0.08 + holdFirst
+        let fingers = Synth.row(n).enumerated().map { i, p in
+            Synth.Finger(id: i + 1, down: Double(i) * 0.01, up: start + 0.5) { t in
+                let k1 = min(max((t - start) / 0.15, 0), 1), k2 = min(max((t - start - 0.2) / 0.15, 0), 1)
+                return (p.x + a.x * k1 + b.x * k2, p.y + a.y * k1 + b.y * k2)
+            }
+        }
+        return merge(Synth.render(fingers, seed: seed))
+    }
+
+    /// Fingers rest for `rest`, then swipe.
+    public static func holdThenSwipe(fingers n: Int, rest: Double = 0.7, direction: Gesture.Direction, seed: UInt64 = 1) -> [Input] {
+        let fingers = Synth.row(n).enumerated().map { i, p in
+            Synth.Finger(id: i + 1, down: Double(i) * 0.01, up: rest + 0.35,
+                         path: Synth.linear(from: p, by: Synth.vector(direction, 0.25), start: rest, duration: 0.2))
+        }
+        return merge(Synth.render(fingers, seed: seed))
+    }
+}

@@ -14,6 +14,7 @@ public final class GesturePipeline: @unchecked Sendable {
     private var recognizers: [Int: GestureRecognizer] = [:]
     private var pressedDevice: Int?
     private var wants: @Sendable (Gesture) -> Bool = { _ in true }
+    private var continues: @Sendable (Gesture) -> Bool = { _ in false }
 
     public init(tuning: Tuning = .init()) {
         self.tuning = tuning
@@ -37,6 +38,7 @@ public final class GesturePipeline: @unchecked Sendable {
             if let r = recognizers[device] { return r.process(frame) }
             let r = GestureRecognizer(tuning: tuning)
             r.wants = wants
+            r.continues = continues
             recognizers[device] = r
             return r.process(frame)
         }
@@ -55,11 +57,16 @@ public final class GesturePipeline: @unchecked Sendable {
         }
     }
 
-    /// Which gestures are bound; see `GestureRecognizer.wants`.
-    public func setWants(_ wants: @escaping @Sendable (Gesture) -> Bool) {
+    /// Which gestures are bound; see `GestureRecognizer.wants`. `continues`: gestures some chained binding follows.
+    public func setWants(_ wants: @escaping @Sendable (Gesture) -> Bool,
+                         continues: @escaping @Sendable (Gesture) -> Bool = { _ in false }) {
         lock.withLock {
             self.wants = wants
-            for r in recognizers.values { r.wants = wants }
+            self.continues = continues
+            for r in recognizers.values {
+                r.wants = wants
+                r.continues = continues
+            }
         }
     }
 
@@ -82,7 +89,7 @@ public enum Dispatcher {
     /// one never does; the editor warns about such bindings, here they are simply ignored.
     public static func dispatch(_ event: GestureEvent, bindings: [Binding], modifiers: Modifiers, app: String?,
                                 places: Set<Place> = []) -> Dispatch? {
-        guard let binding = BindingResolver.resolve(bindings, gesture: event.gesture, modifiers: modifiers, app: app, places: places) else { return nil }
+        guard let binding = BindingResolver.resolve(bindings, gesture: event.gesture, after: event.after, modifiers: modifiers, app: app, places: places) else { return nil }
         switch (binding.action, event.delta) {
         case let (.adjust(target), delta?): return .adjust(target, delta)
         case (.adjust, nil), (_, _?): return nil

@@ -26,7 +26,7 @@ public enum Validator {
                 default: break
                 }
             }
-            for b in bindings[(i + 1)...] where a.enabled && b.enabled && a.gesture == b.gesture
+            for b in bindings[(i + 1)...] where a.enabled && b.enabled && a.gesture == b.gesture && a.after == b.after
                 && a.modifiers == b.modifiers && overlap(a, b) {
                 result.append(.init(kind: .duplicateTrigger, bindingIDs: [a.id, b.id],
                                     message: "Two bindings use \(label(a)) in the same scope; only the first will run."))

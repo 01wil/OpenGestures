@@ -5,10 +5,11 @@ import Model
 public enum BindingResolver {
     /// The binding to run for a recognised gesture, or nil. Modifiers must match exactly. `places` are the places
     /// the pointer is in. The most specific binding wins: a place beats anywhere, then an app beats all apps.
-    public static func resolve(_ bindings: [Binding], gesture: Gesture, modifiers: Modifiers, app: String?,
+    public static func resolve(_ bindings: [Binding], gesture: Gesture, after: Gesture? = nil, modifiers: Modifiers, app: String?,
                                places: Set<Place> = []) -> Binding? {
         let matches = bindings.filter {
-            $0.enabled && $0.gesture == gesture && $0.modifiers == modifiers && ($0.place == .anywhere || places.contains($0.place))
+            $0.enabled && $0.gesture == gesture && $0.after == after && $0.modifiers == modifiers
+                && ($0.place == .anywhere || places.contains($0.place))
         }
         for placed in [true, false] {
             let candidates = matches.filter { ($0.place != .anywhere) == placed }

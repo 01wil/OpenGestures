@@ -17,6 +17,24 @@ public enum SystemKey: String, Codable, Sendable, CaseIterable {
     case volumeUp, volumeDown, mute
     case brightnessUp, brightnessDown
     case missionControl, appExpose, launchpad, showDesktop
+    case lockScreen, sleep, screenshot, screenshotSelection
+}
+
+/// Commands on a window or its app. The target is the window under the pointer for a title-bar gesture, the
+/// app of the icon for a Dock gesture, otherwise the focused window and the front app.
+public enum WindowCommand: String, Codable, Sendable, CaseIterable {
+    case minimize
+    /// Puts back a window OpenGestures arranged; minimizes any other.
+    case restoreOrMinimize
+    case close
+    case fullScreen
+    case hideApp
+    case hideOthers
+    case quitApp
+    /// The app used before the front one.
+    case previousApp
+    /// App Exposé for the target app.
+    case showAppWindows
 }
 
 public enum MouseButton: String, Codable, Sendable, CaseIterable { case left, right, middle }
@@ -47,6 +65,7 @@ public enum Action: Equatable, Sendable {
     case nextDisplay
     case cursorToNextDisplay
     case windowLayout(WindowLayout)
+    case window(WindowCommand)
     /// Only meaningful for continuous gestures.
     case adjust(AdjustTarget)
 }
@@ -55,11 +74,11 @@ extension Action: Codable {
     private enum Kind: String, Codable {
         case keyboardShortcut, openApp, openURL, openFile, shellScript, appleScript, shortcut, systemKey,
              mouseClick, previousWindow, nextWindow, previousDisplay, nextDisplay, cursorToNextDisplay,
-             windowLayout, adjust
+             windowLayout, window, adjust
     }
 
     private enum Keys: String, CodingKey {
-        case type, key, modifiers, bundleID, url, path, script, name, button, layout, target
+        case type, key, modifiers, bundleID, url, path, script, name, button, layout, target, command
     }
 
     public init(from decoder: Decoder) throws {
@@ -82,6 +101,7 @@ extension Action: Codable {
         case .nextDisplay: self = .nextDisplay
         case .cursorToNextDisplay: self = .cursorToNextDisplay
         case .windowLayout: self = .windowLayout(try c.decode(WindowLayout.self, forKey: .layout))
+        case .window: self = .window(try c.decode(WindowCommand.self, forKey: .command))
         case .adjust: self = .adjust(try c.decode(AdjustTarget.self, forKey: .target))
         }
     }
@@ -125,6 +145,9 @@ extension Action: Codable {
         case let .windowLayout(l):
             try c.encode(Kind.windowLayout, forKey: .type)
             try c.encode(l, forKey: .layout)
+        case let .window(w):
+            try c.encode(Kind.window, forKey: .type)
+            try c.encode(w, forKey: .command)
         case let .adjust(t):
             try c.encode(Kind.adjust, forKey: .type)
             try c.encode(t, forKey: .target)

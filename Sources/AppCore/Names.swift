@@ -101,7 +101,7 @@ public enum ActionGroup: String, CaseIterable, Sendable {
 
 /// Action cases without their payload, for pickers.
 public enum ActionKind: String, CaseIterable, Sendable {
-    case previousWindow, nextWindow, previousDisplay, nextDisplay, windowLayout
+    case previousWindow, nextWindow, previousDisplay, nextDisplay, windowLayout, window
     case keyboardShortcut
     case openApp, openURL, openFile
     case shellScript, appleScript, shortcut
@@ -110,7 +110,7 @@ public enum ActionKind: String, CaseIterable, Sendable {
 
     public var group: ActionGroup {
         switch self {
-        case .previousWindow, .nextWindow, .previousDisplay, .nextDisplay, .windowLayout: .windows
+        case .previousWindow, .nextWindow, .previousDisplay, .nextDisplay, .windowLayout, .window: .windows
         case .keyboardShortcut: .keyboard
         case .openApp, .openURL, .openFile: .appsAndFiles
         case .shellScript, .appleScript, .shortcut: .scripts
@@ -126,6 +126,7 @@ public enum ActionKind: String, CaseIterable, Sendable {
         case .previousDisplay: "Move window to previous display"
         case .nextDisplay: "Move window to next display"
         case .windowLayout: "Window layout"
+        case .window: "Window or app command"
         case .keyboardShortcut: "Keyboard shortcut"
         case .openApp: "Open app"
         case .openURL: "Open URL"
@@ -147,6 +148,7 @@ public enum ActionKind: String, CaseIterable, Sendable {
         case .previousDisplay: .previousDisplay
         case .nextDisplay: .nextDisplay
         case .windowLayout: .windowLayout(.maximize)
+        case .window: .window(.minimize)
         case .keyboardShortcut: .keyboardShortcut(KeyCombo(key: ""))
         case .openApp: .openApp(bundleID: "")
         case .openURL: .openURL("")
@@ -180,6 +182,7 @@ extension Action {
         case .nextDisplay: .nextDisplay
         case .cursorToNextDisplay: .cursorToNextDisplay
         case .windowLayout: .windowLayout
+        case .window: .window
         case .adjust: .adjust
         }
     }
@@ -197,6 +200,7 @@ extension Action {
         case let .systemKey(k): k.title
         case let .mouseClick(b): "\(b.rawValue.capitalized) click"
         case let .windowLayout(l): l.title
+        case let .window(w): w.title
         case let .adjust(t): "Adjust \(t.rawValue)"
         default: kind.title
         }
@@ -218,6 +222,26 @@ extension SystemKey {
         case .appExpose: "App Exposé"
         case .launchpad: "Launchpad"
         case .showDesktop: "Show desktop"
+        case .lockScreen: "Lock screen"
+        case .sleep: "Sleep"
+        case .screenshot: "Screenshot"
+        case .screenshotSelection: "Screenshot of a selection"
+        }
+    }
+}
+
+extension WindowCommand {
+    public var title: String {
+        switch self {
+        case .minimize: "Minimize"
+        case .restoreOrMinimize: "Restore, or minimize"
+        case .close: "Close window"
+        case .fullScreen: "Full screen"
+        case .hideApp: "Hide app"
+        case .hideOthers: "Hide other apps"
+        case .quitApp: "Quit app"
+        case .previousApp: "Switch to previous app"
+        case .showAppWindows: "Show the app’s windows"
         }
     }
 }

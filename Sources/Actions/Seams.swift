@@ -23,6 +23,7 @@ public protocol WindowCommands: Sendable {
     func moveFocusedWindowToNextDisplay() throws
     func apply(layout: WindowLayout) throws
     func moveCursorToNextDisplay() throws
+    func perform(_ command: WindowCommand) throws
 }
 
 public protocol EventPosting: Sendable {

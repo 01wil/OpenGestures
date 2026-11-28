@@ -61,6 +61,7 @@ public final class ActionRunner: @unchecked Sendable {
             case .nextDisplay: try windows.moveFocusedWindowToNextDisplay()
             case .cursorToNextDisplay: try windows.moveCursorToNextDisplay()
             case let .windowLayout(layout): try windows.apply(layout: layout)
+            case let .window(command): try windows.perform(command)
             case .adjust: throw ActionError.notDiscrete
             }
         } catch {
@@ -114,6 +115,11 @@ public final class ActionRunner: @unchecked Sendable {
         case .appExpose: tap(125, flags: .maskControl)
         case .launchpad: tap(131, flags: [])
         case .showDesktop: tap(103, flags: [])
+        // The shortcuts macOS assigns by default (Keyboard Shortcuts, Screenshots and the Apple menu).
+        case .lockScreen: tap(12, flags: [.maskControl, .maskCommand])
+        case .screenshot: tap(20, flags: [.maskShift, .maskCommand])
+        case .screenshotSelection: tap(21, flags: [.maskShift, .maskCommand])
+        case .sleep: launch("/usr/bin/pmset", ["sleepnow"])
         }
     }
 

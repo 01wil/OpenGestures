@@ -294,6 +294,22 @@ import Model
         #expect(f.log == ["prevWindow", "nextWindow", "prevDisplay", "nextDisplay", "cursorNext", "layout.leftHalf"])
     }
 
+    @Test(arguments: WindowCommand.allCases) func windowCommandsGoToTheWindowLayer(_ command: WindowCommand) {
+        let f = Fake()
+        f.runner().run(.window(command))
+        #expect(f.log == ["window.\(command.rawValue)"])
+    }
+
+    @Test func systemShortcutsAndSleep() {
+        let f = Fake()
+        let r = f.runner()
+        r.run(.systemKey(.lockScreen)); r.run(.systemKey(.screenshot)); r.run(.systemKey(.screenshotSelection))
+        r.run(.systemKey(.sleep))
+        let cmdCtrl = CGEventFlags([.maskControl, .maskCommand]).rawValue, cmdShift = CGEventFlags([.maskShift, .maskCommand]).rawValue
+        #expect(f.log == ["key.12.\(cmdCtrl).down", "key.12.\(cmdCtrl).up", "key.20.\(cmdShift).down", "key.20.\(cmdShift).up",
+                          "key.21.\(cmdShift).down", "key.21.\(cmdShift).up", "launch /usr/bin/pmset sleepnow 30"])
+    }
+
     @Test func windowFailureIsReported() {
         struct Boom: WindowCommands {
             func focusPreviousWindow() throws { throw ActionError.failed("no ax") }
@@ -302,6 +318,7 @@ import Model
             func moveFocusedWindowToNextDisplay() throws {}
             func apply(layout: WindowLayout) throws {}
             func moveCursorToNextDisplay() throws {}
+            func perform(_ command: WindowCommand) throws {}
         }
         let f = Fake()
         ActionRunner(windows: Boom(), events: f, processes: f, workspace: f, onError: { f.report($0) }).run(.previousWindow)

@@ -23,6 +23,7 @@ final class Fake: WindowCommands, EventPosting, ProcessLaunching, WorkspaceOpeni
     func moveFocusedWindowToNextDisplay() { add("nextDisplay") }
     func apply(layout: WindowLayout) { add("layout.\(layout.rawValue)") }
     func moveCursorToNextDisplay() { add("cursorNext") }
+    func perform(_ command: WindowCommand) { add("window.\(command.rawValue)") }
 
     func postKey(keyCode: CGKeyCode, flags: CGEventFlags, down: Bool) {
         add("key.\(keyCode).\(flags.rawValue).\(down ? "down" : "up")")

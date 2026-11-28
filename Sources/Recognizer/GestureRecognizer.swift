@@ -9,6 +9,8 @@ public final class GestureRecognizer {
     /// Whether a gesture is bound. Gestures that would otherwise hold others back (hold, force swipe) are only
     /// recognised when wanted, so an unbound hold never swallows the swipe that follows it.
     public var wants: (Gesture) -> Bool = { _ in true }
+    /// Whether some binding continues after this gesture ("and then"). If so, the touch stays open for a next step.
+    public var continues: (Gesture) -> Bool = { _ in false }
     private static let maxMissingFrames = 2
     /// Real fingers show up in a hover state for two frames or more before they touch (all 161 recorded contacts);
     /// a contact seen in fewer frames is noise and must not raise the finger count.
@@ -48,6 +50,8 @@ public final class GestureRecognizer {
         /// Fingers down when the trackpad was pressed, and the highest pressure stage reached.
         var pressFingers = 0
         var maxStage = 0
+        /// The last step of a chain that is still open for a next step.
+        var chain: Gesture?
     }
 
     /// A force click waiting to see whether a force swipe follows, because one is bound.
@@ -170,17 +174,35 @@ public final class GestureRecognizer {
             events.append(GestureEvent(.forceSwipe(fingers: force.fingers, direction: d)))
         }
         if !s.done, current.count >= 2, current.count == s.maxCount, let g = multiFinger(&s, t) {
-            s.done = true
-            events.append(GestureEvent(g))
+            if g == s.chain {
+                // Still the same stroke as the step that fired: follow it, so a turn is measured from here.
+                s.baseline = current
+                s.history = []
+            } else {
+                events.append(GestureEvent(g, after: s.chain))
+                step(&s, g, current)
+            }
         }
-        if !s.done, !s.pressed, Gesture.holdFingers.contains(current.count), current.count == s.maxCount,
+        if !s.done, s.chain == nil, !s.pressed, Gesture.holdFingers.contains(current.count), current.count == s.maxCount,
            t - s.countSince >= tuning.holdTime, s.tracks.values.allSatisfy({ $0.travel <= tuning.holdMaxMove }),
            wants(.hold(fingers: current.count)) {
-            s.done = true
-            events.append(GestureEvent(.hold(fingers: current.count)))
+            let g = Gesture.hold(fingers: current.count)
+            events.append(GestureEvent(g))
+            step(&s, g, current)
         }
         session = s
         return events
+    }
+
+    /// A step fired. If a binding continues after it, keep the touch open and measure the next motion from here.
+    private func step(_ s: inout Session, _ g: Gesture, _ current: [Int: Point]) {
+        if continues(g) {
+            s.chain = g
+            s.baseline = current
+            s.history = []
+        } else {
+            s.done = true
+        }
     }
 
     /// The trackpad's pressure stage changed: 0 released, 1 clicked, 2 force clicked. A press claims the touch,

@@ -25,6 +25,9 @@ final class Engine {
     /// Shared with the multitouch thread.
     private let touchState = TouchState()
     private var taps = TapArbiter<Modifiers>()
+    /// What was under the pointer when the first step of the current touch fired; later chained steps act on the
+    /// same window or app even after the first step moved it.
+    private var touchPlace: PlaceHit?
     private var tapTimer: DispatchWorkItem?
     private var enabled = false
     private var running = false
@@ -90,9 +93,10 @@ final class Engine {
 
     /// While recording every gesture can be performed; otherwise only bound ones may hold others back.
     private func updateWants() {
-        let bound = Set(bindings.filter(\.enabled).map(\.gesture))
+        let enabled = bindings.filter(\.enabled)
+        let bound = Set(enabled.map(\.gesture)), chained = Set(enabled.compactMap(\.after))
         let all = recorder != nil
-        pipeline.setWants { all || bound.contains($0) }
+        pipeline.setWants({ all || bound.contains($0) }, continues: { !all && chained.contains($0) })
     }
 
     private var now: Double { ProcessInfo.processInfo.systemUptime }
@@ -131,7 +135,10 @@ final class Engine {
             MultitouchBridge.shared.start(perDevice: { device, frame in
                 let events = pipeline.process(device: device, frame: frame)
                 let n = pipeline.fingersDown
-                suppression.update(claimed: touchState.claims(n), fingersDown: n > 0)
+                // Fingers show up hovering a few frames before they touch, and a fast swipe's first two fingers
+                // start a scroll before the rest land; counting hovering contacts arms the filter that much earlier.
+                let near = frame.touches.filter { (2...4).contains($0.state) && $0.size < 2 }.count
+                suppression.update(claimed: touchState.claims(max(n, near)), fingersDown: n > 0 || near > 0)
                 if touchState.fingersChanged(to: n) {
                     DispatchQueue.main.async { MainActor.assumeIsolated { self.fingersChanged(n) } }
                 }
@@ -165,7 +172,10 @@ final class Engine {
             }
             guard enabled else { return }
             let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
-            let dispatch = Dispatcher.dispatch(event, bindings: bindings, modifiers: modifiers, app: app)
+            let hit = place(for: event)
+            let dispatch = Dispatcher.dispatch(event, bindings: bindings, modifiers: modifiers, app: app, places: hit.places)
+            let binding = BindingResolver.resolve(bindings, gesture: event.gesture, after: event.after, modifiers: modifiers,
+                                                  app: app, places: hit.places)
             // Sliding gestures send a stream of deltas; log only the discrete ones.
             if event.delta == nil {
                 // Never the action itself: scripts, URLs and paths stay out of the log.
@@ -174,10 +184,18 @@ final class Engine {
                 case .adjust?: "adjust"
                 case nil: "no binding"
                 }
-                log.info("gesture \(event.gesture.id, privacy: .public) → \(what, privacy: .public)")
+                let step = event.after.map { " after \($0.id)" } ?? ""
+                let place = binding.map { $0.place == .anywhere ? "" : " on \($0.place.rawValue)" } ?? ""
+                log.info("gesture \(event.gesture.id, privacy: .public)\(step, privacy: .public)\(place, privacy: .public) → \(what, privacy: .public)")
+            }
+            if event.after != nil, dispatch != nil {
+                NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
             }
             switch dispatch {
-            case let .run(action)?: runner.run(action)
+            case let .run(action)?:
+                windows.target = binding.flatMap { target($0.place, hit) }
+                runner.run(action)
+                windows.target = nil
             case let .adjust(target, delta)?:
                 if keepsPointerStill(event.gesture, modifiers: modifiers, app: app) { holdPointer() }
                 runner.adjust(target, delta: delta)
@@ -200,7 +218,31 @@ final class Engine {
     }
 
     private func fingersChanged(_ n: Int) {
-        if n == 0 { freeze.release() }
+        if n == 0 {
+            freeze.release()
+            touchPlace = nil
+        }
+    }
+
+    // MARK: Places
+
+    /// Checked once per touch, for the places some binding of this gesture is limited to.
+    private func place(for event: GestureEvent) -> PlaceHit {
+        if event.after != nil || event.delta != nil, let touchPlace { return touchPlace }
+        let wanted = BindingResolver.places(bindings, for: event.gesture)
+            .union(bindings.filter { $0.enabled && $0.after == event.gesture && $0.place != .anywhere }.map(\.place))
+        guard !wanted.isEmpty, let point = CGEvent(source: nil)?.location else { return PlaceHit() }
+        let hit = PlaceProbe.probe(wanted, at: point)
+        touchPlace = hit
+        return hit
+    }
+
+    private func target(_ place: Place, _ hit: PlaceHit) -> WindowController.Target? {
+        switch place {
+        case .titleBar: hit.window.map { .window($0.element, pid: $0.pid) }
+        case .dock: hit.dockApp.flatMap { pid in hit.dockItem.map { .dockApp(pid: pid, item: $0) } }
+        case .anywhere, .menuBar: nil
+        }
     }
 
     // MARK: Force click
@@ -317,6 +359,7 @@ struct WindowCommandsAdapter: WindowCommands {
     func moveFocusedWindowToNextDisplay() throws { try perform("No other display to move the window to.") { $0.moveFocusedWindowToNextDisplay() } }
     func apply(layout: WindowLayout) throws { try perform("No window to arrange.") { $0.apply(layout: layout) } }
     func moveCursorToNextDisplay() throws { try perform("No other display to move the pointer to.") { $0.moveCursorToNextDisplay() } }
+    func perform(_ command: WindowCommand) throws { try perform("Nothing to \(command.title.lowercased()).") { $0.perform(command) } }
 }
 
 /// State the multitouch thread reads on every frame, kept cheap and lock-protected.
@@ -328,7 +371,8 @@ final class TouchState: @unchecked Sendable {
 
     func setClaimedCounts(_ counts: Set<Int>) { lock.withLock { claimedCounts = counts } }
 
-    func claims(_ fingers: Int) -> Bool { lock.withLock { claimedCounts.contains(fingers) } }
+    /// Six or more contacts are five fingers plus a thumb or palm edge.
+    func claims(_ fingers: Int) -> Bool { lock.withLock { claimedCounts.contains(min(fingers, 5)) } }
 
     /// True when the count differs from the last frame. The first finger down records where the pointer was.
     func fingersChanged(to n: Int) -> Bool {
