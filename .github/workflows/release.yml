@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Builds, tests, signs and packages OpenGestures. A tag v* publishes a draft GitHub release; a manual run only
+# builds and uploads the package as a workflow artifact (a dry run of the whole pipeline).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    # The signing secrets live in this environment, which needs a maintainer's approval for every run.
+    environment: release
+    env:
+      # The fixed release certificate: Accessibility stays granted across updates only while this holds.
+      EXPECTED_LEAF: 3d820a9206871bae9278ce7b2433139164a3e565
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: swift --version && sw_vers
+
+      - name: Test
+        run: swift test
+
+      - name: Import signing certificate
+        env:
+          OG_SIGNING_P12: ${{ secrets.OG_SIGNING_P12 }}
+          OG_SIGNING_PASSWORD: ${{ secrets.OG_SIGNING_PASSWORD }}
+        run: scripts/ci-keychain.sh import
+
+      - name: Build
+        run: OG_SIGN_IDENTITY="OpenGestures Release" scripts/build-app.sh
+
+      - name: Check signature
+        run: |
+          codesign --verify --strict --verbose=2 build/OpenGestures.app
+          codesign -d -r- build/OpenGestures.app 2>&1 | tee requirement.txt
+          grep -qi "certificate leaf = H\"$EXPECTED_LEAF\"" requirement.txt
+          grep -q 'identifier "io.github.01wil.OpenGestures"' requirement.txt
+
+      - name: Package
+        env:
+          OG_UPDATE_KEY: ${{ secrets.OG_UPDATE_KEY }}
+        run: |
+          key="$RUNNER_TEMP/update.pem"
+          printf '%s\n' "$OG_UPDATE_KEY" > "$key"
+          OG_UPDATE_KEY_FILE="$key" scripts/package-release.sh
+          rm -f "$key"
+
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: build/release/*.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenGestures
+          path: build/release/
+
+      - name: Draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat VERSION)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match VERSION $version"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" build/release/* --draft --title "OpenGestures $version" \
+            --notes-file "docs/release-notes/$version.md"
+
+      - name: Remove keychain
+        if: always()
+        run: scripts/ci-keychain.sh delete

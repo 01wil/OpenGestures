@@ -132,10 +132,117 @@ struct GeneralPane: View {
     }
 }
 
-/// Placeholder until the updater lands: shows the running version.
+/// The running version, the last check and, when there is one, the new version with Install.
 struct UpdateRow: View {
+    @Environment(AppModel.self) private var model
+
     var body: some View {
-        LabeledContent("Version", value: System.version)
+        let updater = model.updater
+        LabeledContent {
+            switch updater.state {
+            case .checking, .installing: ProgressView().controlSize(.small)
+            case let .available(release):
+                Button("Install \(release.version.description)…") { (NSApp.delegate as? AppDelegate)?.showUpdate(release) }
+            default:
+                Button("Check Now") { Task { await updater.check() } }
+            }
+        } label: {
+            Text("OpenGestures \(System.version)")
+            switch updater.state {
+            case .upToDate: Text("This is the latest version.")
+            case let .available(release): Text("Version \(release.version.description) is available.")
+            case .installing: Text("Installing…")
+            case let .failed(message): Text(message).foregroundStyle(.orange)
+            default: EmptyView()
+            }
+        }
+    }
+}
+
+/// A new version: its notes as plain text, Install and Relaunch, or Later.
+struct UpdateView: View {
+    @Environment(AppModel.self) private var model
+    let release: Release
+    let close: () -> Void
+
+    var body: some View {
+        let state = model.updater.state
+        VStack(alignment: .leading, spacing: Design.spacing * 1.5) {
+            HStack(spacing: Design.spacing * 1.5) {
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 48, height: 48)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("OpenGestures \(release.version.description) is available").font(.headline)
+                    Text("You have \(System.version). Your gestures and settings stay as they are.").foregroundStyle(.secondary)
+                }
+            }
+            ScrollView {
+                // Plain text on purpose: release notes come from the network.
+                Text(release.notes.isEmpty ? "No release notes." : release.notes)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(Design.spacing)
+            }
+            .frame(height: 220)
+            .background(.background.secondary, in: RoundedRectangle(cornerRadius: Design.radiusSmall))
+            if case let .failed(message) = state { Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+            HStack {
+                Link("Release on GitHub", destination: URL(string: "https://github.com/01wil/OpenGestures/releases/latest")!)
+                Spacer()
+                Button("Later", action: close).keyboardShortcut(.cancelAction)
+                Button(state == .installing ? "Installing…" : "Install and Relaunch") { Task { await model.updater.install(release) } }
+                    .keyboardShortcut(.defaultAction)
+                    .buttonStyle(.borderedProminent)
+                    .disabled(state == .installing)
+            }
+        }
+        .padding(Design.spacing * 2.5)
+        .frame(width: 520)
+    }
+}
+
+/// After an update macOS can stop honouring the Accessibility switch. Walks the user through turning it on again
+/// and closes itself the moment access works.
+struct RegrantView: View {
+    @Environment(AppModel.self) private var model
+    let close: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Design.spacing * 2) {
+            HStack(spacing: Design.spacing * 1.5) {
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 48, height: 48)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Turn Accessibility on again").font(.headline)
+                    Text("macOS asks once more after this update. Your gestures are waiting.").foregroundStyle(.secondary)
+                }
+            }
+            VStack(alignment: .leading, spacing: Design.spacing) {
+                Step(n: 1, text: "Click Open Accessibility Settings below.")
+                Step(n: 2, text: "Select OpenGestures in the list and click the minus button (−).")
+                Step(n: 3, text: "Click the plus button (+), choose OpenGestures in Applications, and switch it on.")
+            }
+            HStack {
+                AccessibilityStatus()
+                Spacer()
+                Button("Later", action: close)
+                Button("Open Accessibility Settings") { NSWorkspace.shared.open(System.accessibilitySettings) }
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(Design.spacing * 2.5)
+        .frame(width: 480)
+        .onChange(of: model.accessibilityGranted) { _, granted in if granted { close() } }
+    }
+
+    private struct Step: View {
+        let n: Int
+        let text: String
+        var body: some View {
+            HStack(alignment: .firstTextBaseline, spacing: Design.spacing) {
+                Text("\(n)").font(.callout.monospacedDigit().bold()).frame(width: 18, height: 18)
+                    .background(.tint.opacity(0.15), in: Circle()).foregroundStyle(.tint)
+                Text(text)
+            }
+        }
     }
 }
 

@@ -21,6 +21,7 @@ final class AppModel {
     /// The last action that failed, until the menu has shown it.
     var notice: String?
     private(set) var isFirstRun = false
+    let updater = Updater()
     /// Presets this launch added to an existing config, switched off.
     var newPresets: [GestureBinding] = []
     private(set) var accessibilityGranted = System.accessibilityGranted
@@ -36,8 +37,14 @@ final class AppModel {
 
     var canEdit: Bool { configError == nil }
 
+    static let wasGrantedKey = "AccessibilityWasGranted"
+
+    /// Access worked before on this Mac and is gone now, typically after an update signed differently.
+    var accessibilityLost: Bool { !accessibilityGranted && UserDefaults.standard.bool(forKey: Self.wasGrantedKey) }
+
     func start() {
         isFirstRun = !FileManager.default.fileExists(atPath: store.url.path)
+        if accessibilityGranted { UserDefaults.standard.set(true, forKey: Self.wasGrantedKey) }
         do {
             var loaded = try store.load()
             // An update offers its new presets once, switched off; the What's New sheet lets the user turn them on.
@@ -72,6 +79,7 @@ final class AppModel {
         let granted = System.accessibilityGranted
         guard granted != accessibilityGranted else { return }
         accessibilityGranted = granted
+        if granted { UserDefaults.standard.set(true, forKey: Self.wasGrantedKey) }
         log.info("accessibility \(granted ? "granted" : "revoked", privacy: .public)")
         if granted { engine.accessibilityGranted() }
     }
@@ -132,7 +140,13 @@ final class AppModel {
         let waiting = Set(pending.map(\.id))
         engine.configure(bindings: c.bindings.filter { !waiting.contains($0.id) }, settings: c.settings)
         loginItem?.sync(wanted: c.settings.launchAtLogin)
+        if c.settings.checkForUpdates != updatesScheduled {
+            updatesScheduled = c.settings.checkForUpdates
+            updater.schedule(enabled: c.settings.checkForUpdates)
+        }
     }
+
+    @ObservationIgnored private var updatesScheduled: Bool?
 
     /// Asks once per new pending action; the Gestures pane banner asks again on demand.
     private func askIfNew() {

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import AppCore
 import AppKit
 import Config
 import SwiftUI
@@ -15,6 +16,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.mainMenu = Self.mainMenu()
         model.start()
         statusMenu = StatusMenu(model: model, delegate: self)
+        let atLogin = Self.launchedAtLogin
+        let launched = Date()
+        model.updater.onNewVersion = { [weak self] release in
+            // Right after a login the menu bar item is enough; no window pops up unasked.
+            if atLogin, Date().timeIntervalSince(launched) < 600 { return }
+            self?.showUpdate(release)
+        }
+        if model.accessibilityLost, !atLogin, !model.isFirstRun { showRegrant() }
         if model.isFirstRun {
             showOnboarding()
         } else if !model.newPresets.isEmpty {
@@ -85,6 +94,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private(set) var whatsNew: NSWindow?
+    private var updateWindow: NSWindow?
+    private var regrantWindow: NSWindow?
+
+    func showUpdate(_ release: Release) {
+        updateWindow?.close()
+        updateWindow = present(UpdateView(release: release) { [weak self] in self?.updateWindow?.close() })
+    }
+
+    func showRegrant() {
+        regrantWindow?.close()
+        regrantWindow = present(RegrantView { [weak self] in self?.regrantWindow?.close() })
+    }
+
+    private func present(_ view: some View) -> NSWindow {
+        let window = NSWindow(contentViewController: NSHostingController(rootView: view.environment(model)))
+        window.styleMask = [.titled, .closable, .fullSizeContentView]
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.isReleasedWhenClosed = false
+        window.center()
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+        return window
+    }
 
     func showWhatsNew() {
         let added = model.newPresets

@@ -36,6 +36,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         if !model.accessibilityGranted {
             menu.addItem(entry("Allow Accessibility Access…", #selector(permissions)))
         }
+        if case let .available(release) = model.updater.state {
+            menu.addItem(entry("Update to \(release.version.description)…", #selector(update)))
+        }
         if menu.numberOfItems > 0 { menu.addItem(.separator()) }
 
         let enabled = entry("Enabled", #selector(toggleEnabled))
@@ -74,6 +77,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func toggleEnabled() { model.update { $0.settings.enabled.toggle() } }
     @objc private func settings() { delegate.showSettings(pane: .gestures) }
     @objc private func permissions() { delegate.showSettings(pane: .permissions) }
+    @objc private func update() {
+        if case let .available(release) = model.updater.state { delegate.showUpdate(release) }
+    }
     @objc private func openConfig() { delegate.openConfigFile() }
     @objc private func revealConfig() { delegate.revealConfigFile() }
 }

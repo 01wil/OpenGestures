@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Tests and builds every push and pull request. No secrets: the app is signed ad hoc here.
+name: CI
+
+on:
+  push:
+    branches: ["main", "v1"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: swift --version && sw_vers
+      - name: Test
+        run: swift test
+      - name: Build app
+        run: scripts/build-app.sh
