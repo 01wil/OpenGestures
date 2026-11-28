@@ -45,46 +45,75 @@ func fourFingerSwipeLeft() -> [TouchFrame] {
         }
     }
 
-    @Test func forceClickCountsTheFingersDown() {
+    /// No force swipe bound, so force clicks fire at the press.
+    func pipeline() -> GesturePipeline {
         let p = GesturePipeline()
+        p.setWants { if case .forceSwipe = $0 { false } else { true } }
+        return p
+    }
+
+    @Test func forceClickCountsTheFingersDown() {
+        let p = pipeline()
         _ = threeFingersDown().flatMap { p.process(device: 1, frame: $0) }
         _ = p.process(device: 2, frame: TouchFrame(timestamp: 0.2, touches: []))
-        #expect(p.forceClick() == GestureEvent(.forceClick(fingers: 3)))
+        #expect(p.pressure(1).isEmpty)
+        #expect(p.pressure(2) == [GestureEvent(.forceClick(fingers: 3))])
+        #expect(p.pressure(0).isEmpty)
     }
 
-    @Test func forceClickWithoutFingersIsNothing() {
-        let p = GesturePipeline()
-        #expect(p.forceClick() == nil)
+    @Test func pressureWithoutFingersIsNothing() {
+        let p = pipeline()
+        #expect(p.pressure(2).isEmpty)
         _ = p.process(device: 1, frame: TouchFrame(timestamp: 0, touches: []))
-        #expect(p.forceClick() == nil)
-    }
-
-    @Test func oneFingerInACornerIsACornerForceClick() {
-        func pressed(at x: Float, _ y: Float) -> GestureEvent? {
-            let p = GesturePipeline()
-            for t in stride(from: 0.0, through: 0.2, by: 1 / 90) {
-                _ = p.process(device: 1, frame: TouchFrame(timestamp: t, touches: [Touch(id: 1, x: x, y: y)]))
-            }
-            return p.forceClick()
-        }
-        #expect(pressed(at: 0.97, 0.03) == GestureEvent(.cornerForceClick(corner: .bottomRight)))
-        #expect(pressed(at: 0.03, 0.97) == GestureEvent(.cornerForceClick(corner: .topLeft)))
-        // Where a real top-right press landed, outside the tap corner zone.
-        #expect(pressed(at: 0.978, 0.88) == GestureEvent(.cornerForceClick(corner: .topRight)))
-        #expect(pressed(at: 0.2, 0.03) == GestureEvent(.forceClick(fingers: 1)))
-        #expect(pressed(at: 0.5, 0.5) == GestureEvent(.forceClick(fingers: 1)))
+        #expect(p.pressure(1).isEmpty)
+        #expect(p.pressure(0).isEmpty)
     }
 
     @Test func forceClickIsNotAlsoATap() {
         let p = GesturePipeline()
         let press = threeFingersDown(until: 0.12)
         let lift = TouchFrame(timestamp: 0.14, touches: [])
-        // Short enough to be a three-finger tap without the force click.
+        // Short enough to be a three-finger tap without the press.
         #expect((press + [lift]).flatMap { p.process(device: 1, frame: $0) } == [GestureEvent(.tap(fingers: 3))])
-        let q = GesturePipeline()
+        let q = pipeline()
         _ = press.flatMap { q.process(device: 1, frame: $0) }
-        #expect(q.forceClick() == GestureEvent(.forceClick(fingers: 3)))
+        _ = q.pressure(1)
+        #expect(q.pressure(2) == [GestureEvent(.forceClick(fingers: 3))])
         #expect(q.process(device: 1, frame: lift).isEmpty)
+    }
+
+    @Test func clickFiresOnReleaseAndIsNotAlsoATap() {
+        let p = pipeline()
+        _ = threeFingersDown(until: 0.12).flatMap { p.process(device: 1, frame: $0) }
+        #expect(p.pressure(1).isEmpty)
+        #expect(p.pressure(0) == [GestureEvent(.click(fingers: 3))])
+        #expect(p.process(device: 1, frame: TouchFrame(timestamp: 0.14, touches: [])).isEmpty)
+    }
+
+    @Test func pressBelongsToTheTrackpadWithTheMostFingers() {
+        let p = pipeline()
+        for f in threeFingersDown() {
+            _ = p.process(device: 1, frame: f)
+            _ = p.process(device: 2, frame: TouchFrame(timestamp: f.timestamp, touches: [Touch(id: 9, x: 0.5, y: 0.5)]))
+        }
+        _ = p.pressure(1)
+        #expect(p.pressure(2) == [GestureEvent(.forceClick(fingers: 3))])
+    }
+
+    @Test func oneFingerInACornerIsACornerForceClick() {
+        func pressed(at x: Float, _ y: Float) -> [GestureEvent] {
+            let p = pipeline()
+            for t in stride(from: 0.0, through: 0.2, by: 1 / 90) {
+                _ = p.process(device: 1, frame: TouchFrame(timestamp: t, touches: [Touch(id: 1, x: x, y: y)]))
+            }
+            return p.pressure(1) + p.pressure(2)
+        }
+        #expect(pressed(at: 0.97, 0.03) == [GestureEvent(.cornerForceClick(corner: .bottomRight))])
+        #expect(pressed(at: 0.03, 0.97) == [GestureEvent(.cornerForceClick(corner: .topLeft))])
+        // Where a real top-right press landed, outside the tap corner zone.
+        #expect(pressed(at: 0.978, 0.88) == [GestureEvent(.cornerForceClick(corner: .topRight))])
+        #expect(pressed(at: 0.2, 0.03) == [GestureEvent(.forceClick(fingers: 1))])
+        #expect(pressed(at: 0.5, 0.5) == [GestureEvent(.forceClick(fingers: 1))])
     }
 
     @Test func lowerSensitivityNeedsMoreMovement() {

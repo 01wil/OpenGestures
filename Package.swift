@@ -42,12 +42,14 @@ let package = Package(
         ),
         // Records touch frames to JSON for recogniser fixtures.
         .executableTarget(name: "og-record", dependencies: ["Model", "MultitouchBridge"]),
+        // Synthetic touch streams for tests; never linked into the app.
+        .target(name: "TestSupport", dependencies: ["Model", "Recognizer"]),
         .testTarget(name: "ModelTests", dependencies: ["Model"], swiftSettings: testSettings),
-        .testTarget(name: "RecognizerTests", dependencies: ["Recognizer", "Model"], resources: [.copy("Fixtures")], swiftSettings: testSettings),
+        .testTarget(name: "RecognizerTests", dependencies: ["Recognizer", "Model", "TestSupport"], resources: [.copy("Fixtures")], swiftSettings: testSettings),
         .testTarget(name: "ConfigTests", dependencies: ["Config", "Model"], swiftSettings: testSettings),
         .testTarget(name: "WindowsTests", dependencies: ["Windows", "Model"], swiftSettings: testSettings),
         .testTarget(name: "ActionsTests", dependencies: ["Actions", "Model"], swiftSettings: testSettings),
         .testTarget(name: "MultitouchBridgeTests", dependencies: ["MultitouchBridge", "CMultitouch", "Model"], swiftSettings: testSettings),
-        .testTarget(name: "AppCoreTests", dependencies: ["AppCore", "Actions", "Config", "Model"], swiftSettings: testSettings),
+        .testTarget(name: "AppCoreTests", dependencies: ["AppCore", "Actions", "Config", "Model", "Recognizer", "TestSupport"], swiftSettings: testSettings),
     ]
 )

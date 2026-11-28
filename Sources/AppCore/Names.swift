@@ -9,6 +9,10 @@ extension Gesture {
         switch self {
         case let .swipe(n, d): "\(n)-finger swipe \(d.rawValue)"
         case let .tap(n): "\(n)-finger tap"
+        case let .doubleTap(n): "\(n)-finger double tap"
+        case let .hold(n): "\(n)-finger hold"
+        case let .click(n): "\(n)-finger click"
+        case let .forceSwipe(n, d): "\(n)-finger force swipe \(d.rawValue)"
         case let .pinch(n, d): "\(n)-finger pinch \(d.rawValue)"
         case let .rotate(r): r == .clockwise ? "Rotate clockwise" : "Rotate counterclockwise"
         case let .tipTap(s): "TipTap \(s.rawValue)"
@@ -23,7 +27,9 @@ extension Gesture {
     public var symbolName: String {
         switch self {
         case let .swipe(_, d): "arrow.\(d.rawValue)"
-        case .tap: "hand.tap"
+        case .tap, .doubleTap, .click: "hand.tap"
+        case .hold: "hand.raised"
+        case let .forceSwipe(_, d): "arrow.\(d.rawValue).circle"
         case let .pinch(_, d): d == .pinchIn ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"
         case let .rotate(r): r == .clockwise ? "arrow.clockwise" : "arrow.counterclockwise"
         case .tipTap: "hand.point.up.left"

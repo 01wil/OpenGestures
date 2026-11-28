@@ -12,6 +12,8 @@ public final class GesturePipeline: @unchecked Sendable {
     private let lock = NSLock()
     private var tuning: Tuning
     private var recognizers: [Int: GestureRecognizer] = [:]
+    private var pressedDevice: Int?
+    private var wants: @Sendable (Gesture) -> Bool = { _ in true }
 
     public init(tuning: Tuning = .init()) {
         self.tuning = tuning
@@ -28,22 +30,39 @@ public final class GesturePipeline: @unchecked Sendable {
         lock.withLock {
             if let r = recognizers[device] { return r.process(frame) }
             let r = GestureRecognizer(tuning: tuning)
+            r.wants = wants
             recognizers[device] = r
             return r.process(frame)
         }
     }
 
-    /// macOS reported a force click. It does not say which trackpad, so the one with the most fingers on it
-    /// pressed; that touch is claimed so lifting the fingers is not also a tap. Nil when no finger is down.
-    public func forceClick() -> GestureEvent? {
+    /// macOS reported a new pressure stage (0 released, 1 click, 2 force click). It does not say which trackpad,
+    /// so the press belongs to the one with the most fingers on it when it starts, until it is released.
+    public func pressure(_ stage: Int) -> [GestureEvent] {
         lock.withLock {
-            recognizers.values.max { $0.fingersDown < $1.fingersDown }?.forceClick().map { GestureEvent($0) }
+            if pressedDevice == nil, stage > 0 {
+                pressedDevice = recognizers.max { $0.value.fingersDown < $1.value.fingersDown }?.key
+            }
+            let events = pressedDevice.flatMap { recognizers[$0] }?.pressure(stage) ?? []
+            if stage == 0 { pressedDevice = nil }
+            return events
+        }
+    }
+
+    /// Which gestures are bound; see `GestureRecognizer.wants`.
+    public func setWants(_ wants: @escaping @Sendable (Gesture) -> Bool) {
+        lock.withLock {
+            self.wants = wants
+            for r in recognizers.values { r.wants = wants }
         }
     }
 
     /// Drops all state, e.g. after the device list changed.
     public func reset() {
-        lock.withLock { recognizers = [:] }
+        lock.withLock {
+            recognizers = [:]
+            pressedDevice = nil
+        }
     }
 }
 
@@ -55,8 +74,9 @@ public enum Dispatch: Equatable, Sendable {
 public enum Dispatcher {
     /// What to do for a recognised gesture. A continuous event only drives an adjust binding and a discrete
     /// one never does; the editor warns about such bindings, here they are simply ignored.
-    public static func dispatch(_ event: GestureEvent, bindings: [Binding], modifiers: Modifiers, app: String?) -> Dispatch? {
-        guard let binding = BindingResolver.resolve(bindings, gesture: event.gesture, modifiers: modifiers, app: app) else { return nil }
+    public static func dispatch(_ event: GestureEvent, bindings: [Binding], modifiers: Modifiers, app: String?,
+                                places: Set<Place> = []) -> Dispatch? {
+        guard let binding = BindingResolver.resolve(bindings, gesture: event.gesture, modifiers: modifiers, app: app, places: places) else { return nil }
         switch (binding.action, event.delta) {
         case let (.adjust(target), delta?): return .adjust(target, delta)
         case (.adjust, nil), (_, _?): return nil

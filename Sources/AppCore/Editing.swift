@@ -4,7 +4,7 @@ import Config
 import Model
 
 public enum GestureKind: String, CaseIterable, Sendable {
-    case swipe, tap, pinch, rotate, tipTap, edgeSwipe, cornerTap, edgeSlide, forceClick, cornerForceClick
+    case swipe, tap, pinch, rotate, tipTap, edgeSwipe, cornerTap, edgeSlide, forceClick, cornerForceClick, doubleTap, hold, click, forceSwipe
 
     public var title: String {
         switch self {
@@ -18,6 +18,10 @@ public enum GestureKind: String, CaseIterable, Sendable {
         case .edgeSlide: "Slide along edge"
         case .forceClick: "Force click"
         case .cornerForceClick: "Corner force click"
+        case .doubleTap: "Double tap"
+        case .hold: "Hold"
+        case .click: "Click"
+        case .forceSwipe: "Force swipe"
         }
     }
 
@@ -27,6 +31,10 @@ public enum GestureKind: String, CaseIterable, Sendable {
         case .tap: Gesture.tapFingers
         case .pinch: Gesture.pinchFingers
         case .forceClick: Gesture.forceClickFingers
+        case .doubleTap: Gesture.doubleTapFingers
+        case .hold: Gesture.holdFingers
+        case .click: Gesture.clickFingers
+        case .forceSwipe: Gesture.forceSwipeFingers
         default: nil
         }
     }
@@ -55,6 +63,10 @@ public struct GestureDraft: Equatable, Sendable {
         case let .edgeSlide(e): (kind, edge) = (.edgeSlide, e)
         case let .forceClick(n): (kind, fingers) = (.forceClick, n)
         case let .cornerForceClick(c): (kind, corner) = (.cornerForceClick, c)
+        case let .doubleTap(n): (kind, fingers) = (.doubleTap, n)
+        case let .hold(n): (kind, fingers) = (.hold, n)
+        case let .click(n): (kind, fingers) = (.click, n)
+        case let .forceSwipe(n, d): (kind, fingers, direction) = (.forceSwipe, n, d)
         }
     }
 
@@ -71,6 +83,10 @@ public struct GestureDraft: Equatable, Sendable {
         case .edgeSlide: .edgeSlide(edge: edge)
         case .forceClick: .forceClick(fingers: n)
         case .cornerForceClick: .cornerForceClick(corner: corner)
+        case .doubleTap: .doubleTap(fingers: n)
+        case .hold: .hold(fingers: n)
+        case .click: .click(fingers: n)
+        case .forceSwipe: .forceSwipe(fingers: n, direction: direction)
         }
     }
 
@@ -85,6 +101,10 @@ public struct GestureDraft: Equatable, Sendable {
         + Gesture.Edge.allCases.map { Gesture.edgeSlide(edge: $0) }
         + Gesture.forceClickFingers.map { Gesture.forceClick(fingers: $0) }
         + Gesture.Corner.allCases.map { Gesture.cornerForceClick(corner: $0) }
+        + Gesture.doubleTapFingers.map { Gesture.doubleTap(fingers: $0) }
+        + Gesture.holdFingers.map { Gesture.hold(fingers: $0) }
+        + Gesture.clickFingers.map { Gesture.click(fingers: $0) }
+        + Gesture.forceSwipeFingers.flatMap { n in Gesture.Direction.allCases.map { Gesture.forceSwipe(fingers: n, direction: $0) } }
 }
 
 extension Configuration {

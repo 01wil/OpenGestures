@@ -1,20 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import Model
+import TestSupport
 import Testing
 @testable import Recognizer
 
 @Suite struct EdgeTests {
-    /// One finger starting `inset` from the middle of `edge`, moving `inward` towards the centre and `along` the edge
-    /// (up for left/right, right for top/bottom).
     static func stroke(_ edge: Gesture.Edge, inset: Double = 0.02, inward: Double = 0, along: Double = 0) -> [TouchFrame] {
-        let (start, move): ((x: Double, y: Double), (x: Double, y: Double)) = switch edge {
-        case .left: ((inset, 0.5), (inward, along))
-        case .right: ((1 - inset, 0.5), (-inward, along))
-        case .bottom: ((0.5, inset), (along, inward))
-        case .top: ((0.5, 1 - inset), (along, -inward))
-        }
-        return Synth.render([Synth.Finger(id: 1, down: 0, up: 0.35, path: Synth.linear(from: start, by: move, start: 0.05, duration: 0.25))])
+        Synth.stroke(edge, inset: inset, inward: inward, along: along)
     }
 
     @Test(arguments: Gesture.Edge.allCases)

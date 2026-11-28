@@ -166,7 +166,7 @@ private struct GestureParameter: View {
 
     var body: some View {
         switch draft.kind {
-        case .swipe:
+        case .swipe, .forceSwipe:
             choice("Direction", $draft.direction, Gesture.Direction.allCases) { $0.rawValue.capitalized }
         case .pinch:
             choice("Direction", $draft.pinch, Gesture.PinchDirection.allCases) { $0 == .pinchIn ? "In" : "Out" }
@@ -178,7 +178,7 @@ private struct GestureParameter: View {
             choice("Edge", $draft.edge, Gesture.Edge.allCases) { $0.rawValue.capitalized }
         case .cornerTap, .cornerForceClick:
             choice("Corner", $draft.corner, Gesture.Corner.allCases) { $0.title.capitalized }
-        case .tap, .forceClick:
+        case .tap, .forceClick, .doubleTap, .hold, .click:
             EmptyView()
         }
     }

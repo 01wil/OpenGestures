@@ -45,6 +45,14 @@ public struct Tuning: Sendable, Equatable {
     /// A hard press lands further in than a tap: recorded corner presses sat at 0.05-0.10 from the edges.
     let cornerForceZone = 0.15
 
+    /// A second tap starting this soon after the first one ends makes a double tap.
+    let doubleTapGap = 0.3
+    /// Fingers resting this long, moving at most `holdMaxMove`, make a hold.
+    let holdTime = 0.5
+    let holdMaxMove = 0.02
+    /// Movement while pressing hard that turns a force click into a force swipe.
+    var forceSwipeDistance: Double { 0.06 * scale }
+
     /// A TipTap's resting finger has been down this long, moving at most `restMaxMove`, when the tapping finger lands.
     let restTime = 0.15
     let restMaxMove = 0.02

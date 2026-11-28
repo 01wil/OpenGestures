@@ -6,6 +6,9 @@ import Model
 /// Turns a stream of `TouchFrame`s into `GestureEvent`s. Not thread-safe; feed it from one queue.
 public final class GestureRecognizer {
     public var tuning: Tuning
+    /// Whether a gesture is bound. Gestures that would otherwise hold others back (hold, force swipe) are only
+    /// recognised when wanted, so an unbound hold never swallows the swipe that follows it.
+    public var wants: (Gesture) -> Bool = { _ in true }
     private static let maxMissingFrames = 2
     /// Real fingers show up in a hover state for two frames or more before they touch (all 161 recorded contacts);
     /// a contact seen in fewer frames is noise and must not raise the finger count.
@@ -38,6 +41,20 @@ public final class GestureRecognizer {
         var tipTaps = 0
         /// The edge a one-finger slide runs along, and how far along it has been reported so far.
         var slide: (edge: Gesture.Edge, reported: Double)?
+        /// When the number of fingers last changed; a hold counts from here.
+        var countSince: Double
+        /// The trackpad was pressed down (a physical click) during this session.
+        var pressed = false
+        /// Fingers down when the trackpad was pressed, and the highest pressure stage reached.
+        var pressFingers = 0
+        var maxStage = 0
+    }
+
+    /// A force click waiting to see whether a force swipe follows, because one is bound.
+    private struct PendingForce {
+        var gesture: Gesture
+        var fingers: Int
+        var start: [Int: Point]
     }
 
     private var positions: [Int: Point] = [:]
@@ -49,6 +66,10 @@ public final class GestureRecognizer {
     private var seen: [Int: Int] = [:]
     /// The last session that ended, resumed if fingers come back within `liftGrace`.
     private var ended: (session: Session, at: Double)?
+    /// The last tap, for telling a double tap.
+    private var lastTap: (fingers: Int, end: Double)?
+    private var stage = 0
+    private var pendingForce: PendingForce?
 
     public init(tuning: Tuning = .init()) {
         self.tuning = tuning
@@ -57,15 +78,6 @@ public final class GestureRecognizer {
     /// Fingers on the trackpad now, palms and unconfirmed contacts not counted.
     public var fingersDown: Int { positions.count }
 
-    /// macOS reported a force click: which one it is for the fingers down now, or nil with none down. The touch
-    /// is claimed, so nothing else fires until all fingers lift (the press is not also a tap).
-    public func forceClick() -> Gesture? {
-        guard !positions.isEmpty else { return nil }
-        session?.done = true
-        if positions.count == 1, let p = positions.values.first, let c = corner(p, zone: tuning.cornerForceZone) { return .cornerForceClick(corner: c) }
-        return .forceClick(fingers: min(positions.count, Gesture.forceClickFingers.upperBound))
-    }
-
     public func reset() {
         positions = [:]
         palms = []
@@ -73,6 +85,9 @@ public final class GestureRecognizer {
         session = nil
         seen = [:]
         ended = nil
+        lastTap = nil
+        stage = 0
+        pendingForce = nil
     }
 
     public func process(_ frame: TouchFrame) -> [GestureEvent] {
@@ -107,16 +122,21 @@ public final class GestureRecognizer {
         positions = current
 
         guard !current.isEmpty else {
-            guard var s = session else { return [] }
+            var events: [GestureEvent] = []
+            if let force = pendingForce {
+                pendingForce = nil
+                events.append(GestureEvent(force.gesture))
+            }
+            guard var s = session else { return events }
             session = nil
-            let g = end(s)
+            let g = end(s).map { tapOrDouble($0, s) }
             s.done = s.done || g != nil
             ended = (s, t)
-            return g.map { [GestureEvent($0)] } ?? []
+            return events + (g.map { [GestureEvent($0)] } ?? [])
         }
         let resumed = ended.flatMap { t - $0.at < Self.liftGrace ? $0.session : nil }
         ended = nil
-        var s = session ?? resumed ?? Session(start: t, last: t)
+        var s = session ?? resumed ?? Session(start: t, last: t, countSince: t)
         var events: [GestureEvent] = []
         if let tip = s.tip, current[tip.tapper] == nil {
             s.tip = nil
@@ -132,6 +152,7 @@ public final class GestureRecognizer {
             s.tracks[id] = track
         }
         if setChanged {
+            s.countSince = t
             s.baseline = current
             s.history = []
             s.tip = nil
@@ -144,12 +165,80 @@ public final class GestureRecognizer {
         if s.maxCount == 1, let (id, p) = current.first, let track = s.tracks[id] {
             events += oneFinger(&s, track, p)
         }
+        if let force = pendingForce, let d = forceSwipe(force) {
+            pendingForce = nil
+            events.append(GestureEvent(.forceSwipe(fingers: force.fingers, direction: d)))
+        }
         if !s.done, current.count >= 2, current.count == s.maxCount, let g = multiFinger(&s, t) {
             s.done = true
             events.append(GestureEvent(g))
         }
+        if !s.done, !s.pressed, Gesture.holdFingers.contains(current.count), current.count == s.maxCount,
+           t - s.countSince >= tuning.holdTime, s.tracks.values.allSatisfy({ $0.travel <= tuning.holdMaxMove }),
+           wants(.hold(fingers: current.count)) {
+            s.done = true
+            events.append(GestureEvent(.hold(fingers: current.count)))
+        }
         session = s
         return events
+    }
+
+    /// The trackpad's pressure stage changed: 0 released, 1 clicked, 2 force clicked. A press claims the touch,
+    /// so it is not also a tap, swipe or hold. A click fires on release, since every force click starts as one.
+    public func pressure(_ newStage: Int) -> [GestureEvent] {
+        let old = stage
+        stage = newStage
+        var events: [GestureEvent] = []
+        if newStage >= 1, var s = session {
+            if !s.pressed { s.pressFingers = positions.count }
+            s.pressed = true
+            s.done = true
+            s.maxStage = max(s.maxStage, newStage)
+            session = s
+            if newStage >= 2, old < 2, s.maxStage == 2, pendingForce == nil, let g = forceClick() {
+                let n = positions.count
+                if Gesture.Direction.allCases.contains(where: { wants(.forceSwipe(fingers: n, direction: $0)) }) {
+                    pendingForce = PendingForce(gesture: g, fingers: n, start: positions)
+                } else {
+                    events.append(GestureEvent(g))
+                }
+            }
+        }
+        if newStage == 0, old > 0 {
+            if let force = pendingForce {
+                pendingForce = nil
+                events.append(GestureEvent(force.gesture))
+            } else if let s = session, s.maxStage == 1, Gesture.clickFingers.contains(s.pressFingers) {
+                events.append(GestureEvent(.click(fingers: s.pressFingers)))
+            }
+        }
+        return events
+    }
+
+    /// Which force click the fingers down now make, or nil with none down.
+    private func forceClick() -> Gesture? {
+        guard !positions.isEmpty else { return nil }
+        if positions.count == 1, let p = positions.values.first, let c = corner(p, zone: tuning.cornerForceZone) { return .cornerForceClick(corner: c) }
+        return .forceClick(fingers: min(positions.count, Gesture.forceClickFingers.upperBound))
+    }
+
+    private func forceSwipe(_ force: PendingForce) -> Gesture.Direction? {
+        let moved = force.start.compactMap { id, p in positions[id].map { $0 - p } }
+        guard !moved.isEmpty else { return nil }
+        let offset = moved.reduce(Point.zero, +) / Double(moved.count)
+        guard offset.length >= tuning.forceSwipeDistance else { return nil }
+        return dominantDirection(offset)
+    }
+
+    /// A tap that follows a tap with the same fingers closely enough is a double tap.
+    private func tapOrDouble(_ g: Gesture, _ s: Session) -> Gesture {
+        guard case let .tap(n) = g else { return g }
+        if let last = lastTap, last.fingers == n, s.start - last.end <= tuning.doubleTapGap {
+            lastTap = nil
+            return .doubleTap(fingers: n)
+        }
+        lastTap = (n, s.last)
+        return g
     }
 
     private func end(_ s: Session) -> Gesture? {

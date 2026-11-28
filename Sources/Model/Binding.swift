@@ -36,6 +36,16 @@ extension Modifiers: Codable {
     }
 }
 
+/// Where the pointer must be when the gesture happens. A binding for a place beats one for anywhere.
+public enum Place: String, Codable, Sendable, CaseIterable {
+    case anywhere
+    /// The empty part of a window's title bar; the action applies to that window.
+    case titleBar
+    /// An app icon in the Dock; the action applies to that app.
+    case dock
+    case menuBar
+}
+
 /// A gesture, the modifiers that must be held, the apps it is limited to, and what it does.
 public struct Binding: Identifiable, Equatable, Codable, Sendable {
     public var id: UUID
@@ -43,17 +53,19 @@ public struct Binding: Identifiable, Equatable, Codable, Sendable {
     public var modifiers: Modifiers
     /// Bundle identifiers. Empty means global.
     public var apps: [String]
+    public var place: Place
     public var action: Action
     public var enabled: Bool
     /// Optional label shown in the editor.
     public var name: String?
 
-    public init(id: UUID = UUID(), gesture: Gesture, modifiers: Modifiers = [], apps: [String] = [],
+    public init(id: UUID = UUID(), gesture: Gesture, modifiers: Modifiers = [], apps: [String] = [], place: Place = .anywhere,
                 action: Action, enabled: Bool = true, name: String? = nil) {
         self.id = id
         self.gesture = gesture
         self.modifiers = modifiers
         self.apps = apps
+        self.place = place
         self.action = action
         self.enabled = enabled
         self.name = name
@@ -61,7 +73,7 @@ public struct Binding: Identifiable, Equatable, Codable, Sendable {
 
     public var isGlobal: Bool { apps.isEmpty }
 
-    private enum CodingKeys: String, CodingKey { case id, gesture, modifiers, apps, action, enabled, name }
+    private enum CodingKeys: String, CodingKey { case id, gesture, modifiers, apps, place, action, enabled, name }
 
     /// Lenient on optional fields so hand-written config stays short.
     public init(from decoder: Decoder) throws {
@@ -70,8 +82,22 @@ public struct Binding: Identifiable, Equatable, Codable, Sendable {
         gesture = try c.decode(Gesture.self, forKey: .gesture)
         modifiers = try c.decodeIfPresent(Modifiers.self, forKey: .modifiers) ?? []
         apps = try c.decodeIfPresent([String].self, forKey: .apps) ?? []
+        place = try c.decodeIfPresent(Place.self, forKey: .place) ?? .anywhere
         action = try c.decode(Action.self, forKey: .action)
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
         name = try c.decodeIfPresent(String.self, forKey: .name)
+    }
+
+    /// Writes `place` only when it is not `anywhere`, so most bindings in the file stay as they were.
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(gesture, forKey: .gesture)
+        try c.encode(modifiers, forKey: .modifiers)
+        try c.encode(apps, forKey: .apps)
+        if place != .anywhere { try c.encode(place, forKey: .place) }
+        try c.encode(action, forKey: .action)
+        try c.encode(enabled, forKey: .enabled)
+        try c.encodeIfPresent(name, forKey: .name)
     }
 }

@@ -4,6 +4,12 @@
 public enum Gesture: Hashable, Sendable {
     case swipe(fingers: Int, direction: Direction)
     case tap(fingers: Int)
+    /// Two taps with the same number of fingers in quick succession.
+    case doubleTap(fingers: Int)
+    /// Fingers rest without moving until the gesture fires.
+    case hold(fingers: Int)
+    /// A normal physical click with this many fingers (three or more; fewer are ordinary clicks).
+    case click(fingers: Int)
     case pinch(fingers: Int, direction: PinchDirection)
     case rotate(Rotation)
     /// One finger rests, another taps on the given side of it.
@@ -18,6 +24,8 @@ public enum Gesture: Hashable, Sendable {
     case forceClick(fingers: Int)
     /// One finger force clicks inside a corner.
     case cornerForceClick(corner: Corner)
+    /// Press hard, then swipe while still pressing.
+    case forceSwipe(fingers: Int, direction: Direction)
 
     public enum Direction: String, Sendable, CaseIterable { case left, right, up, down }
     public enum PinchDirection: String, Sendable, CaseIterable { case pinchIn = "in", pinchOut = "out" }
@@ -32,6 +40,12 @@ public enum Gesture: Hashable, Sendable {
     public static let tapFingers = 1...5
     public static let pinchFingers = 2...5
     public static let forceClickFingers = 1...5
+    public static let doubleTapFingers = 1...5
+    /// One resting finger is just the pointer; holding starts at two.
+    public static let holdFingers = 2...5
+    /// One- and two-finger clicks are the ordinary and the secondary click.
+    public static let clickFingers = 3...5
+    public static let forceSwipeFingers = 1...5
 
     public var isContinuous: Bool {
         if case .edgeSlide = self { return true }
@@ -42,6 +56,9 @@ public enum Gesture: Hashable, Sendable {
         switch self {
         case let .swipe(n, d): "swipe.\(n).\(d.rawValue)"
         case let .tap(n): "tap.\(n)"
+        case let .doubleTap(n): "doubletap.\(n)"
+        case let .hold(n): "hold.\(n)"
+        case let .click(n): "click.\(n)"
         case let .pinch(n, d): "pinch.\(n).\(d.rawValue)"
         case let .rotate(r): "rotate.\(r.rawValue)"
         case let .tipTap(s): "tiptap.\(s.rawValue)"
@@ -50,6 +67,7 @@ public enum Gesture: Hashable, Sendable {
         case let .edgeSlide(e): "edgeslide.\(e.rawValue)"
         case let .forceClick(n): "forceclick.\(n)"
         case let .cornerForceClick(c): "cornerforceclick.\(c.rawValue)"
+        case let .forceSwipe(n, d): "forceswipe.\(n).\(d.rawValue)"
         }
     }
 
@@ -65,6 +83,18 @@ public enum Gesture: Hashable, Sendable {
         case ("tap", 2):
             guard let n = fingers(p[1], Self.tapFingers) else { return nil }
             self = .tap(fingers: n)
+        case ("doubletap", 2):
+            guard let n = fingers(p[1], Self.doubleTapFingers) else { return nil }
+            self = .doubleTap(fingers: n)
+        case ("hold", 2):
+            guard let n = fingers(p[1], Self.holdFingers) else { return nil }
+            self = .hold(fingers: n)
+        case ("click", 2):
+            guard let n = fingers(p[1], Self.clickFingers) else { return nil }
+            self = .click(fingers: n)
+        case ("forceswipe", 3):
+            guard let n = fingers(p[1], Self.forceSwipeFingers), let d = Direction(rawValue: p[2]) else { return nil }
+            self = .forceSwipe(fingers: n, direction: d)
         case ("pinch", 3):
             guard let n = fingers(p[1], Self.pinchFingers), let d = PinchDirection(rawValue: p[2]) else { return nil }
             self = .pinch(fingers: n, direction: d)

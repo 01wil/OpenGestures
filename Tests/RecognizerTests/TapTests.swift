@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import Model
+import TestSupport
 import Testing
 @testable import Recognizer
 
@@ -18,9 +19,20 @@ import Testing
         #expect(recognize(Synth.tap(fingers: 2, drift: (0.06, 0))).isEmpty)
     }
 
-    @Test func doubleTapFiresTwice() {
+    /// The recogniser reports the second tap as a double tap; the app's arbiter decides what runs.
+    @Test func secondTapSoonAfterIsADoubleTap() {
         let one = Synth.tap(fingers: 2)
-        #expect(recognize(one.then(one)) == [GestureEvent(.tap(fingers: 2)), GestureEvent(.tap(fingers: 2))])
+        #expect(recognize(one.then(one, gap: 0.15)) == [GestureEvent(.tap(fingers: 2)), GestureEvent(.doubleTap(fingers: 2))])
+    }
+
+    @Test func tapsFarApartAreTwoTaps() {
+        let one = Synth.tap(fingers: 2)
+        #expect(recognize(one.then(one, gap: 0.5)) == [GestureEvent(.tap(fingers: 2)), GestureEvent(.tap(fingers: 2))])
+    }
+
+    @Test func tapsWithDifferentFingersAreNotADoubleTap() {
+        #expect(recognize(Synth.tap(fingers: 2).then(Synth.tap(fingers: 3), gap: 0.15))
+                == [GestureEvent(.tap(fingers: 2)), GestureEvent(.tap(fingers: 3))])
     }
 
     @Test func singleFrameContactIsNoise() {

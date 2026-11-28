@@ -19,6 +19,8 @@ final class Engine {
         Task { @MainActor in self?.report(error.message, error.kind) }
     })
     private var bindings: [Binding] = []
+    private var taps = TapArbiter<Modifiers>()
+    private var tapTimer: DispatchWorkItem?
     private var enabled = false
     private var running = false
     private var recorder: ((Gesture, Modifiers) -> Void)?
@@ -56,18 +58,55 @@ final class Engine {
         self.bindings = bindings
         self.enabled = enabled
         pipeline.setSensitivity(sensitivity)
+        updateWants()
         updateRunning()
     }
 
     /// The next recognised gesture goes to `completion` instead of running a binding. Works while paused.
     func record(_ completion: @escaping (Gesture, Modifiers) -> Void) {
         recorder = completion
+        updateWants()
         updateRunning()
     }
 
     func cancelRecording() {
         recorder = nil
+        updateWants()
         updateRunning()
+    }
+
+    /// While recording every gesture can be performed; otherwise only bound ones may hold others back.
+    private func updateWants() {
+        let bound = Set(bindings.filter(\.enabled).map(\.gesture))
+        let all = recorder != nil
+        pipeline.setWants { all || bound.contains($0) }
+    }
+
+    private var now: Double { ProcessInfo.processInfo.systemUptime }
+
+    /// Taps wait for a possible double tap only when one with the same fingers is bound.
+    private func arbitrate(_ events: [GestureEvent], modifiers: Modifiers) {
+        let bound = recorder != nil ? Set(Gesture.doubleTapFingers) : Set(bindings.filter(\.enabled).compactMap { b -> Int? in
+            if case let .doubleTap(n) = b.gesture { return n }
+            return nil
+        })
+        let ready = taps.feed(events, context: modifiers, at: now, wantsDoubleTap: bound.contains)
+        for (event, held) in ready { handle([event], modifiers: held) }
+        scheduleTapFlush()
+    }
+
+    private func scheduleTapFlush() {
+        tapTimer?.cancel()
+        guard let deadline = taps.deadline else { return }
+        let work = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                for (event, held) in self.taps.flush(at: self.now) { self.handle([event], modifiers: held) }
+                self.scheduleTapFlush()
+            }
+        }
+        tapTimer = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + max(deadline - now, 0), execute: work)
     }
 
     private func updateRunning() {
@@ -81,7 +120,7 @@ final class Engine {
                 guard !events.isEmpty else { return }
                 let modifiers = Modifiers(CGEventSource.flagsState(.combinedSessionState))
                 DispatchQueue.main.async {
-                    MainActor.assumeIsolated { self.handle(events, modifiers: modifiers) }
+                    MainActor.assumeIsolated { self.arbitrate(events, modifiers: modifiers) }
                 }
             })
             log.info("engine started, \(MultitouchBridge.shared.deviceCount) trackpad(s)")
@@ -91,6 +130,8 @@ final class Engine {
             rescans.cancel()
             MultitouchBridge.shared.stop()
             pipeline.reset()
+            taps.reset()
+            tapTimer?.cancel()
             log.info("engine stopped")
         }
     }
@@ -169,13 +210,10 @@ final class Engine {
     }
 
     private func pressure(stage: Int, flags: CGEventFlags) {
-        defer { pressureStage = stage }
-        guard stage >= 2, pressureStage < 2 else { return }
-        guard let event = pipeline.forceClick() else {
-            log.info("force click with no finger on a trackpad")
-            return
-        }
-        handle([event], modifiers: Modifiers(flags))
+        guard stage != pressureStage else { return }
+        pressureStage = stage
+        let events = pipeline.pressure(stage)
+        if !events.isEmpty { arbitrate(events, modifiers: Modifiers(flags)) }
     }
 
     // MARK: Device changes

@@ -41,7 +41,7 @@ public enum Validator {
     }
 
     private static func overlap(_ a: Binding, _ b: Binding) -> Bool {
-        (a.isGlobal && b.isGlobal) || !Set(a.apps).isDisjoint(with: b.apps)
+        a.place == b.place && ((a.isGlobal && b.isGlobal) || !Set(a.apps).isDisjoint(with: b.apps))
     }
 
     private static func label(_ b: Binding) -> String {
