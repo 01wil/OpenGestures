@@ -13,6 +13,8 @@ struct GestureDrawing: View {
     var live: [Touch]?
     var style: Style = .row
     var animate = true
+    /// A fixed moment of the loop, for rendering frames to files.
+    var time: Double?
 
     enum Style {
         case row, menu, stage
@@ -35,7 +37,7 @@ struct GestureDrawing: View {
         TimelineView(.animation(minimumInterval: style == .stage ? nil : 1 / 30, paused: !animate || reduceMotion || live != nil)) { context in
             Canvas { gc, size in
                 let still = !animate || reduceMotion
-                let t = still ? Choreography.keyMoment(gesture) : context.date.timeIntervalSinceReferenceDate
+                let t = time ?? (still ? Choreography.keyMoment(gesture) : context.date.timeIntervalSinceReferenceDate)
                 draw(in: &gc, size: size, time: t, still: still)
             }
         }

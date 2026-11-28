@@ -14,7 +14,7 @@ enum Design {
     static let editorHeight: CGFloat = 560
     static let appIcon: CGFloat = 16
     static let aboutIcon: CGFloat = 64
-    static let onboardingSize = CGSize(width: 460, height: 340)
+    static let onboardingSize = CGSize(width: 520, height: 460)
     static let stateChange = Animation.easeInOut(duration: 0.2)
 
     static let drawingRow = CGSize(width: 44, height: 30)

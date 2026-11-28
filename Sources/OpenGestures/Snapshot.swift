@@ -2,6 +2,7 @@
 
 #if DEBUG
 import AppKit
+import ImageIO
 import Config
 import Model
 import SwiftUI
@@ -10,7 +11,15 @@ extension AppDelegate {
     /// Design review without Screen Recording permission: with OG_SNAPSHOT_DIR set, renders every settings
     /// pane, the binding editor and the onboarding window in light and dark mode to PNG files there, then quits.
     func snapshotIfRequested() {
+        if let dir = ProcessInfo.processInfo.environment["OG_GIF_DIR"] {
+            Self.renderGIFs(to: dir)
+            NSApp.terminate(nil)
+            return
+        }
         guard let dir = ProcessInfo.processInfo.environment["OG_SNAPSHOT_DIR"] else { return }
+        // A regular app can become active, so windows render as key (accent-coloured switches, not grey).
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate()
         let samples: [(String, GestureBinding)] = [
             ("editor", model.config.bindings.first { $0.after != nil && $0.place == .titleBar }),
             ("editor-shortcut", GestureBinding(gesture: .swipe(fingers: 3, direction: .down), action: .keyboardShortcut(KeyCombo(key: "t", modifiers: [.command, .shift])))),
@@ -45,11 +54,50 @@ extension AppDelegate {
                 for (name, item) in pages {
                     settings.navigation.selection = item
                     settings.show(nil)
+                    NSRunningApplication.current.activate(options: [.activateAllWindows])
+                    settings.window.makeKeyAndOrderFront(nil)
                     try? await Task.sleep(for: .milliseconds(900))
                     Self.write(settings.window, to: "\(dir)/settings-\(name)-\(suffix).png")
                 }
             }
             NSApp.terminate(nil)
+        }
+    }
+
+    /// The README's animated gesture drawings, light and dark, on GitHub's page colours.
+    private static func renderGIFs(to dir: String) {
+        let items: [(String, TrackpadGesture, TrackpadGesture?)] = [
+            ("swipe-4-left", .swipe(fingers: 4, direction: .left), nil),
+            ("titlebar-quarter", .swipe(fingers: 2, direction: .up), .swipe(fingers: 2, direction: .left)),
+            ("five-finger-quarter", .swipe(fingers: 5, direction: .down), .swipe(fingers: 5, direction: .right)),
+            ("force-click-3", .forceClick(fingers: 3), nil),
+            ("edge-slide", .edgeSlide(edge: .right), nil),
+            ("tiptap", .tipTap(side: .right), nil),
+            ("corner-force-click", .cornerForceClick(corner: .topRight), nil),
+            ("tap-3", .tap(fingers: 3), nil),
+        ]
+        for (name, gesture, after) in items {
+            for (scheme, suffix, background) in [(ColorScheme.light, "light", Color.white), (.dark, "dark", Color(red: 13 / 255, green: 17 / 255, blue: 23 / 255))] {
+                let length = after == nil ? Choreography.loop : Choreography.loop * 1.6
+                let fps = 25.0
+                let frames = (0..<Int(length * fps)).compactMap { i -> CGImage? in
+                    let view = GestureDrawing(gesture: gesture, after: after, style: .stage, time: Double(i) / fps)
+                        .padding(8)
+                        .background(background)
+                        .environment(\.colorScheme, scheme)
+                        .tint(.accentColor)
+                    let renderer = ImageRenderer(content: view)
+                    renderer.scale = 2
+                    return renderer.cgImage
+                }
+                let url = URL(fileURLWithPath: "\(dir)/\(name)-\(suffix).gif") as CFURL
+                guard let gif = CGImageDestinationCreateWithURL(url, "com.compuserve.gif" as CFString, frames.count, nil) else { continue }
+                CGImageDestinationSetProperties(gif, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: 0]] as CFDictionary)
+                for frame in frames {
+                    CGImageDestinationAddImage(gif, frame, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFDelayTime: 1 / fps]] as CFDictionary)
+                }
+                CGImageDestinationFinalize(gif)
+            }
         }
     }
 

@@ -82,4 +82,4 @@ The public APIs involved are Accessibility (needs the user's permission), CGEven
 
 ## Security model
 
-The config file is trusted input. A `shellScript` or `appleScript` action runs as the user, and the app holds the Accessibility permission, so whoever can write `config.json` can run code as you. The app does not sandbox these scripts; it runs them out of process with a timeout. The build is signed with the hardened runtime and no entitlements. The app makes no network connections. See [SECURITY.md](SECURITY.md).
+The config file is trusted input. A `shellScript` or `appleScript` action runs as the user, and the app holds the Accessibility permission, so whoever can write `config.json` can run code as you. The app does not sandbox these scripts; it runs them out of process with a timeout. The build is signed with the hardened runtime and no entitlements. Its only network access is the opt-out daily update check (`Updater`), described with the release signing in [SECURITY.md](SECURITY.md).

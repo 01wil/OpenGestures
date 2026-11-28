@@ -2,90 +2,147 @@
 
 <p align="center"><img src="Resources/AppIcon-1024.png" width="128" alt="OpenGestures icon"></p>
 
-Free, open-source gestures for your Mac's trackpad, built-in or Magic Trackpad, mapped to whatever you want.
+<p align="center"><b>Free, open-source gestures for your Mac's trackpad.</b><br>
+Swipe, tap, press harder, or chain two motions in one go, and make each one do what you want.</p>
 
-OpenGestures is a small menu bar app. You pick a gesture, add modifier keys or limit it to one app if you like, and choose what it does. Everything lives in one readable config file that you can keep in git.
+<p align="center"><a href="https://github.com/01wil/OpenGestures/releases/latest/download/OpenGestures.zip"><b>Download OpenGestures</b></a> · macOS 14 or later · <a href="#install">How to install</a></p>
 
-For now you build it from source, because signed downloads need a paid Apple Developer account. A signed download will come if people find the app useful.
-
-## Screenshots
-
-<p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures-dark.png">
-  <img src="docs/images/gestures-light.png" width="400" alt="The Gestures pane of the settings window, listing the default bindings">
-</picture>
-&nbsp;
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.png">
-  <img src="docs/images/editor-light.png" width="400" alt="The gesture editor: choose the gesture, modifier keys, the apps it works in and the action">
-</picture>
-</p>
-
-The settings window lists your bindings, and the editor turns a gesture into an action. Both are views of the same config file. The warning at the top is OpenGestures noticing a clash with a macOS gesture. It never changes your system settings.
+<table>
+<tr>
+<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/swipe-4-left-dark.gif"><img src="docs/images/gestures/swipe-4-left-light.gif" width="180" alt="4 fingers left: previous window"></picture><br><sub>4 fingers left: previous window</sub></td>
+<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/titlebar-quarter-dark.gif"><img src="docs/images/gestures/titlebar-quarter-light.gif" width="180" alt="On a title bar: left, then up for a quarter"></picture><br><sub>On a title bar: left, then up for a quarter</sub></td>
+<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/force-click-3-dark.gif"><img src="docs/images/gestures/force-click-3-light.gif" width="180" alt="Force click with 3 fingers"></picture><br><sub>Force click with 3 fingers</sub></td>
+<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/tap-3-dark.gif"><img src="docs/images/gestures/tap-3-light.gif" width="180" alt="3-finger tap: middle click"></picture><br><sub>3-finger tap: middle click</sub></td>
+</tr>
+<tr>
+<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/five-finger-quarter-dark.gif"><img src="docs/images/gestures/five-finger-quarter-light.gif" width="180" alt="5 fingers right, then down"></picture><br><sub>5 fingers right, then down</sub></td>
+<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/edge-slide-dark.gif"><img src="docs/images/gestures/edge-slide-light.gif" width="180" alt="Slide along the edge: volume"></picture><br><sub>Slide along the edge: volume</sub></td>
+<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/tiptap-dark.gif"><img src="docs/images/gestures/tiptap-light.gif" width="180" alt="TipTap: next track"></picture><br><sub>TipTap: next track</sub></td>
+<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/corner-force-click-dark.gif"><img src="docs/images/gestures/corner-force-click-light.gif" width="180" alt="Force click a corner"></picture><br><sub>Force click a corner</sub></td>
+</tr>
+</table>
 
 ## What it does
 
-Out of the box, these gestures are bound.
+Snap windows from their title bar. Point at the empty part of any window's title bar and swipe with two fingers: left or right for a half, up to fill the screen, down to put it back or minimize it. Keep your fingers on the trackpad and swipe on to reach a quarter. Pinch out for full screen.
 
-- Swipe left or right with 4 fingers to jump to the previous or next recently used window. It goes straight there, including to windows of other apps and other Spaces. See "Walking through windows" below.
-- Hold ⌘ and swipe left or right with 4 fingers to move the focused window to the previous or next display.
-- Swipe left or right with 5 fingers to put the focused window on the left or right half of the screen.
-- Tap with 4 fingers to maximize the focused window, and tap again to restore it. Tap with 5 fingers to center it.
-- Rest one finger and tap a second one to its right or left (TipTap) for the next or previous track.
-- Slide one finger along the right edge for volume, or along the left edge for brightness.
+Switch without looking. Four fingers left or right jump to your previous or next window, across apps and Spaces. Hold ⌘ and the window moves to your other display. Press hard with three fingers to switch to the previous app.
 
-All of them are ordinary bindings. Edit them, remove them, or add your own in the settings window (⌘,) or in the config file.
+Chain motions. Any swipe can continue into a second one without lifting: five fingers right for the right half, then down for the bottom-right quarter. You feel a small tick on the trackpad when the second step lands.
+
+Press harder. Force click with one to five fingers, or in a corner of the trackpad. A five-finger click takes a screenshot, a five-finger force click starts a selection.
+
+Point at the Dock or the menu bar. Swipe up on a Dock icon to bring all of that app's windows forward, down to hide it.
+
+Control music and the Mac. TipTap (rest one finger, tap beside it) skips tracks, a finger slid along the right edge sets the volume and the left edge the brightness, and a three-finger tap is a middle click.
+
+<p align="center"><img src="docs/images/settings-light.png" width="720" alt="The settings window: gestures grouped by purpose, each with a moving drawing of the gesture"></p>
+
+Every gesture in the settings window has a small drawing that moves the way your fingers do. Gestures are grouped by what they are for, and some come set up but switched off, as ideas: a second way to control music, tab switching for browsers, lock and sleep on the top corners. Switch on what you like.
+
+<p align="center"><img src="docs/images/editor-light.png" width="520" alt="The gesture editor reads as a sentence: When I swipe left with 2 fingers, then up, on a title bar in all apps, top-left quarter"></p>
+
+The editor reads as a sentence, and every part of it is a menu. Click Perform It Instead and do the gesture: the drawing shows your real fingers and the sentence follows. Show Details opens the full form for names, keys to hold, apps and places.
+
+### Small things that matter
+
+- Gestures don't leak. While a gesture of three or more fingers is on the trackpad, apps don't also scroll or go back a page.
+- The pointer stays where it is while you slide along an edge.
+- A small label near the pointer says what just ran, then fades. You can turn it off.
+- Taps right after you type are ignored, so a resting hand doesn't set them off.
+- When two gestures would share a trigger, switching one on offers to switch the other off.
+- Conflicts with macOS gestures show next to the gesture, with a button to the right setting. OpenGestures never changes your system settings.
+- Updates keep your gestures and settings. New gestures in an update arrive switched off and are listed once in a What's New window.
+
+## Install
+
+1. [Download OpenGestures](https://github.com/01wil/OpenGestures/releases/latest/download/OpenGestures.zip), open the zip and drag OpenGestures into your Applications folder.
+2. Open it. macOS says it can't check the app for malicious software, because it is not notarized by Apple (that needs a paid developer account). Click Done, open System Settings › Privacy & Security, scroll down and click Open Anyway next to OpenGestures. You do this once.
+3. The welcome window asks for Accessibility access. Click Allow Access and switch OpenGestures on. The status updates live.
+
+The app checks GitHub for a new version once a day and installs it with one click when you say so. You can turn the check off in General.
+
+If you'd rather build it yourself, see [Build from source](#build-from-source).
+
+## Requirements
+
+- macOS 14 or later. It is developed and tested on macOS 27 on Apple Silicon; older versions are built for but not tested.
+- A trackpad, built-in or Magic Trackpad. Force clicks need a Force Touch trackpad (most MacBooks from 2015 on, and the Magic Trackpad 2 and later). Magic Mouse is not supported.
+
+## Changelog
+
+1.0.0 (2026-12)
+
+- Settings redesigned: gestures grouped by purpose in a sidebar, each with a drawing that moves; an editor that reads as a sentence, shows your real fingers while you perform a gesture, and has Show Details for everything else; a welcome window you can try gestures in.
+- Places: gestures on a window's title bar, a Dock icon or the menu bar. Title-bar gestures act on the window under the pointer.
+- Chains: a second motion without lifting is its own gesture ("and then"), with a haptic tick.
+- New gestures: force click with 1 to 5 fingers, force click in a corner, force click then swipe, double tap, hold, and clicks with 3 to 5 fingers.
+- New actions: minimize, restore or minimize, close, full screen, hide app, hide other apps, quit app, switch to the previous app, show the app's windows, bring all its windows forward, lock screen, sleep, screenshot and screenshot of a selection.
+- New defaults: title-bar snapping with quarters, five-finger quarters, middle click, Dock gestures, screenshots, plus ideas that ship switched off. If you used 0.x, the new ones are added switched off and listed once in What's New; nothing you had changes.
+- Apps no longer react to gestures of three or more fingers (no more page back on a four-finger swipe), and the pointer stays still during edge slides.
+- Settings: sensitivity, corner size, a label near the pointer that names what ran, ignore taps while typing, and update checks.
+- Updates: downloads from GitHub Releases, signed by OpenGestures and checked before installing. Moving from a build you made yourself to the download asks for Accessibility once more.
+- Fix: with the menu bar icon hidden, the settings window no longer opens at login.
+
+0.1.0 (2026-11-21)
+
+- First release.
 
 ## Supported gestures
 
-Each gesture has an id, which is how it appears in the config file. Any gesture can be combined with a set of modifier keys, and the same gesture with different modifiers is a different trigger.
+Each gesture has an id, which is how it appears in the config file.
 
 ```
-swipe.<2-5>.<left|right|up|down>   swipe with 2 to 5 fingers
-tap.<1-5>                          tap with 1 to 5 fingers
-pinch.<2-5>.<in|out>               pinch with 2 to 5 fingers
-rotate.<cw|ccw>                    two-finger rotate, clockwise or counterclockwise
-tiptap.<left|right>                one finger rests, another taps to its left or right
-edgeswipe.<left|right|top|bottom>  one finger swipes in from an edge
-cornertap.<topleft|topright|bottomleft|bottomright>
-                                   one finger taps in a corner
-edgeslide.<left|right|top|bottom>  one finger slides along an edge (continuous)
-forceclick.<1-5>                   press harder than a click with 1 to 5 fingers
+swipe.<2-5>.<left|right|up|down>      swipe with 2 to 5 fingers
+tap.<1-5>                             tap with 1 to 5 fingers
+doubletap.<1-5>                       two taps in quick succession
+hold.<2-5>                            rest fingers without moving for half a second
+click.<3-5>                           a normal click with 3 to 5 fingers
+forceclick.<1-5>                      press harder than a click
 cornerforceclick.<topleft|topright|bottomleft|bottomright>
-                                   one finger force clicks in a corner
+forceswipe.<1-5>.<left|right|up|down> force click, then swipe while pressing
+pinch.<2-5>.<in|out>                  pinch with 2 to 5 fingers
+rotate.<cw|ccw>                       two-finger rotate
+tiptap.<left|right>                   one finger rests, another taps beside it
+edgeswipe.<left|right|top|bottom>     one finger swipes in from an edge
+cornertap.<topleft|topright|bottomleft|bottomright>
+edgeslide.<left|right|top|bottom>     one finger slides along an edge (continuous)
 ```
 
-An edge slide reports a value while you move, so it only pairs with the adjust action (volume or brightness). Every other gesture fires once.
+A binding can add:
 
-A force click needs a Force Touch trackpad (most MacBooks from 2015 on, and the Magic Trackpad 2 and later). How hard you have to press follows the "Click" setting in System Settings › Trackpad. The normal click under the force click still happens. A one-finger force click is also what macOS uses for Look Up, so two or more fingers work best: for example, a hard press with three fingers bound to ⌘⇥ switches to the previous app.
+- `modifiers`: keys to hold, any of `cmd`, `shift`, `ctrl`, `opt`. The same gesture with different keys is a different trigger.
+- `apps`: bundle identifiers the binding is limited to.
+- `place`: `titleBar`, `dock` or `menuBar`. The pointer must be there when the gesture starts.
+- `after`: another gesture id. The binding is the second step of a chain and fires when its gesture follows that one without the fingers lifting.
+
+The most specific binding wins: a place beats anywhere, then an app beats all apps.
+
+An edge slide reports a value while you move, so it pairs with the adjust action (volume or brightness). Every other gesture fires once. A tap only waits to see whether a double tap follows when a double tap with the same fingers is bound, and a force click only waits for a force swipe when one is bound.
+
+Force clicks follow the "Click" pressure setting in System Settings › Trackpad. The normal click under a force click still happens. A one-finger force click is also what macOS uses for Look Up, so two or more fingers work best. Corners for force clicks reach a little further into the trackpad than for taps, because a hard press lands further in; General › Corner size sets both.
 
 ## Supported actions
 
-Keyboard and system
+Windows and apps
+
+- previousWindow, nextWindow: walk through windows in most recently used order, see below
+- previousDisplay, nextDisplay: move the window to the neighbouring display, keeping its size and relative position
+- windowLayout: maximize, center, leftHalf, rightHalf, topHalf, bottomHalf, topLeft, topRight, bottomLeft, bottomRight
+- window: minimize, restoreOrMinimize, close, fullScreen, hideApp, hideOthers, quitApp, previousApp, showAppWindows, bringAppForward. On a title bar they act on that window, on a Dock icon on that app, otherwise on the front window and app.
+- cursorToNextDisplay
+
+Keyboard, media and system
 
 - keyboardShortcut: press a key combination, for example ⌘⇧T
-- systemKey: playPause, nextTrack, previousTrack, volumeUp, volumeDown, mute, brightnessUp, brightnessDown, missionControl, appExpose, launchpad, showDesktop
+- systemKey: playPause, nextTrack, previousTrack, volumeUp, volumeDown, mute, brightnessUp, brightnessDown, missionControl, appExpose, launchpad, showDesktop, lockScreen, sleep, screenshot, screenshotSelection
 - adjust: volume or brightness, for edge slides
 - mouseClick: left, right or middle click at the cursor
 
 Open and run
 
-- openApp: by bundle identifier
-- openURL
-- openFile
-- shellScript: runs through `/bin/zsh -lc`
-- appleScript
-- shortcut: runs a shortcut from the Shortcuts app by name
-
-Windows and displays
-
-- previousWindow, nextWindow: walk through windows in most recently used order, see below
-- previousDisplay, nextDisplay: move the focused window to the neighbouring display. Displays are ordered left to right and wrap around. The window keeps its size, shrunk to fit if needed, and its relative position. A window that fills its screen fills the new one.
-- cursorToNextDisplay
-- windowLayout: maximize, center, leftHalf, rightHalf, topHalf, bottomHalf, topLeft, topRight, bottomLeft, bottomRight
-
-A binding runs one action. Window layouts are triggered by a gesture only. There is no drag-to-edge snapping.
+- openApp (bundle identifier), openURL, openFile
+- shellScript (runs through `/bin/zsh -lc`), appleScript, shortcut (from the Shortcuts app, by name)
 
 ### Walking through windows
 
@@ -95,23 +152,38 @@ The first previous-window gesture takes you back to the window you came from. Ke
 
 Run the same layout again on a window that is already in that layout, and it goes back to the size and position it had before. Dragging a laid-out window by its title bar also restores its size under the cursor. Windows that round their size, such as a snapped Terminal window, restore the same way.
 
-## Requirements
+## Configuration
 
-- macOS 27 on Apple Silicon. That is the only setup it has been tested on. The package builds for macOS 14 and later, but nothing below macOS 27 has been run.
-- A trackpad, built-in or Magic Trackpad. Magic Mouse is not supported.
-- Command Line Tools for Xcode with Swift 6, to build it.
+The settings window and the config file are two views of the same data. Changes in the window are written to the file, and edits you make in a text editor are picked up within a moment.
 
-## Install
+The file is `~/.config/opengestures/config.json`, or `$XDG_CONFIG_HOME/opengestures/config.json` when that is set. It is plain JSON with a schema version, so it works well in a dotfiles repo, and a symlink into that repo is fine. To set up a new Mac, copy the file over before you first launch the app.
 
-OpenGestures is installed by building it from source. Signed and notarized downloads need a paid Apple Developer account, which costs $99 a year, and I would rather not pay that before I know anyone wants the app. A star on the repository or an issue telling me what you use it for helps show that.
+If you save a file that is not valid, the app shows the error and keeps running with the last valid configuration. It never overwrites a file it could not read. Saving from the settings window rewrites the file in its canonical form, so keys it does not know are dropped.
 
-Install the Command Line Tools if you do not have them:
+A binding looks like this:
 
+```json
+{
+  "action" : { "layout" : "topLeft", "type" : "windowLayout" },
+  "after" : "swipe.2.left",
+  "apps" : [ ],
+  "enabled" : true,
+  "gesture" : "swipe.2.up",
+  "id" : "0FE5E700-0000-4000-8000-000000000014",
+  "modifiers" : [ ],
+  "place" : "titleBar"
+}
 ```
-xcode-select --install
-```
 
-Clone the repository, build the app and install it to `~/Applications`:
+`offered` at the top of the file lists the shipped gestures this config has already been given, so an update adds each new one once and one you deleted stays deleted.
+
+## Conflicts with macOS gestures
+
+macOS uses some of the same gestures. By default its 4-finger swipes switch between Spaces and full-screen apps, which clashes with the default window switching, and it also reacts to 5 fingers when its 4-finger swipes are on. Its 5-finger pinch for Launchpad and Show Desktop can trip on any 5-finger gesture, and a 3-finger tap is Look Up. When an enabled gesture overlaps a macOS gesture that is switched on, OpenGestures marks it with a warning that says which one, with a button that opens Trackpad settings. OpenGestures reads those settings and never changes them.
+
+## Build from source
+
+Install the Command Line Tools (`xcode-select --install`), then:
 
 ```
 git clone https://github.com/01wil/OpenGestures.git
@@ -120,185 +192,13 @@ cd OpenGestures
 ./scripts/install.sh
 ```
 
-The build prints a number of compiler and linker warnings. They are harmless. It ends with a line saying where the app was built.
+The build prints compiler and linker warnings; they are harmless. `swift test` runs the tests, no trackpad needed.
 
-Optional, recommended if you will rebuild: before the build, run `./scripts/make-signing-cert.sh` once to create a local signing certificate. See "Why the signing certificate" below.
-
-Open OpenGestures from `~/Applications` and click Allow Access when asked, then turn OpenGestures on in System Settings › Privacy & Security › Accessibility. The status in the app updates live, so no restart is needed.
-
-### Why the signing certificate
-
-You can skip the certificate. The app then works the same, until you rebuild it.
-
-macOS ties the Accessibility grant to the app's signature. `make-signing-cert.sh` creates a self-signed "OpenGestures Local Dev" certificate in your login keychain, valid for 5 years, and `build-app.sh` signs with it automatically. That keeps the signature identity the same across rebuilds, so the grant survives updates. macOS asks for your login password to trust the certificate. If you cancel that dialog, run the script again. It asks again and does not create a duplicate. macOS also asks for the password on every build ("codesign wants to access key ..."). Click Allow, not Always Allow, so nothing else can sign with the key without asking. The app is signed with the hardened runtime.
-
-Without the certificate the build is ad-hoc signed, and an ad-hoc signature changes with every build. The switch in System Settings then still looks on, but macOS no longer honours it and no gesture action runs. To fix that, remove OpenGestures from the Accessibility list with the minus button and add it again. The Permissions pane in the settings window shows the same steps. You can also sign with any other identity: `OG_SIGN_IDENTITY="Your Identity" ./scripts/build-app.sh`.
-
-## Configuration
-
-The settings window and the config file are two views of the same data. Changes in the window are written to the file, and edits you make in a text editor are picked up within a moment, with no restart.
-
-The file is `~/.config/opengestures/config.json`. If `XDG_CONFIG_HOME` is set, it is `$XDG_CONFIG_HOME/opengestures/config.json`. The app creates it with the defaults on first run. It is plain JSON with a schema version, so it works well in a dotfiles repo, and a symlink into that repo is fine. To set up a new Mac, copy the file over before you first launch the app.
-
-If you save a file that is not valid, the app shows the error and keeps running with the last valid configuration. It never overwrites a file it could not read.
-
-When you save from the settings window, the app rewrites the file in its canonical form. Keys it does not know, such as a note you added by hand, are dropped. Keep comments elsewhere.
-
-This is the default configuration:
-
-```json
-{
-  "bindings" : [
-    {
-      "action" : { "type" : "previousWindow" },
-      "apps" : [],
-      "enabled" : true,
-      "gesture" : "swipe.4.left",
-      "id" : "0F1E2D3C-0001-4000-8000-000000000001",
-      "modifiers" : [],
-      "name" : "Previous window"
-    },
-    {
-      "action" : { "type" : "nextWindow" },
-      "apps" : [],
-      "enabled" : true,
-      "gesture" : "swipe.4.right",
-      "id" : "0F1E2D3C-0002-4000-8000-000000000002",
-      "modifiers" : [],
-      "name" : "Next window"
-    },
-    {
-      "action" : { "type" : "previousDisplay" },
-      "apps" : [],
-      "enabled" : true,
-      "gesture" : "swipe.4.left",
-      "id" : "0F1E2D3C-0003-4000-8000-000000000003",
-      "modifiers" : [ "cmd" ],
-      "name" : "Move window to previous display"
-    },
-    {
-      "action" : { "type" : "nextDisplay" },
-      "apps" : [],
-      "enabled" : true,
-      "gesture" : "swipe.4.right",
-      "id" : "0F1E2D3C-0004-4000-8000-000000000004",
-      "modifiers" : [ "cmd" ],
-      "name" : "Move window to next display"
-    },
-    {
-      "action" : { "layout" : "rightHalf", "type" : "windowLayout" },
-      "apps" : [],
-      "enabled" : true,
-      "gesture" : "swipe.5.right",
-      "id" : "6349CB89-9A09-4589-864E-A2FA5024B2CF",
-      "modifiers" : []
-    },
-    {
-      "action" : { "layout" : "leftHalf", "type" : "windowLayout" },
-      "apps" : [],
-      "enabled" : true,
-      "gesture" : "swipe.5.left",
-      "id" : "B0B37239-E0BC-4BA1-A4E4-2F9798C17D7F",
-      "modifiers" : []
-    },
-    {
-      "action" : { "layout" : "maximize", "type" : "windowLayout" },
-      "apps" : [],
-      "enabled" : true,
-      "gesture" : "tap.4",
-      "id" : "38FE07E9-9CC1-49B7-92F2-06E9729CD628",
-      "modifiers" : []
-    },
-    {
-      "action" : { "layout" : "center", "type" : "windowLayout" },
-      "apps" : [],
-      "enabled" : true,
-      "gesture" : "tap.5",
-      "id" : "FE46E500-D1E8-45C3-876B-BF390E278544",
-      "modifiers" : []
-    },
-    {
-      "action" : { "key" : "nextTrack", "type" : "systemKey" },
-      "apps" : [],
-      "enabled" : true,
-      "gesture" : "tiptap.right",
-      "id" : "9EB22F46-DC30-499E-B4DB-A6B3F0C6034C",
-      "modifiers" : []
-    },
-    {
-      "action" : { "key" : "previousTrack", "type" : "systemKey" },
-      "apps" : [],
-      "enabled" : true,
-      "gesture" : "tiptap.left",
-      "id" : "5323397C-6E81-4CE7-B925-1430D143D0D5",
-      "modifiers" : []
-    },
-    {
-      "action" : { "target" : "volume", "type" : "adjust" },
-      "apps" : [],
-      "enabled" : true,
-      "gesture" : "edgeslide.right",
-      "id" : "04B9F741-B0A1-4196-B206-AA15C09E9913",
-      "modifiers" : []
-    },
-    {
-      "action" : { "target" : "brightness", "type" : "adjust" },
-      "apps" : [],
-      "enabled" : true,
-      "gesture" : "edgeslide.left",
-      "id" : "C5BA5ADD-6FCC-4B8D-85BA-ED3F353B77FC",
-      "modifiers" : []
-    }
-  ],
-  "settings" : {
-    "enabled" : true,
-    "launchAtLogin" : true,
-    "sensitivity" : 0.65,
-    "showMenuBarIcon" : true
-  },
-  "version" : 1
-}
-```
-
-Modifiers are `cmd`, `shift`, `ctrl` and `opt`. Only `gesture` and `action` are required in a binding. `id`, `modifiers`, `apps`, `enabled` and `name` can be left out when you write a binding by hand. Sensitivity runs from 0 to 1, and higher reacts to smaller movements.
-
-A binding limited to one app lists its bundle identifiers in `apps`. While that app is in front, it wins over a global binding for the same gesture and modifiers. This one turns a 3-finger tap into a new tab in Safari:
-
-```json
-{
-  "gesture": "tap.3",
-  "apps": ["com.apple.Safari"],
-  "action": { "type": "keyboardShortcut", "key": "t", "modifiers": ["cmd"] }
-}
-```
-
-A keyboard-shortcut binding with its own modifiers. Hold ⌥ and pinch out with 2 fingers to press ⌘⇧= in any app:
-
-```json
-{
-  "gesture": "pinch.2.out",
-  "modifiers": ["opt"],
-  "action": { "type": "keyboardShortcut", "key": "=", "modifiers": ["cmd", "shift"] }
-}
-```
-
-Keys are a lowercase character, or one of `return`, `tab`, `space`, `escape`, `delete`, `left`, `right`, `up`, `down`, `f1` to `f20`.
-
-Other actions look like this:
-
-```json
-{ "type": "openURL", "url": "https://example.com" }
-{ "type": "shellScript", "script": "open -a Terminal" }
-{ "type": "systemKey", "key": "missionControl" }
-{ "type": "windowLayout", "layout": "leftHalf" }
-{ "type": "adjust", "target": "volume" }
-```
-
-## Conflicts with macOS gestures
-
-macOS uses some of the same gestures. By default, 4-finger swipes switch between Spaces and full-screen apps, which clashes with the default bindings. macOS also reacts to 5-finger swipes when its 4-finger swipes are on, so a 5-finger binding clashes too. Its 5-finger pinch for Launchpad and Show Desktop can trip on any 5-finger gesture. When an enabled binding overlaps a macOS gesture that is switched on, OpenGestures shows a warning that says which one, with a button that opens Trackpad settings. The setting to change is in System Settings › Trackpad › More Gestures. OpenGestures reads those settings and never changes them.
+macOS ties the Accessibility grant to the app's signature. A build without a certificate is signed ad hoc, gets a new signature every time, and loses the grant on every rebuild: remove OpenGestures from the Accessibility list with the minus button and add it again. To avoid that, run `./scripts/make-signing-cert.sh` once; it creates a self-signed "OpenGestures Local Dev" certificate in your login keychain that `build-app.sh` then uses. macOS asks for your password to trust it and on each build. Click Allow, not Always Allow. You can sign with any other identity with `OG_SIGN_IDENTITY="Your Identity" ./scripts/build-app.sh`.
 
 ## Uninstall
+
+If you downloaded the app: quit it from the menu bar, move it to the Trash, remove it from System Settings › Privacy & Security › Accessibility, and delete `~/.config/opengestures` if you don't want to keep your gestures. From a source checkout, a script does all of that:
 
 ```
 ./scripts/uninstall.sh
@@ -308,27 +208,15 @@ It quits the app, resets its Accessibility permission, moves `~/Applications/Ope
 
 ## Security
 
-- `config.json` is executable. A `shellScript` or `appleScript` action runs with your user rights, and the app's Accessibility permission comes along for the ride. So shell script, AppleScript, Shortcut, file and URL actions only run after you approved them. What you set up in the settings window is approved by doing it. When one arrives any other way, for example from a dotfiles `git pull` or a config you copied, OpenGestures shows it in full and keeps it disabled until you click Allow. This guards against a config changing under you. A program that runs as you could still edit the approvals file, so keep the config at mode 0600 (`chmod 600 ~/.config/opengestures/config.json`) and read the diff before you pull a shared config.
-- The "OpenGestures Local Dev" certificate is self-signed and trusted for code signing for your user only. It lives in your login keychain. Anyone who can use its key can sign code that macOS treats as OpenGestures, which is why each build asks for your password and why you should click Allow, not Always Allow. `./scripts/remove-signing-cert.sh` removes the trust and deletes the certificate and key.
+- Releases are built by GitHub Actions from a tag, in a protected environment that needs the maintainer's approval. The app is signed with one self-signed OpenGestures Release certificate, so macOS keeps the Accessibility grant across updates, and the archive carries an Ed25519 signature. The in-app updater installs only archives with a valid signature for that exact version, containing exactly one OpenGestures.app with the same identifier, a newer version and an intact code signature. Release archives also carry a GitHub build provenance attestation (`gh attestation verify OpenGestures.zip --repo 01wil/OpenGestures`).
+- `config.json` is executable. A `shellScript` or `appleScript` action runs with your user rights, and the app's Accessibility permission comes along. So shell script, AppleScript, Shortcut, file and URL actions only run after you approved them. What you set up in the settings window is approved by doing it. When one arrives any other way, for example from a dotfiles `git pull`, OpenGestures shows it in full and keeps it disabled until you click Allow. A program running as you could still edit the approvals file, so keep the config at mode 0600 and read the diff before you pull a shared config.
 - It reads touches through Apple's private MultitouchSupport framework. Private APIs can change in any macOS update.
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Privacy
 
-OpenGestures makes no network connections and collects no telemetry. It needs one permission, Accessibility. It uses it to move and focus windows, and to send the key presses and clicks your bindings ask for. It does not log or store what you do on the trackpad.
-
-## Changelog
-
-0.2.0 (2026-11-24)
-
-- New gesture: force click with 1 to 5 fingers (`forceclick.<n>`). Press harder than a normal click to trigger it. Thanks to the Reddit user who asked for it.
-- New gesture: force click in a corner of the trackpad with one finger (`cornerforceclick.<corner>`). The corner area is a little larger than for corner taps, because a hard press lands further in. A one-finger force click anywhere else is still `forceclick.1`.
-- Fix: with the menu bar icon hidden, the settings window opened after every restart. Starting at login now stays in the background. Opening the app by hand still shows the window.
-
-0.1.0 (2026-11-21)
-
-- First release.
+OpenGestures collects no telemetry. Its only network access is the update check: once a day, if Check for updates is on, it asks GitHub for the latest release, sending no identifier beyond what any web request carries (your IP address reaches GitHub). Downloads happen only when you click Install. It needs one permission, Accessibility, to move and focus windows and to send the key presses and clicks your gestures ask for. With Ignore taps while typing on, it notes when a key was pressed, never which. It does not log or store what you do on the trackpad.
 
 ## How it works
 

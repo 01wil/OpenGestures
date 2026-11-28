@@ -19,6 +19,8 @@ mkdir -p "$out"
 ditto -c -k --keepParent "$app" "$zip"
 hash=$(shasum -a 256 "$zip" | cut -d' ' -f1)
 printf '%s  %s\n' "$hash" "OpenGestures-$version.zip" > "$zip.sha256"
+# A stable name too, so https://github.com/.../releases/latest/download/OpenGestures.zip always works.
+cp "$zip" "$out/OpenGestures.zip"
 message=$(mktemp)
 printf 'OpenGestures %s\n%s\n' "$version" "$hash" > "$message"
 openssl pkeyutl -sign -rawin -inkey "$OG_UPDATE_KEY_FILE" -in "$message" -out "$zip.sig"

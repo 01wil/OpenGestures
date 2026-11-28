@@ -2,10 +2,11 @@
 
 import AppKit
 import Config
+import Model
 import SwiftUI
 
 struct OnboardingView: View {
-    enum Step { case welcome, permission, conflict }
+    enum Step { case welcome, permission, tryIt, conflict }
 
     @Environment(AppModel.self) private var model
     let done: () -> Void
@@ -18,7 +19,7 @@ struct OnboardingView: View {
 
     var body: some View {
         let conflicts = conflicts
-        let steps: [Step] = [.welcome, .permission] + (conflicts.isEmpty ? [] : [.conflict])
+        let steps: [Step] = [.welcome, .permission, .tryIt] + (conflicts.isEmpty ? [] : [.conflict])
         let index = min(index, steps.count - 1)
         let last = index == steps.count - 1
         VStack(spacing: Design.spacing) {
@@ -26,6 +27,7 @@ struct OnboardingView: View {
             switch steps[index] {
             case .welcome: welcome
             case .permission: permission
+            case .tryIt: TryIt()
             case .conflict: conflict(conflicts)
             }
             Spacer()
@@ -39,6 +41,7 @@ struct OnboardingView: View {
         }
         .padding()
         .frame(width: Design.onboardingSize.width, height: Design.onboardingSize.height)
+        .onDisappear { model.engine.observeTouches(nil) }
     }
 
     private func header(_ symbol: String, _ title: String) -> some View {
@@ -49,37 +52,12 @@ struct OnboardingView: View {
     }
 
     private var welcome: some View {
-        VStack(spacing: Design.spacing) {
-            header("hand.draw", "Welcome to OpenGestures")
-            Text("Trackpad gestures for your own actions. These work right away:")
+        VStack(spacing: Design.spacing * 1.5) {
+            Showcase()
+            Text("Welcome to OpenGestures").font(.title2).bold()
+            Text("Your trackpad, doing what you want. Many gestures already work, and Settings shows each one moving.")
                 .foregroundStyle(.secondary)
-            Grid(alignment: .leading, horizontalSpacing: Design.spacing * 2, verticalSpacing: Design.spacing) {
-                GridRow {
-                    Text("4 fingers ← →").bold()
-                    Text("Previous / next window")
-                }
-                GridRow {
-                    Text("⌘ + 4 fingers ← →").bold()
-                    Text("Move window to the other display")
-                }
-                GridRow {
-                    Text("5 fingers ← →").bold()
-                    Text("Left / right half of the screen")
-                }
-                GridRow {
-                    Text("4 / 5 finger tap").bold()
-                    Text("Maximize / center the window")
-                }
-                GridRow {
-                    Text("TipTap ← →").bold()
-                    Text("Previous / next track")
-                }
-                GridRow {
-                    Text("Slide along an edge").bold()
-                    Text("Volume (right), brightness (left)")
-                }
-            }
-            .padding(.top, Design.spacing)
+                .frame(maxWidth: 380)
         }
         .multilineTextAlignment(.center)
     }
@@ -106,5 +84,50 @@ struct OnboardingView: View {
             Button("Open Trackpad Settings…") { NSWorkspace.shared.open(System.trackpadSettings) }
         }
         .multilineTextAlignment(.center)
+    }
+}
+
+/// A few of the default gestures in turn, each with what it does.
+private struct Showcase: View {
+    private static let items: [(TrackpadGesture, TrackpadGesture?, String)] = [
+        (.swipe(fingers: 4, direction: .left), nil, "Previous window"),
+        (.swipe(fingers: 2, direction: .left), nil, "Left half, from a title bar"),
+        (.swipe(fingers: 5, direction: .down), .swipe(fingers: 5, direction: .right), "Bottom-right quarter"),
+        (.tap(fingers: 3), nil, "Middle click"),
+        (.edgeSlide(edge: .right), nil, "Volume"),
+        (.forceClick(fingers: 5), nil, "Screenshot of a selection"),
+    ]
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: Choreography.loop * 1.6)) { context in
+            let i = Int(context.date.timeIntervalSinceReferenceDate / (Choreography.loop * 1.6)) % Self.items.count
+            let item = Self.items[i]
+            VStack(spacing: Design.spacing) {
+                GestureDrawing(gesture: item.0, after: item.1, style: .stage)
+                    .id(i)
+                    .transition(.opacity)
+                Text(item.2).font(.headline).id("caption\(i)").transition(.opacity)
+            }
+            .animation(.easeInOut(duration: 0.3), value: i)
+        }
+    }
+}
+
+/// The user's own fingers on the drawing: what Settings shows while you perform a gesture.
+private struct TryIt: View {
+    @Environment(AppModel.self) private var model
+    @ViewState private var touches: [Touch] = []
+
+    var body: some View {
+        VStack(spacing: Design.spacing * 1.5) {
+            GestureDrawing(gesture: .tap(fingers: 1), live: touches, style: .stage)
+            Text("Try it").font(.title2).bold()
+            Text(touches.isEmpty ? "Put a few fingers on your trackpad." : "That’s you. Swipe left with four fingers to go to your previous window.")
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: 380)
+        }
+        .multilineTextAlignment(.center)
+        .onAppear { model.engine.observeTouches { touches = $0 } }
+        .onDisappear { model.engine.observeTouches(nil) }
     }
 }
