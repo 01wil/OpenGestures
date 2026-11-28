@@ -71,7 +71,7 @@ If you'd rather build it yourself, see [Build from source](#build-from-source).
 
 ## Changelog
 
-1.0.0 (2026-12)
+1.0.0 (2026-12-01)
 
 - Settings redesigned: gestures grouped by purpose in a sidebar, each with a drawing that moves; an editor that reads as a sentence, shows your real fingers while you perform a gesture, and has Show Details for everything else; a welcome window you can try gestures in.
 - Places: gestures on a window's title bar, a Dock icon or the menu bar. Title-bar gestures act on the window under the pointer.

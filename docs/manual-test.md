@@ -54,7 +54,7 @@ Add a binding for each in the settings window, with any gesture you like, and fi
 
 ## Config file
 
-- [ ] `~/.config/opengestures/config.json` exists after first run and contains the twelve default bindings.
+- [ ] `~/.config/opengestures/config.json` exists after first run and contains the default gestures, the ideas among them switched off.
 - [ ] Open the file in a text editor, change a binding's action, and save. Within 2 seconds the new action runs, with no restart.
 - [ ] Change a binding in the settings window. The file changes to match.
 - [ ] Save broken JSON. The UI reports the error, the previous bindings keep working, and the file is not overwritten.
@@ -118,3 +118,37 @@ Add a binding for each in the settings window, with any gesture you like, and fi
 ## Idle load
 
 - [ ] With no fingers on the trackpad, watch OpenGestures in Activity Monitor for one minute. CPU stays below 1%.
+
+## 1.0 additions
+
+New gestures and places
+
+- [ ] Title bar: with the pointer on the empty part of a Finder or Safari title bar, 2-finger swipe left/right gives a half, up maximizes, down restores (after a snap) or minimizes, pinch out goes full screen. It acts on the window under the pointer even when another window is in front.
+- [ ] Over Safari's tab strip, a 2-finger swipe still scrolls the tabs and nothing snaps.
+- [ ] Chains: swipe left on a title bar, keep the fingers down, then up: top-left quarter, with a haptic tick. Same with 5 fingers anywhere (right, then down: bottom-right quarter).
+- [ ] Dock: swipe up on an app's icon brings all its windows forward, including minimized ones; swipe down hides it, also when it is the front app.
+- [ ] Menu bar (switch the idea on): 2-finger swipe left/right on an empty part of the menu bar walks windows; over a status icon nothing happens.
+- [ ] Double tap, hold, 3-finger click, force swipe: bind one each and fire it; the single tap / plain force click still fires at once when no double tap / force swipe is bound for the same fingers.
+- [ ] Screenshots: 5-finger click takes a screenshot, 5-finger force click starts a selection.
+
+Polish
+
+- [ ] In Safari with history, fast 4-finger swipes never go back a page; 2-finger scrolling right after feels normal.
+- [ ] Edge slide for volume: the pointer stays where it was and moves again after lifting.
+- [ ] Feedback: a label near the pointer names the action, then fades. Off in General: no label.
+- [ ] Type in a text field and tap with 3 fingers within half a second: nothing. A second later: middle click.
+
+Settings window
+
+- [ ] Sidebar categories with counts; each row's drawing moves; ideas are dimmed with their switch off.
+- [ ] Switching on "Next tab" (TipTap) while "Next track" (TipTap) is on asks to switch the other off.
+- [ ] Editor: every token opens its menu and changes the drawing; "And Then…" adds a step; Perform It Instead draws your fingers live and fills in the gesture; Show Details shows the form.
+- [ ] Light and dark, window resized small and large: nothing clipped.
+- [ ] Welcome (About › Show Welcome…): the showcase cycles, the try-it step draws your fingers.
+
+Updates and migration
+
+- [ ] A 0.x config loads unchanged; the new gestures are present but off; What's New lists them once (not at login).
+- [ ] General › Check Now shows "latest version" or the new version with Install.
+- [ ] Install from an older CI build to a newer one keeps the Accessibility grant (once two CI releases exist).
+- [ ] After a build signed differently (for example your own build to the download), OpenGestures shows the Turn Accessibility on again guide and closes it the moment access works.
