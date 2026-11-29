@@ -80,6 +80,11 @@ public enum SystemGestureConflicts {
         }
     }
 
+    /// macOS's three-finger drag is on for either trackpad (read-only).
+    public static var threeFingerDragOnThisMac: Bool {
+        [builtInDomain, bluetoothDomain].contains { (UserDefaults.standard.persistentDomain(forName: $0)?["TrackpadThreeFingerDrag"] as? Int ?? 0) != 0 }
+    }
+
     /// Reads the real preferences (read-only).
     public static func findOnThisMac(_ bindings: [Binding]) -> [SystemGestureConflict] {
         func read(_ domain: String) -> [String: Any] {

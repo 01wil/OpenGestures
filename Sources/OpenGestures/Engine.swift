@@ -85,6 +85,8 @@ final class Engine {
         // Finger counts that claim the touch from apps: three or more, used by an enabled binding.
         touchState.setClaimedCounts(settings.blockAppResponses
             ? Set(bindings.filter(\.enabled).map(\.gesture.fingers).filter { $0 >= 3 }) : [])
+        let threeFingerTap = bindings.contains { $0.enabled && [.tap(fingers: 3), .doubleTap(fingers: 3)].contains($0.gesture) }
+        suppression.setHoldDragPress(settings.blockAppResponses && threeFingerTap && SystemGestureConflicts.threeFingerDragOnThisMac)
         updateRunning()
     }
 

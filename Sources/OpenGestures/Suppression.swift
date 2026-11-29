@@ -16,6 +16,12 @@ final class Suppression: @unchecked Sendable {
     /// Read on the multitouch thread to avoid hopping threads on every frame.
     private let lock = NSLock()
     private var wantedArmed = false
+    /// macOS's three-finger drag presses the left button when three fingers touch. With a three-finger tap bound,
+    /// that press is held back briefly: dropped if the touch turns out to be a tap, replayed if it becomes a drag.
+    private var holdDragPress = false
+    private var heldPress: CGEvent?
+    private var replayTimer: CFRunLoopTimer?
+    static let dragPressHold = 0.25
 
     /// Tags events OpenGestures posts itself, so they always pass.
     static let ownEventTag: Int64 = 0x4F47
@@ -63,6 +69,17 @@ final class Suppression: @unchecked Sendable {
         CFRunLoopWakeUp(runLoop)
     }
 
+    func setHoldDragPress(_ on: Bool) {
+        perform { [self] in
+            guard on != holdDragPress else { return }
+            holdDragPress = on
+            // The mouse events are part of the mask only when needed.
+            if let tap { CFMachPortInvalidate(tap) }
+            tap = nil
+            armed = false
+        }
+    }
+
     /// Off now, whatever the fingers do: the engine stopped, a device went away or the Mac goes to sleep, so no
     /// lift frame may ever come.
     func forceDisarm() {
@@ -94,9 +111,24 @@ final class Suppression: @unchecked Sendable {
 
     private func disarm() {
         cancelDisarm()
+        replayHeldPress()
         guard armed else { return }
         armed = false
         tap.map { CGEvent.tapEnable(tap: $0, enable: false) }
+    }
+
+    /// The held press was the start of a drag after all: send it on, ahead of the movement.
+    private func replayHeldPress() {
+        guard let press = heldPress else { return }
+        dropHeldPress()
+        press.setIntegerValueField(.eventSourceUserData, value: Self.ownEventTag)
+        press.post(tap: .cghidEventTap)
+    }
+
+    private func dropHeldPress() {
+        heldPress = nil
+        if let replayTimer { CFRunLoopTimerInvalidate(replayTimer) }
+        replayTimer = nil
     }
 
     private func cancelDisarm() {
@@ -105,8 +137,8 @@ final class Suppression: @unchecked Sendable {
     }
 
     private func install() {
-        // rotate, scrollWheel, gesture, magnify, swipe, smartMagnify
-        let types: [UInt64] = [18, 22, 29, 30, 31, 32]
+        // rotate, scrollWheel, gesture, magnify, swipe, smartMagnify; with held drag presses also left down, up, dragged
+        let types: [UInt64] = [18, 22, 29, 30, 31, 32] + (holdDragPress ? [1, 2, 6] : [])
         let mask = types.reduce(CGEventMask(0)) { $0 | (CGEventMask(1) << $1) }
         let callback: CGEventTapCallBack = { _, type, event, info in
             guard let info else { return Unmanaged.passUnretained(event) }
@@ -134,6 +166,31 @@ final class Suppression: @unchecked Sendable {
         }
         if type == .tapDisabledByUserInput { return pass }
         guard armed, event.getIntegerValueField(.eventSourceUserData) != Self.ownEventTag else { return pass }
+        switch type {
+        case .leftMouseDown:
+            guard holdDragPress, heldPress == nil, let copy = event.copy() else { return pass }
+            heldPress = copy
+            let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + Self.dragPressHold, 0, 0, 0) { [weak self] _ in
+                self?.replayHeldPress()
+            }
+            replayTimer = timer
+            CFRunLoopAddTimer(runLoop, timer, .commonModes)
+            return nil
+        case .leftMouseDragged:
+            guard heldPress != nil, let drag = event.copy() else { return pass }
+            // Press first, then this movement, in that order.
+            replayHeldPress()
+            drag.setIntegerValueField(.eventSourceUserData, value: Self.ownEventTag)
+            drag.post(tap: .cghidEventTap)
+            return nil
+        case .leftMouseUp:
+            guard heldPress != nil else { return pass }
+            // A tap: the press and its release never reach the app; the tap's own action runs instead.
+            dropHeldPress()
+            return nil
+        default:
+            break
+        }
         let verdict: ScrollFilter.Verdict = switch type.rawValue {
         case 22:
             filter.scroll(phase: event.getIntegerValueField(.scrollWheelEventScrollPhase),
