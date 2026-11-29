@@ -55,11 +55,12 @@ extension Preset {
         func key(_ k: String, _ m: Modifiers) -> Action { .keyboardShortcut(KeyCombo(key: k, modifiers: m)) }
         let music = "com.apple.Music"
         return [
-            legacy("0F1E2D3C-0001-4000-8000-000000000001", .switching, l4, do: .previousWindow),
-            legacy("0F1E2D3C-0002-4000-8000-000000000002", .switching, r4, do: .nextWindow),
+            // Like paging: swiping right brings back the previous window, left goes on to the next.
+            legacy("0F1E2D3C-0001-4000-8000-000000000001", .switching, r4, do: .previousWindow),
+            legacy("0F1E2D3C-0002-4000-8000-000000000002", .switching, l4, do: .nextWindow),
             legacy("0F1E2D3C-0003-4000-8000-000000000003", .switching, l4, .command, do: .previousDisplay),
             legacy("0F1E2D3C-0004-4000-8000-000000000004", .switching, r4, .command, do: .nextDisplay),
-            p(1, .switching, .forceClick(fingers: 3), do: .window(.previousApp)),
+            p(1, .switching, .forceClick(fingers: 3), do: .window(.previousApp), on: false),
 
             p(10, .titleBar, l2, place: .titleBar, do: .windowLayout(.leftHalf)),
             p(11, .titleBar, r2, place: .titleBar, do: .windowLayout(.rightHalf)),
@@ -90,7 +91,7 @@ extension Preset {
 
             legacy("9EB22F46-DC30-499E-B4DB-A6B3F0C6034C", .music, .tipTap(side: .right), do: .playback(.nextTrack, app: music)),
             legacy("5323397C-6E81-4CE7-B925-1430D143D0D5", .music, .tipTap(side: .left), do: .playback(.previousTrack, app: music)),
-            p(40, .music, .cornerForceClick(corner: .bottomLeft), do: .systemKey(.playPause), on: false),
+            p(40, .music, .tap(fingers: 1), place: .menuBar, do: .playback(.playPause, app: music)),
             p(41, .music, .cornerForceClick(corner: .bottomRight), do: .systemKey(.nextTrack), on: false),
 
             p(50, .tabs, .tipTap(side: .right), apps: browsers, do: key("tab", .control), name: "Next tab"),
@@ -110,10 +111,10 @@ extension Preset {
 
             p(80, .dock, u2, place: .dock, do: .window(.bringAppForward)),
             p(81, .dock, d2, place: .dock, do: .window(.hideApp)),
-            p(82, .dock, .pinch(fingers: 2, direction: .pinchIn), place: .dock, do: .window(.quitApp), on: false),
+            p(82, .dock, .pinch(fingers: 2, direction: .pinchIn), place: .dock, do: .window(.quitApp)),
 
-            p(90, .menuBar, l2, place: .menuBar, do: .previousWindow, on: false),
-            p(91, .menuBar, r2, place: .menuBar, do: .nextWindow, on: false),
+            p(90, .menuBar, l2, place: .menuBar, do: .previousWindow),
+            p(91, .menuBar, r2, place: .menuBar, do: .nextWindow),
         ]
     }()
 

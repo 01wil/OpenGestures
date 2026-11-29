@@ -33,6 +33,16 @@ import Model
         #expect(action(.tipTap(side: .left)) == .playback(.previousTrack, app: "com.apple.Music"))
     }
 
+    @Test func aTapOnTheMenuBarPlaysOrPausesMusic() {
+        #expect(action(.tap(fingers: 1), places: [.menuBar]) == .playback(.playPause, app: "com.apple.Music"))
+        #expect(action(.tap(fingers: 1)) == nil)
+    }
+
+    @Test func fourFingersRightGoBackLikePaging() {
+        #expect(action(.swipe(fingers: 4, direction: .right)) == .previousWindow)
+        #expect(action(.swipe(fingers: 4, direction: .left)) == .nextWindow)
+    }
+
     @Test func theDefaultsRaiseNoWarnings() {
         #expect(Validator.warnings(for: defaults.filter(\.enabled)).isEmpty)
     }

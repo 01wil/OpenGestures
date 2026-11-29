@@ -12,8 +12,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) lazy var settings = SettingsWindowController(model: model)
     private(set) var onboarding: NSWindow?
 
+    private let presence = WindowPresence()
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = Self.mainMenu()
+        presence.start()
         model.start()
         statusMenu = StatusMenu(model: model, delegate: self)
         let atLogin = Self.launchedAtLogin

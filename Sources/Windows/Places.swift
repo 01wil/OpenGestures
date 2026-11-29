@@ -100,9 +100,17 @@ public enum PlaceProbe {
             let top = maxY - screen.frame.maxY
             let band = max(screen.frame.maxY - screen.visibleFrame.maxY, NSStatusBar.system.thickness)
             guard p.x >= screen.frame.minX, p.x < screen.frame.maxX, p.y >= top, p.y < top + band else { continue }
-            return !statusItem(at: p)
+            return !statusItem(at: p) && !menuItem(at: p)
         }
         return false
+    }
+
+    /// An app menu (File, Edit…) keeps its click; only the empty part of the menu bar is a place.
+    private static func menuItem(at p: CGPoint) -> Bool {
+        var element: AXUIElement?
+        guard AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(p.x), Float(p.y), &element) == .success,
+              let element else { return false }
+        return ["AXMenuBarItem", "AXMenuItem", "AXMenu"].contains(AX.value(element, kAXRoleAttribute) as? String ?? "")
     }
 
     private static func statusItem(at p: CGPoint) -> Bool {

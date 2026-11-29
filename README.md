@@ -9,7 +9,7 @@ Swipe, tap, press harder, or chain two motions in one go, and make each one do w
 
 <table>
 <tr>
-<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/swipe-4-left-dark.gif"><img src="docs/images/gestures/swipe-4-left-light.gif" width="180" alt="4 fingers left: previous window"></picture><br><sub>4 fingers left: previous window</sub></td>
+<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/swipe-4-left-dark.gif"><img src="docs/images/gestures/swipe-4-left-light.gif" width="180" alt="4 fingers left: next window"></picture><br><sub>4 fingers left: next window</sub></td>
 <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/titlebar-quarter-dark.gif"><img src="docs/images/gestures/titlebar-quarter-light.gif" width="180" alt="On a title bar: left, then up for a quarter"></picture><br><sub>On a title bar: left, then up for a quarter</sub></td>
 <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/force-click-3-dark.gif"><img src="docs/images/gestures/force-click-3-light.gif" width="180" alt="Force click with 3 fingers"></picture><br><sub>Force click with 3 fingers</sub></td>
 <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/tap-3-dark.gif"><img src="docs/images/gestures/tap-3-light.gif" width="180" alt="3-finger tap: middle click"></picture><br><sub>3-finger tap: middle click</sub></td>
@@ -26,19 +26,19 @@ Swipe, tap, press harder, or chain two motions in one go, and make each one do w
 
 Snap windows from their title bar. Point at the empty part of any window's title bar and swipe with two fingers: left or right for a half, up to fill the screen, down to put it back or minimize it. Keep your fingers on the trackpad and swipe on to reach a quarter. Pinch out for full screen; pinch in anywhere to leave it, and while in full screen, five fingers left or right move between desktops.
 
-Switch without looking. Four fingers left or right jump to your previous or next window, across apps and Spaces. Hold ⌘ and the window moves to your other display. Press hard with three fingers to switch to the previous app.
+Switch without looking. Four fingers right take you back to your previous window, left on to the next, across apps and Spaces. Hold ⌘ and the window moves to your other display.
 
 Chain motions. Any swipe can continue into a second one without lifting: five fingers right for the right half, then down for the bottom-right quarter. You feel a small tick on the trackpad when the second step lands.
 
 Press harder. Force click with one to five fingers, or in a corner of the trackpad. A five-finger click takes a screenshot, a five-finger force click starts a selection.
 
-Point at the Dock or the menu bar. Swipe up on a Dock icon to bring all of that app's windows forward, down to hide it.
+Point at the Dock or the menu bar. Swipe up on a Dock icon to bring all of that app's windows forward, down to hide it, pinch in to quit it. On an empty part of the menu bar, two fingers left or right switch windows and a tap plays or pauses Music.
 
 Control music and the Mac. TipTap (rest one finger, tap beside it) skips tracks in Music, even after a video played in a browser, and switches tabs while the pointer is over a browser window. A finger slid along the right edge sets the volume and the left edge the brightness, and a three-finger tap is a middle click.
 
 <p align="center"><img src="docs/images/settings-light.png" width="720" alt="The settings window: gestures grouped by purpose, each with a moving drawing of the gesture"></p>
 
-Every gesture in the settings window has a small drawing that moves the way your fingers do. Gestures are grouped by what they are for, and some come set up but switched off, as ideas: closing and reopening tabs with three fingers, music on the bottom corners, lock and sleep on the top corners. Switch on what you like.
+Every gesture in the settings window has a small drawing that moves the way your fingers do. Gestures are grouped by what they are for, and some come set up but switched off, as ideas: switching to the previous app with a three-finger force click, closing and reopening tabs with three fingers, lock and sleep on the top corners. Switch on what you like.
 
 <p align="center"><img src="docs/images/editor-light.png" width="520" alt="The gesture editor reads as a sentence: When I swipe left with 2 fingers, then up, on a title bar in all apps, top-left quarter"></p>
 
@@ -78,11 +78,12 @@ If you'd rather build it yourself, see [Build from source](#build-from-source).
 - Chains: a second motion without lifting is its own gesture ("and then"), with a haptic tick.
 - New gestures: force click with 1 to 5 fingers, force click in a corner, force click then swipe, double tap, hold, and clicks with 3 to 5 fingers.
 - New actions: minimize, restore size or minimize, close, full screen, leave full screen, hide app, hide other apps, quit app, switch to the previous app, show the app's windows, bring all its windows forward, desktop on the left or right, lock screen, sleep, screenshot and screenshot of a selection. Play, next and previous track can go straight to Music or Spotify instead of whatever played last.
-- New defaults: title-bar snapping with quarters, five-finger quarters, middle click, Dock gestures, screenshots, a pinch to leave full screen and five-finger swipes between desktops in full screen, TipTap for Music and for browser tabs, plus ideas that ship switched off. If you used 0.x, the new ones are added switched off and listed once in What's New; nothing you had changes.
+- New defaults: title-bar snapping with quarters, five-finger quarters, middle click, Dock and menu bar gestures, screenshots, a pinch to leave full screen and five-finger swipes between desktops in full screen, TipTap for Music and for browser tabs, plus ideas that ship switched off. If you used 0.x, the new ones are added switched off and listed once in What's New; nothing you had changes.
 - Apps no longer react to gestures of three or more fingers (no more page back on a four-finger swipe), and the pointer stays still during edge slides.
 - Settings: sensitivity, corner size, an optional label near the pointer that names what ran, ignore taps while typing, and update checks.
 - Updates: downloads from GitHub Releases, signed by OpenGestures and checked before installing. Moving from a build you made yourself to the download asks for Accessibility once more.
 - Fix: with the menu bar icon hidden, the settings window no longer opens at login.
+- The settings window shows up in Command-Tab and window switchers while it's open.
 
 0.1.0 (2026-11-21)
 

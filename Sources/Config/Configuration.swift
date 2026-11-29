@@ -22,7 +22,7 @@ public struct Settings: Codable, Equatable, Sendable {
     /// Taps are ignored for a moment after a key press, so a resting hand does not fire them while typing.
     public var ignoreTapsWhileTyping: Bool
 
-    public init(enabled: Bool = true, showMenuBarIcon: Bool = true, launchAtLogin: Bool = false, sensitivity: Double = 0.5,
+    public init(enabled: Bool = true, showMenuBarIcon: Bool = true, launchAtLogin: Bool = false, sensitivity: Double = 0.65,
                 cornerSize: Double = 0.10, blockAppResponses: Bool = true, checkForUpdates: Bool = true, alwaysShowDetails: Bool = false,
                 showFeedback: Bool = false, ignoreTapsWhileTyping: Bool = true) {
         self.enabled = enabled

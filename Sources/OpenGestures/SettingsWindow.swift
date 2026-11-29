@@ -99,7 +99,7 @@ enum GestureCategory: Hashable, CaseIterable {
         case .preset(.titleBar): "Point at the empty part of a window’s title bar, then use two fingers. It works on any window, not just the front one. Keep your fingers down and swipe on to reach a quarter."
         case .preset(.layout): "After a five-finger swipe to one side, keep your fingers down and swipe up or down for a quarter."
         case .preset(.fullScreen): "These work while the front window is in full screen."
-        case .preset(.music): "TipTap goes straight to Music, even after a video played in a browser."
+        case .preset(.music): "These go straight to Music, even after a video played in a browser. Tap an empty part of the menu bar to play or pause."
         case .preset(.tabs): "With the pointer over a browser window, TipTap switches tabs instead of tracks."
         case .preset(.dock): "Point at an app’s icon in the Dock, then use two fingers."
         case .preset(.menuBar): "Point at an empty part of the menu bar, then use two fingers."

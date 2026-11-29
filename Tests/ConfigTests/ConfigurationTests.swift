@@ -38,8 +38,11 @@ import Model
     }
 
     @Test func destructiveDefaultsShipOff() {
+        // Quitting from a Dock icon is the exception: pinching an icon is deliberate, and apps still ask to save.
         let off: [Action] = [.window(.close), .window(.quitApp), .systemKey(.lockScreen), .systemKey(.sleep)]
-        for p in Preset.catalog where off.contains(p.binding.action) { #expect(!p.binding.enabled) }
+        for p in Preset.catalog where off.contains(p.binding.action) && !(p.binding.place == .dock && p.binding.action == .window(.quitApp)) {
+            #expect(!p.binding.enabled)
+        }
     }
 
     @Test func encodingIsPrettyPrintedAndSorted() throws {
