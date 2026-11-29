@@ -24,7 +24,7 @@ extension AppDelegate {
             ("editor", model.config.bindings.first { $0.after != nil && $0.place == .titleBar }),
             ("editor-shortcut", GestureBinding(gesture: .swipe(fingers: 3, direction: .down), action: .keyboardShortcut(KeyCombo(key: "t", modifiers: [.command, .shift])))),
             ("editor-slide", model.config.bindings.first { $0.gesture.isContinuous }),
-            ("editor-tiptap", model.config.bindings.first { if case .playback = $0.action { true } else { false } }),
+            ("editor-tiptap", GestureBinding(gesture: .tipTap(side: .middle, resting: 2), action: .playback(.playPause, app: "com.apple.Music"))),
         ].compactMap { name, binding in binding.map { (name, $0) } }
         let editors = samples.map { name, binding in
             let window = NSWindow(contentViewController: NSHostingController(rootView: GestureEditor(binding: binding, isNew: false).environment(model)))
@@ -35,7 +35,7 @@ extension AppDelegate {
         let whatsNew = NSWindow(contentViewController: NSHostingController(rootView: WhatsNewView(added: ideas) {}.environment(model)))
         whatsNew.title = "What’s New in OpenGestures"
         let pages: [(String, SidebarItem)] = [
-            ("all", .gestures(.all)), ("switching", .gestures(.preset(.switching))), ("titlebar", .gestures(.preset(.titleBar))), ("fullscreen", .gestures(.preset(.fullScreen))), ("tabs", .gestures(.preset(.tabs))), ("general", .pane(.general)),
+            ("all", .gestures(.all)), ("switching", .gestures(.preset(.switching))), ("titlebar", .gestures(.preset(.titleBar))), ("fullscreen", .gestures(.preset(.fullScreen))), ("music", .gestures(.preset(.music))), ("tabs", .gestures(.preset(.tabs))), ("general", .pane(.general)),
             ("permissions", .pane(.permissions)), ("about", .pane(.about)),
         ]
         Task {
@@ -77,7 +77,7 @@ extension AppDelegate {
             ("five-finger-quarter", .swipe(fingers: 5, direction: .down), .swipe(fingers: 5, direction: .right)),
             ("force-click-3", .forceClick(fingers: 3), nil),
             ("edge-slide", .edgeSlide(edge: .right), nil),
-            ("tiptap", .tipTap(side: .right), nil),
+            ("tiptap", .tipTap(side: .right, resting: 2), nil),
             ("corner-force-click", .cornerForceClick(corner: .topRight), nil),
             ("tap-3", .tap(fingers: 3), nil),
         ]

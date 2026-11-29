@@ -46,7 +46,7 @@ import Testing
         #expect(Action.openURL("https://example.com/a").summary() == "Open https://example.com/a")
         #expect(Action.openFile(path: "~/Notes/todo.md").summary() == "Open ~/Notes/todo.md")
         #expect(Action.shortcut(name: "Focus").summary() == "Run shortcut “Focus”")
-        #expect(Action.systemKey(.playPause).summary() == "Play / Pause")
+        #expect(Action.systemKey(.playPause).summary() == "Play or pause")
         #expect(Action.mouseClick(.right).summary() == "Right click")
         #expect(Action.adjust(.volume).summary() == "Adjust volume")
     }

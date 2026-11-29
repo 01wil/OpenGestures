@@ -38,8 +38,8 @@ public final class GestureRecognizer {
         /// so a finger landing or lifting does not look like a jump of the centroid.
         var baseline: [Int: Point] = [:]
         var history: [(t: Double, offset: Point)] = []
-        /// A second finger landed next to a resting one.
-        var tip: (rest: Int, tapper: Int, landed: Double)?
+        /// A finger landed next to one or two resting ones.
+        var tip: (rest: [Int], tapper: Int, landed: Double)?
         var tipTaps = 0
         /// The edge a one-finger slide runs along, and how far along it has been reported so far.
         var slide: (edge: Gesture.Edge, reported: Double)?
@@ -150,7 +150,7 @@ public final class GestureRecognizer {
             s.tip = nil
             if let side = tipTap(s, tip, t) {
                 s.tipTaps += 1
-                events.append(GestureEvent(.tipTap(side: side)))
+                events.append(GestureEvent(.tipTap(side: side, resting: tip.rest.count)))
             }
         }
         s.last = t
@@ -164,8 +164,12 @@ public final class GestureRecognizer {
             s.baseline = current
             s.history = []
             s.tip = nil
-            if landed.count == 1, let tapper = landed.first, previous.count == 1, let rest = previous.keys.first,
-               current[rest] != nil, let r = s.tracks[rest], t - r.down >= tuning.restTime, r.travel <= tuning.restMaxMove {
+            let rest = Array(previous.keys)
+            if landed.count == 1, let tapper = landed.first, Gesture.tipTapResting.contains(rest.count),
+               rest.allSatisfy({ id in
+                   guard current[id] != nil, let r = s.tracks[id] else { return false }
+                   return t - r.down >= tuning.restTime && r.travel <= tuning.restMaxMove
+               }) {
                 s.tip = (rest, tapper, t)
             }
         }
@@ -322,11 +326,15 @@ public final class GestureRecognizer {
         }
     }
 
-    private func tipTap(_ s: Session, _ tip: (rest: Int, tapper: Int, landed: Double), _ t: Double) -> Gesture.Side? {
-        guard !s.done, let rest = s.tracks[tip.rest], let tapper = s.tracks[tip.tapper], let restNow = positions[tip.rest],
+    /// Left or right of the resting fingers, or between two of them.
+    private func tipTap(_ s: Session, _ tip: (rest: [Int], tapper: Int, landed: Double), _ t: Double) -> Gesture.Side? {
+        let resting = tip.rest.compactMap { id in s.tracks[id].flatMap { $0.travel <= tuning.restMaxMove ? positions[id] : nil } }
+        guard !s.done, resting.count == tip.rest.count, let tapper = s.tracks[tip.tapper],
               t - tip.landed <= tuning.tapMaxDuration, tapper.travel <= tuning.tapMaxMove,
-              rest.travel <= tuning.restMaxMove else { return nil }
-        return tapper.start.x < restNow.x ? .left : .right
+              let minX = resting.map(\.x).min(), let maxX = resting.map(\.x).max() else { return nil }
+        if tapper.start.x < minX { return .left }
+        if tapper.start.x > maxX || resting.count == 1 { return .right }
+        return .middle
     }
 
     private func corner(_ p: Point, zone: Double? = nil) -> Gesture.Corner? {

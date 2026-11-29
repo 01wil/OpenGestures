@@ -29,8 +29,11 @@ import Model
         let right = Gesture.tipTap(side: .right)
         #expect(action(right, app: "com.apple.Safari") == .keyboardShortcut(KeyCombo(key: "tab", modifiers: .control)))
         #expect(action(right, app: "com.google.Chrome") == .keyboardShortcut(KeyCombo(key: "tab", modifiers: .control)))
-        #expect(action(right, app: "com.apple.finder") == .playback(.nextTrack, app: "com.apple.Music"))
-        #expect(action(.tipTap(side: .left)) == .playback(.previousTrack, app: "com.apple.Music"))
+        // One resting finger is only for tabs; music has the two-finger TipTap, everywhere.
+        #expect(action(right, app: "com.apple.finder") == nil)
+        #expect(action(.tipTap(side: .right, resting: 2), app: "com.apple.Safari") == .playback(.nextTrack, app: "com.apple.Music"))
+        #expect(action(.tipTap(side: .left, resting: 2)) == .playback(.previousTrack, app: "com.apple.Music"))
+        #expect(action(.tipTap(side: .middle, resting: 2)) == .playback(.playPause, app: "com.apple.Music"))
     }
 
     @Test func aTapOnTheMenuBarPlaysOrPausesMusic() {

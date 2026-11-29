@@ -349,8 +349,13 @@ private struct StepTokens: View {
                 choices(TrackpadGesture.Rotation.allCases, $draft.rotation) { $0 == .clockwise ? "Clockwise" : "Counterclockwise" }
             }
         case .tipTap:
-            Word("to the")
-            Token(draft.side.rawValue) { choices(TrackpadGesture.Side.allCases, $draft.side) { $0.rawValue.capitalized } }
+            let place: (TrackpadGesture.Side) -> String = { $0 == .middle ? "between" : "to the \($0.rawValue) of" }
+            Token(place(draft.gesture.tipTapSide ?? draft.side)) {
+                choices(GestureDraft.tipTapSides(resting: draft.resting), $draft.side) { place($0).capitalizedFirst }
+            }
+            Token(draft.resting == 1 ? "1 resting finger" : "\(draft.resting) resting fingers") {
+                choices(Array(TrackpadGesture.tipTapResting), $draft.resting) { $0 == 1 ? "1 resting finger" : "\($0) resting fingers" }
+            }
         case .edgeSwipe, .edgeSlide:
             Word(draft.kind == .edgeSwipe ? "in from the" : "along the")
             Token("\(draft.edge.rawValue) edge") { choices(TrackpadGesture.Edge.allCases, $draft.edge) { $0.rawValue.capitalized } }
@@ -504,7 +509,7 @@ extension GestureKind {
         case .forceSwipe: "force click and swipe"
         case .pinch: "pinch"
         case .rotate: "rotate"
-        case .tipTap: "rest a finger and tap"
+        case .tipTap: "TipTap"
         case .edgeSwipe: "swipe"
         case .edgeSlide: "slide"
         case .cornerTap: "tap"

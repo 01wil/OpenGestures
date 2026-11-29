@@ -48,6 +48,8 @@ public struct GestureDraft: Equatable, Sendable {
     public var pinch: Gesture.PinchDirection = .pinchIn
     public var rotation: Gesture.Rotation = .clockwise
     public var side: Gesture.Side = .left
+    /// Fingers resting during a TipTap.
+    public var resting = 1
     public var edge: Gesture.Edge = .left
     public var corner: Gesture.Corner = .topLeft
 
@@ -57,7 +59,7 @@ public struct GestureDraft: Equatable, Sendable {
         case let .tap(n): (kind, fingers) = (.tap, n)
         case let .pinch(n, d): (kind, fingers, pinch) = (.pinch, n, d)
         case let .rotate(r): (kind, rotation) = (.rotate, r)
-        case let .tipTap(s): (kind, side) = (.tipTap, s)
+        case let .tipTap(s, r): (kind, side, resting) = (.tipTap, s, r)
         case let .edgeSwipe(e): (kind, edge) = (.edgeSwipe, e)
         case let .cornerTap(c): (kind, corner) = (.cornerTap, c)
         case let .edgeSlide(e): (kind, edge) = (.edgeSlide, e)
@@ -77,7 +79,7 @@ public struct GestureDraft: Equatable, Sendable {
         case .tap: .tap(fingers: n)
         case .pinch: .pinch(fingers: n, direction: pinch)
         case .rotate: .rotate(rotation)
-        case .tipTap: .tipTap(side: side)
+        case .tipTap: tipTap
         case .edgeSwipe: .edgeSwipe(edge: edge)
         case .cornerTap: .cornerTap(corner: corner)
         case .edgeSlide: .edgeSlide(edge: edge)
@@ -90,12 +92,21 @@ public struct GestureDraft: Equatable, Sendable {
         }
     }
 
+    /// Between the fingers needs two of them; with one, a middle tap becomes a right one.
+    private var tipTap: Gesture {
+        let r = min(max(resting, Gesture.tipTapResting.lowerBound), Gesture.tipTapResting.upperBound)
+        return .tipTap(side: r == 1 && side == .middle ? .right : side, resting: r)
+    }
+
+    /// The sides a TipTap can have with this many resting fingers.
+    public static func tipTapSides(resting: Int) -> [Gesture.Side] { resting == 2 ? Gesture.Side.allCases : [.left, .right] }
+
     public static let allGestures: [Gesture] =
         Gesture.swipeFingers.flatMap { n in Gesture.Direction.allCases.map { Gesture.swipe(fingers: n, direction: $0) } }
         + Gesture.tapFingers.map { Gesture.tap(fingers: $0) }
         + Gesture.pinchFingers.flatMap { n in Gesture.PinchDirection.allCases.map { Gesture.pinch(fingers: n, direction: $0) } }
         + Gesture.Rotation.allCases.map { Gesture.rotate($0) }
-        + Gesture.Side.allCases.map { Gesture.tipTap(side: $0) }
+        + Gesture.tipTapResting.flatMap { r in tipTapSides(resting: r).map { Gesture.tipTap(side: $0, resting: r) } }
         + Gesture.Edge.allCases.map { Gesture.edgeSwipe(edge: $0) }
         + Gesture.Corner.allCases.map { Gesture.cornerTap(corner: $0) }
         + Gesture.Edge.allCases.map { Gesture.edgeSlide(edge: $0) }

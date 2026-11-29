@@ -29,8 +29,9 @@ extension Preset {
 
     /// The 0.1 defaults kept their ids, so existing configs recognise them.
     private static func legacy(_ uuid: String, _ group: Group, _ gesture: Gesture, _ mods: Modifiers = [], do action: Action,
-                               alt: String? = nil) -> Preset {
-        Preset(binding: Binding(id: UUID(uuidString: uuid)!, gesture: gesture, modifiers: mods, action: action), group: group, alternative: alt)
+                               on: Bool = true, alt: String? = nil) -> Preset {
+        Preset(binding: Binding(id: UUID(uuidString: uuid)!, gesture: gesture, modifiers: mods, action: action, enabled: on),
+               group: group, alternative: alt)
     }
 
     static let legacyIDs: Set<UUID> = Set([
@@ -89,8 +90,12 @@ extension Preset {
 
             p(30, .clicks, .tap(fingers: 3), do: .mouseClick(.middle)),
 
-            legacy("9EB22F46-DC30-499E-B4DB-A6B3F0C6034C", .music, .tipTap(side: .right), do: .playback(.nextTrack, app: music)),
-            legacy("5323397C-6E81-4CE7-B925-1430D143D0D5", .music, .tipTap(side: .left), do: .playback(.previousTrack, app: music)),
+            legacy("9EB22F46-DC30-499E-B4DB-A6B3F0C6034C", .music, .tipTap(side: .right), do: .playback(.nextTrack, app: music), on: false),
+            legacy("5323397C-6E81-4CE7-B925-1430D143D0D5", .music, .tipTap(side: .left), do: .playback(.previousTrack, app: music), on: false),
+            // Two fingers rest, a third taps: beside them to skip, between them to play or pause.
+            p(42, .music, .tipTap(side: .left, resting: 2), do: .playback(.previousTrack, app: music)),
+            p(43, .music, .tipTap(side: .right, resting: 2), do: .playback(.nextTrack, app: music)),
+            p(44, .music, .tipTap(side: .middle, resting: 2), do: .playback(.playPause, app: music)),
             p(40, .music, .tap(fingers: 1), place: .menuBar, do: .playback(.playPause, app: music)),
             p(41, .music, .cornerForceClick(corner: .bottomRight), do: .systemKey(.nextTrack), on: false),
 

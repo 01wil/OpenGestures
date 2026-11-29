@@ -15,7 +15,7 @@ extension Gesture {
         case let .forceSwipe(n, d): "\(n)-finger force swipe \(d.rawValue)"
         case let .pinch(n, d): "\(n)-finger pinch \(d.rawValue)"
         case let .rotate(r): r == .clockwise ? "Rotate clockwise" : "Rotate counterclockwise"
-        case let .tipTap(s): "TipTap \(s.rawValue)"
+        case let .tipTap(s, r): r == 1 ? "TipTap \(s.rawValue)" : "\(r)-finger TipTap \(s.rawValue)"
         case let .edgeSwipe(e): "Swipe in from \(e.rawValue) edge"
         case let .cornerTap(c): "Tap \(c.title) corner"
         case let .edgeSlide(e): "Slide along \(e.rawValue) edge"
@@ -195,7 +195,7 @@ extension Action {
 extension SystemKey {
     public var title: String {
         switch self {
-        case .playPause: "Play / Pause"
+        case .playPause: "Play or pause"
         case .nextTrack: "Next track"
         case .previousTrack: "Previous track"
         case .volumeUp: "Volume up"

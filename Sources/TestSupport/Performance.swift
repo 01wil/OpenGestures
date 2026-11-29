@@ -62,8 +62,9 @@ public enum Performance {
             return merge(Synth.spread(fingers: n, scale: d == .pinchIn ? 0.6 : 1.6, seed: seed))
         case let .rotate(r):
             return merge(Synth.spread(fingers: 2, turn: r == .clockwise ? -0.6 : 0.6, seed: seed))
-        case let .tipTap(s):
-            return merge(Synth.tipTap(taps: [(0.3, s == .left ? -0.12 : 0.12, 0.1)], seed: seed))
+        case let .tipTap(s, r):
+            let reach = r == 1 ? 0.12 : 0.2
+            return merge(Synth.tipTap(taps: [(0.3, s == .left ? -reach : s == .right ? reach : 0, 0.1)], resting: r, seed: seed))
         case let .edgeSwipe(e):
             return merge(Synth.stroke(e, inward: 0.25, seed: seed))
         case let .edgeSlide(e):
@@ -75,14 +76,19 @@ public enum Performance {
 }
 
 extension Synth {
-    /// Finger 1 rests at the centre; each tap is (land time, x offset from the resting finger, held for).
-    public static func tipTap(taps: [(at: Double, dx: Double, hold: Double)], restDrift: Double = 0, seed: UInt64 = 1) -> [TouchFrame] {
+    /// One finger rests at the centre, or two either side of it; each tap is (land time, x offset from the centre,
+    /// held for).
+    public static func tipTap(taps: [(at: Double, dx: Double, hold: Double)], resting: Int = 1, restDrift: Double = 0,
+                              seed: UInt64 = 1) -> [TouchFrame] {
         let end = (taps.map { $0.at + $0.hold }.max() ?? 0) + 0.2
-        let rest = Finger(id: 1, down: 0, up: end, path: linear(from: (0.5, 0.4), by: (restDrift, 0), start: 0, duration: end))
-        let tappers = taps.enumerated().map { i, tap in
-            Finger(id: i + 2, down: tap.at, up: tap.at + tap.hold, path: { _ in (0.5 + tap.dx, 0.42) })
+        let xs = resting == 1 ? [0.5] : [0.42, 0.58]
+        let rest = xs.enumerated().map { i, x in
+            Finger(id: i + 1, down: Double(i) * 0.01, up: end, path: linear(from: (x, 0.4), by: (restDrift, 0), start: 0, duration: end))
         }
-        return render([rest] + tappers, seed: seed)
+        let tappers = taps.enumerated().map { i, tap in
+            Finger(id: i + 1 + resting, down: tap.at, up: tap.at + tap.hold, path: { _ in (0.5 + tap.dx, 0.42) })
+        }
+        return render(rest + tappers, seed: seed)
     }
 
     /// One finger starting `inset` from the middle of `edge`, moving `inward` towards the centre and `along` the edge

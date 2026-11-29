@@ -85,7 +85,13 @@ final class Engine {
         // Finger counts that claim the touch from apps: three or more, used by an enabled binding.
         touchState.setClaimedCounts(settings.blockAppResponses
             ? Set(bindings.filter(\.enabled).map(\.gesture.fingers).filter { $0 >= 3 }) : [])
-        let threeFingerTap = bindings.contains { $0.enabled && [.tap(fingers: 3), .doubleTap(fingers: 3)].contains($0.gesture) }
+        // Three fingers that only tap (a three-finger tap, or a tap beside two resting fingers): with three-finger drag
+        // on, macOS presses the button when the third lands, so the press is held back until it's clear it's a drag.
+        let threeFingerTap = bindings.contains { b in
+            guard b.enabled else { return false }
+            if case .tipTap(_, 2) = b.gesture { return true }
+            return [.tap(fingers: 3), .doubleTap(fingers: 3)].contains(b.gesture)
+        }
         suppression.setHoldDragPress(settings.blockAppResponses && threeFingerTap && SystemGestureConflicts.threeFingerDragOnThisMac)
         updateRunning()
     }

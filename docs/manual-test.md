@@ -162,3 +162,11 @@ Updates and migration
 - [ ] Swipe down with two fingers on a full-screen window's title bar (Restore size, or minimize): it leaves full screen.
 - [ ] Delete a gesture from the editor and from the row's menu: both ask first.
 - [ ] Make a gesture with a layout action: it appears under Window Layout and under Your Gestures.
+
+## Two-finger TipTap (2026-11-29)
+
+- [ ] Rest two fingers for a moment, tap with a third to their right: Music skips to the next song. Left: previous. Between them: play or pause.
+- [ ] Do it several times without lifting the two resting fingers: each tap counts.
+- [ ] With three-finger drag on: the tap doesn't click whatever is under the pointer.
+- [ ] A quick three-finger tap is still a middle click.
+- [ ] Over Safari, rest one finger and tap beside it: next or previous tab.

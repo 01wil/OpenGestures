@@ -19,7 +19,8 @@ struct GestureParameter: View {
         case .rotate:
             choice("Direction", $draft.rotation, Gesture.Rotation.allCases) { $0 == .clockwise ? "Clockwise" : "Counterclockwise" }
         case .tipTap:
-            choice("Tap side", $draft.side, Gesture.Side.allCases) { $0.rawValue.capitalized }
+            choice("Resting fingers", $draft.resting, Array(Gesture.tipTapResting)) { "\($0)" }
+            choice("Tap", $draft.side, GestureDraft.tipTapSides(resting: draft.resting)) { $0 == .middle ? "Between" : $0.rawValue.capitalized }
         case .edgeSwipe, .edgeSlide:
             choice("Edge", $draft.edge, Gesture.Edge.allCases) { $0.rawValue.capitalized }
         case .cornerTap, .cornerForceClick:

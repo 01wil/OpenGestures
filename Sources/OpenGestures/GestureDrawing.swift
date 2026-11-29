@@ -236,10 +236,22 @@ enum Choreography {
         case let .rotate(r):
             let a = 0.4 + (r == .clockwise ? 1 : -1) * ease((p - 0.15) / 0.6) * 1.2
             s.dots = [0, Double.pi].map { b in Dot(at: CGPoint(x: 0.5 + 0.22 * cos(a + b) / 1.5, y: 0.5 + 0.22 * sin(a + b)), opacity: o) }
-        case let .tipTap(side):
-            let rest = CGPoint(x: side == .right ? 0.4 : 0.6, y: 0.55)
-            s.dots = [Dot(at: rest, opacity: o)]
-            blink([CGPoint(x: rest.x + (side == .right ? 0.2 : -0.2), y: 0.47)], [0.4...0.55])
+        case let .tipTap(side, resting):
+            // Resting fingers sit away from the side the tap lands on; a middle tap lands between two.
+            let xs: [Double] = switch (resting, side) {
+            case (1, .left): [0.6]
+            case (1, _): [0.4]
+            case (_, .left): [0.55, 0.7]
+            case (_, .middle): [0.33, 0.67]
+            case (_, .right): [0.3, 0.45]
+            }
+            s.dots = xs.map { Dot(at: CGPoint(x: $0, y: 0.55), opacity: o) }
+            let tapX = switch side {
+            case .left: xs[0] - 0.2
+            case .middle: 0.5
+            case .right: xs[xs.count - 1] + 0.2
+            }
+            blink([CGPoint(x: tapX, y: 0.47)], [0.4...0.55])
         case let .edgeSwipe(e):
             let k = ease((p - 0.15) / 0.6)
             let (from, v): (CGPoint, CGVector) = switch e {

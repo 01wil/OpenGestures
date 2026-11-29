@@ -12,7 +12,7 @@ Snap windows from their title bar. Switch windows without looking. Press harder 
 <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/titlebar-quarter-dark.gif"><img src="docs/images/gestures/titlebar-quarter-light.gif" width="180" alt="On a title bar: left, then up for a quarter"></picture><br><sub>On a title bar: left, then up for a quarter</sub></td>
 <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/swipe-4-left-dark.gif"><img src="docs/images/gestures/swipe-4-left-light.gif" width="180" alt="4 fingers left: next window"></picture><br><sub>4 fingers left: next window</sub></td>
 <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/five-finger-quarter-dark.gif"><img src="docs/images/gestures/five-finger-quarter-light.gif" width="180" alt="5 fingers right, then down: a quarter"></picture><br><sub>5 fingers right, then down: a quarter</sub></td>
-<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/tiptap-dark.gif"><img src="docs/images/gestures/tiptap-light.gif" width="180" alt="TipTap: next track"></picture><br><sub>TipTap: next track</sub></td>
+<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/tiptap-dark.gif"><img src="docs/images/gestures/tiptap-light.gif" width="180" alt="Two fingers rest, a third taps beside them: next track"></picture><br><sub>Rest two, tap beside: next track</sub></td>
 </tr>
 <tr>
 <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/tap-3-dark.gif"><img src="docs/images/gestures/tap-3-light.gif" width="180" alt="3-finger tap: middle click"></picture><br><sub>3-finger tap: middle click</sub></td>
@@ -32,7 +32,7 @@ Snap windows from their title bar. Switch windows without looking. Press harder 
 
 **Full screen, in and out.** Pinch out on a title bar for full screen, pinch in anywhere to leave it. While in full screen, five fingers move between desktops.
 
-**Music that does what you meant.** TipTap (rest one finger, tap beside it) skips the song in Music, even when a video in your browser played last. Over a browser window, the same TipTap switches tabs. Tap an empty part of the menu bar to play or pause.
+**Music that does what you meant.** Rest two fingers and tap beside them with a third: right for the next song, left for the previous, between them to play or pause. It goes straight to Music, even when a video in your browser played last. Over a browser window, rest one finger and tap beside it to switch tabs. A tap on an empty part of the menu bar plays or pauses too.
 
 **The Dock and the menu bar join in.** Swipe up on a Dock icon to bring all of that app's windows forward, down to hide it, pinch in to quit it. Two fingers on the menu bar switch windows.
 
@@ -82,9 +82,9 @@ If you'd rather build it yourself, see [Build from source](#build-from-source).
 - Settings redesigned: gestures grouped by purpose in a sidebar, each with a drawing that moves; an editor that reads as a sentence, shows your real fingers while you perform a gesture, and has Show Details for everything else; a welcome window you can try gestures in.
 - Places: gestures on a window's title bar, a Dock icon, the menu bar, or while in full screen. Title-bar gestures act on the window under the pointer. Gestures limited to an app follow the window under the pointer.
 - Chains: a second motion without lifting is its own gesture ("and then"), with a haptic tick.
-- New gestures: force click with 1 to 5 fingers, force click in a corner, force click then swipe, double tap, hold, and clicks with 3 to 5 fingers.
+- New gestures: TipTap with two resting fingers (tap left, right or between them), force click with 1 to 5 fingers, force click in a corner, force click then swipe, double tap, hold, and clicks with 3 to 5 fingers.
 - New actions: minimize, restore size or minimize, close, full screen, leave full screen, hide app, hide other apps, quit app, switch to the previous app, show the app's windows, bring all its windows forward, desktop on the left or right, lock screen, sleep, screenshot and screenshot of a selection. Play, next and previous track can go straight to Music or Spotify instead of whatever played last.
-- New defaults: title-bar snapping with quarters, five-finger quarters, middle click, Dock and menu bar gestures, screenshots, a pinch to leave full screen and five-finger swipes between desktops in full screen, TipTap for Music and for browser tabs, plus ideas that ship switched off. If you used 0.x, the new ones are added switched off and listed once in What's New; nothing you had changes.
+- New defaults: title-bar snapping with quarters, five-finger quarters, middle click, Dock and menu bar gestures, screenshots, a pinch to leave full screen and five-finger swipes between desktops in full screen, TipTap with two fingers for Music and with one for browser tabs, plus ideas that ship switched off. If you used 0.x, the new ones are added switched off and listed once in What's New; nothing you had changes.
 - Apps no longer react to gestures of three or more fingers (no more page back on a four-finger swipe), and the pointer stays still during edge slides.
 - Settings: sensitivity, corner size, an optional label near the pointer that names what ran, ignore taps while typing, and update checks.
 - Updates: downloads from GitHub Releases, signed by OpenGestures and checked before installing. Moving from a build you made yourself to the download asks for Accessibility once more.
@@ -111,6 +111,7 @@ forceswipe.<1-5>.<left|right|up|down> force click, then swipe while pressing
 pinch.<2-5>.<in|out>                  pinch with 2 to 5 fingers
 rotate.<cw|ccw>                       two-finger rotate
 tiptap.<left|right>                   one finger rests, another taps beside it
+tiptap.2.<left|middle|right>          two fingers rest, a third taps beside them or between them
 edgeswipe.<left|right|top|bottom>     one finger swipes in from an edge
 cornertap.<topleft|topright|bottomleft|bottomright>
 edgeslide.<left|right|top|bottom>     one finger slides along an edge (continuous)
