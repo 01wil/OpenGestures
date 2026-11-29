@@ -47,7 +47,7 @@ struct GestureList: View {
     /// A gesture just switched on shares its trigger with these; the dialog offers to switch them off.
     @ViewState private var clash: (on: GestureBinding, others: [GestureBinding])?
     @ViewState private var deleting: GestureBinding?
-    // Plain flags for the dialogs: Swift 6.3 crashes compiling Binding(get:set:) closures here.
+    /// Whether the delete and clash dialogs show.
     @ViewState private var confirmingDelete = false
     @ViewState private var showingClash = false
 
