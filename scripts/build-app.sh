@@ -14,7 +14,10 @@ bin=$(swift build -c release --scratch-path .build-release --show-bin-path)
 app=build/OpenGestures.app
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp "$bin/OpenGestures" "$app/Contents/MacOS/OpenGestures"
+# SwiftPM with only the Command Line Tools records the deployment target as the SDK version, and macOS then
+# draws the app in its old compatibility style (hard divider lines, no glass). Record the SDK actually used.
+sdk=$(xcrun --sdk macosx --show-sdk-version)
+vtool -set-build-version macos 14.0 "$sdk" -replace -output "$app/Contents/MacOS/OpenGestures" "$bin/OpenGestures"
 cp Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 
 cat > "$app/Contents/Info.plist" <<PLIST

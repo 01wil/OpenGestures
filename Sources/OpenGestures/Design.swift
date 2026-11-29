@@ -22,8 +22,8 @@ enum Design {
     static let drawingStage = CGSize(width: 300, height: 190)
     static let radiusSmall: CGFloat = 5
     static let radiusLarge: CGFloat = 16
-    static let sidebarWidth: CGFloat = 220
-    static let windowSize = CGSize(width: 780, height: 580)
+    static let sidebarWidth: CGFloat = 240
+    static let windowSize = CGSize(width: 820, height: 640)
     static let windowMinSize = CGSize(width: 640, height: 440)
     static let sheetWidth: CGFloat = 560
     static let tokenPadding = EdgeInsets(top: 2, leading: 7, bottom: 2, trailing: 7)
@@ -35,3 +35,10 @@ enum Design {
 /// The macOS 27 SDK declares `@State` as a macro whose plugin ships only with Xcode; the property wrapper
 /// type is unchanged, so reaching it through an alias builds with the Command Line Tools.
 typealias ViewState = SwiftUI.State
+
+extension View {
+    /// Content fades under the toolbar instead of meeting a hard line.
+    @ViewBuilder func softScrollEdges() -> some View {
+        if #available(macOS 26, *) { scrollEdgeEffectStyle(.soft, for: .top) } else { self }
+    }
+}

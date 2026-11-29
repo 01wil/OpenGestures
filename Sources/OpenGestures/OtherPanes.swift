@@ -82,8 +82,8 @@ struct GeneralPane: View {
                     Text("Taps right after a key press are skipped, so a resting hand doesn’t trigger them.")
                 }
                 Toggle(isOn: setting(\.alwaysShowDetails)) {
-                    Text("Always show details in the editor")
-                    Text("Open every gesture with the full form instead of the sentence alone.")
+                    Text("Always show details in the gesture editor")
+                    Text("Every gesture opens with all its settings, not just the sentence.")
                 }
             }
             Section("Updates") {
@@ -108,7 +108,7 @@ struct GeneralPane: View {
             } header: {
                 Text("Your gestures")
             } footer: {
-                Text("Everything lives in this one file. Keep it in a dotfiles repo and symlink it here to share your gestures between Macs.")
+                Text("All your gestures and settings are saved in this file. To use the same gestures on another Mac, copy it there, or keep it in a synced folder and link to it from here.")
                     .foregroundStyle(.secondary)
             }
         }
@@ -224,7 +224,7 @@ struct RegrantView: View {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Turn Accessibility on again").font(.headline)
-                    Text("macOS ties the permission to the app’s signature. After an update or a rebuild it can stop honouring the switch, even though it still looks on.")
+                    Text("After an update, macOS can stop recognizing OpenGestures, even though its switch still looks on. Removing it and adding it again fixes this.")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -254,7 +254,7 @@ struct RegrantView: View {
             HStack(alignment: .firstTextBaseline, spacing: Design.spacing) {
                 Text("\(n)").font(.callout.monospacedDigit().bold()).frame(width: 18, height: 18)
                     .background(.tint.opacity(0.15), in: Circle()).foregroundStyle(.tint)
-                Text(text)
+                Text(text).fixedSize(horizontal: false, vertical: true)
             }
         }
     }

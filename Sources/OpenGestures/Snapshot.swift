@@ -31,7 +31,7 @@ extension AppDelegate {
         let ideas = model.config.bindings.filter { !$0.enabled && Preset.preset(for: $0.id) != nil }
         let whatsNew = NSWindow(contentViewController: NSHostingController(rootView: WhatsNewView(added: ideas) {}.environment(model)))
         let pages: [(String, SidebarItem)] = [
-            ("all", .gestures(.all)), ("titlebar", .gestures(.preset(.titleBar))), ("general", .pane(.general)),
+            ("all", .gestures(.all)), ("switching", .gestures(.preset(.switching))), ("titlebar", .gestures(.preset(.titleBar))), ("general", .pane(.general)),
             ("permissions", .pane(.permissions)), ("about", .pane(.about)),
         ]
         Task {
@@ -103,6 +103,15 @@ extension AppDelegate {
 
     /// `chrome: false` crops the title bar off: the editor is a sheet in the real app and has none.
     private static func write(_ window: NSWindow, to path: String, chrome: Bool = true) {
+        // With OG_SCREEN_CAPTURE set, the real on-screen window, glass and all (needs Screen Recording).
+        if ProcessInfo.processInfo.environment["OG_SCREEN_CAPTURE"] != nil {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            p.arguments = ["-x", "-o", "-l", "\(window.windowNumber)", path]
+            try? p.run()
+            p.waitUntilExit()
+            return
+        }
         guard let view = window.contentView?.superview,
               let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
         view.cacheDisplay(in: view.bounds, to: rep)

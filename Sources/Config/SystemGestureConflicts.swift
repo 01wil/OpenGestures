@@ -26,22 +26,22 @@ public enum SystemGestureConflicts {
         Rule(key: "TrackpadFourFingerHorizSwipeGesture",
              // macOS treats five fingers as four for its swipes.
              matches: { swipe($0, 4, [.left, .right]) || swipe($0, 5, [.left, .right]) },
-             message: "macOS also switches desktops and full-screen apps with this swipe (Trackpad › More Gestures). It reacts to five fingers too."),
+             message: "macOS uses this swipe to move between full-screen apps. It counts five fingers as four."),
         Rule(key: "TrackpadFourFingerVertSwipeGesture",
              matches: { swipe($0, 4, [.up, .down]) || swipe($0, 5, [.up, .down]) },
-             message: "macOS also opens Mission Control or App Exposé with this swipe (Trackpad › More Gestures). It reacts to five fingers too."),
+             message: "macOS uses this swipe for Mission Control and App Exposé. It counts five fingers as four."),
         Rule(key: "TrackpadThreeFingerHorizSwipeGesture",
              matches: { swipe($0, 3, [.left, .right]) },
-             message: "macOS also swipes between pages or full-screen apps with this swipe (Trackpad › More Gestures)."),
+             message: "macOS uses this swipe to move between pages or full-screen apps."),
         Rule(key: "TrackpadThreeFingerVertSwipeGesture",
              matches: { swipe($0, 3, [.up, .down]) },
-             message: "macOS also opens Mission Control or App Exposé with this swipe (Trackpad › More Gestures)."),
+             message: "macOS uses this swipe for Mission Control and App Exposé."),
         Rule(key: "TrackpadThreeFingerDrag",
              matches: { swipe($0, 3, Set(Gesture.Direction.allCases)) },
-             message: "macOS also drags with three fingers (Accessibility › Pointer Control › Trackpad Options), so this swipe moves what’s under the pointer too."),
+             message: "Three-finger drag is on, so this swipe also drags what’s under the pointer. You can change this in Accessibility › Pointer Control."),
         Rule(key: "TrackpadFourFingerPinchGesture",
              matches: { pinch($0, 4) },
-             message: "macOS also opens Launchpad or shows the desktop with this pinch (Trackpad › More Gestures)."),
+             message: "macOS uses this pinch for Launchpad and Show Desktop."),
         Rule(key: "TrackpadFiveFingerPinchGesture",
              // macOS starts tracking its pinch as soon as five fingers touch, so any 5-finger gesture can trip it.
              matches: { g in
@@ -50,13 +50,13 @@ public enum SystemGestureConflicts {
                  default: false
                  }
              },
-             message: "Five fingers can set off macOS’s pinch for Launchpad and Show Desktop. If they misbehave, turn that pinch off (Trackpad › More Gestures)."),
+             message: "With five fingers down, macOS may also open Launchpad or show the desktop."),
         Rule(key: "TrackpadThreeFingerTapGesture",
              matches: { $0 == .tap(fingers: 3) },
-             message: "macOS also looks up words with a three-finger tap (Trackpad › Point & Click)."),
+             message: "macOS uses a three-finger tap to look up words."),
         Rule(key: "TrackpadTwoFingerFromRightEdgeSwipeGesture",
              matches: { $0 == .edgeSwipe(edge: .right) },
-             message: "macOS also opens Notification Center with this swipe (Trackpad › More Gestures)."),
+             message: "macOS uses this swipe to open Notification Center."),
     ]
 
     private static func swipe(_ g: Gesture, _ fingers: Int, _ directions: Set<Gesture.Direction>) -> Bool {

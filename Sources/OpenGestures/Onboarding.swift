@@ -78,10 +78,14 @@ struct OnboardingView: View {
     private func conflict(_ messages: [String]) -> some View {
         VStack(spacing: Design.spacing) {
             header("exclamationmark.triangle", "macOS Uses These Gestures Too")
-            ForEach(messages, id: \.self) { Text($0) }
-            Text("Both would happen. You can turn the macOS gesture off or change it in Trackpad settings.")
+            VStack(spacing: Design.spacing * 1.5) {
+                ForEach(messages, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
+            }
+            Text("When both are on, both happen. You can turn the macOS gesture off in Trackpad settings.")
                 .foregroundStyle(.secondary)
+                .padding(.top, Design.spacing)
             Button("Open Trackpad Settings…") { NSWorkspace.shared.open(System.trackpadSettings) }
+                .padding(.top, Design.spacing)
         }
         .multilineTextAlignment(.center)
     }

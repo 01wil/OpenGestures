@@ -15,7 +15,7 @@ import Model
         let horizontal: Set<Gesture> = [.swipe(fingers: 4, direction: .left), .swipe(fingers: 4, direction: .right),
                                          .swipe(fingers: 5, direction: .left), .swipe(fingers: 5, direction: .right)]
         #expect(c.first?.bindingIDs == Configuration.default.bindings.filter { $0.enabled && horizontal.contains($0.gesture) }.map(\.id))
-        #expect(c.first?.message == "macOS also switches desktops and full-screen apps with this swipe (Trackpad › More Gestures). It reacts to five fingers too.")
+        #expect(c.first?.message == "macOS uses this swipe to move between full-screen apps. It counts five fingers as four.")
     }
 
     @Test func noConflictWhenSystemGestureIsOffOrMissing() {
@@ -41,7 +41,7 @@ import Model
         #expect(conflict(.swipe(fingers: 4, direction: .up), "TrackpadFourFingerVertSwipeGesture").count == 1)
         #expect(conflict(.swipe(fingers: 3, direction: .left), "TrackpadThreeFingerHorizSwipeGesture", 1).count == 1)
         #expect(conflict(.swipe(fingers: 3, direction: .down), "TrackpadThreeFingerVertSwipeGesture").count == 1)
-        #expect(conflict(.swipe(fingers: 3, direction: .left), "TrackpadThreeFingerDrag", 1).first?.message.contains("drags with three fingers") == true)
+        #expect(conflict(.swipe(fingers: 3, direction: .left), "TrackpadThreeFingerDrag", 1).first?.message.contains("Three-finger drag") == true)
         #expect(conflict(.pinch(fingers: 4, direction: .pinchIn), "TrackpadFourFingerPinchGesture").count == 1)
         #expect(conflict(.pinch(fingers: 5, direction: .pinchOut), "TrackpadFiveFingerPinchGesture").count == 1)
         #expect(conflict(.tap(fingers: 3), "TrackpadThreeFingerTapGesture").count == 1)

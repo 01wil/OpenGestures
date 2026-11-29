@@ -120,6 +120,7 @@ final class SettingsWindowController {
         window.title = "OpenGestures"
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.toolbarStyle = .unified
+        window.titlebarSeparatorStyle = .none
         window.isReleasedWhenClosed = false
         window.contentMinSize = Design.windowMinSize
         window.setContentSize(Design.windowSize)
@@ -172,6 +173,7 @@ struct SettingsRoot: View {
             case .pane(.gestures): GestureList(category: .all)
             }
         }
+        .softScrollEdges()
         split.frame(minWidth: Design.windowMinSize.width, idealWidth: Design.windowSize.width,
                     minHeight: Design.windowMinSize.height, idealHeight: Design.windowSize.height)
     }
