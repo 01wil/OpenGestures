@@ -10,7 +10,13 @@ enum System {
     static let accessibilitySettings = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
     static let repository = URL(string: "https://github.com/01wil/OpenGestures")!
 
-    static var accessibilityGranted: Bool { AXIsProcessTrusted() }
+    static var accessibilityGranted: Bool {
+        #if DEBUG
+        // Screenshots for the README come from a build without the permission; they show the app as set up.
+        if ProcessInfo.processInfo.environment["OG_SNAPSHOT_DIR"] != nil { return true }
+        #endif
+        return AXIsProcessTrusted()
+    }
 
     private static var prompted = false
 

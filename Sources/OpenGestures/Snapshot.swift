@@ -27,10 +27,13 @@ extension AppDelegate {
             ("editor-tiptap", model.config.bindings.first { if case .playback = $0.action { true } else { false } }),
         ].compactMap { name, binding in binding.map { (name, $0) } }
         let editors = samples.map { name, binding in
-            (name, NSWindow(contentViewController: NSHostingController(rootView: GestureEditor(binding: binding, isNew: false).environment(model))))
+            let window = NSWindow(contentViewController: NSHostingController(rootView: GestureEditor(binding: binding, isNew: false).environment(model)))
+            window.title = "Edit Gesture"
+            return (name, window)
         }
         let ideas = model.config.bindings.filter { !$0.enabled && Preset.preset(for: $0.id) != nil }
         let whatsNew = NSWindow(contentViewController: NSHostingController(rootView: WhatsNewView(added: ideas) {}.environment(model)))
+        whatsNew.title = "What’s New in OpenGestures"
         let pages: [(String, SidebarItem)] = [
             ("all", .gestures(.all)), ("switching", .gestures(.preset(.switching))), ("titlebar", .gestures(.preset(.titleBar))), ("fullscreen", .gestures(.preset(.fullScreen))), ("tabs", .gestures(.preset(.tabs))), ("general", .pane(.general)),
             ("permissions", .pane(.permissions)), ("about", .pane(.about)),
@@ -48,7 +51,7 @@ extension AppDelegate {
                 whatsNew.orderOut(nil)
                 for (name, editor) in editors {
                     editor.setContentSize(NSSize(width: Design.sheetWidth, height: name == "editor-tiptap" ? 540 : editor.contentLayoutRect.height))
-                    editor.orderFront(nil)
+                    editor.makeKeyAndOrderFront(nil)
                     try? await Task.sleep(for: .milliseconds(500))
                     Self.write(editor, to: "\(dir)/\(name)-\(suffix).png", chrome: false)
                     editor.orderOut(nil)
@@ -105,6 +108,27 @@ extension AppDelegate {
 
     /// `chrome: false` crops the title bar off: the editor is a sheet in the real app and has none.
     private static func write(_ window: NSWindow, to path: String, chrome: Bool = true) {
+        // With OG_CAPTURE_DIR set, a helper outside the app takes the shot: the app asks in <dir>/request and waits
+        // until the helper removes it. Lets a bundle opened through Launch Services (so its windows are active) be
+        // captured by a terminal that has Screen Recording.
+        if let dir = ProcessInfo.processInfo.environment["OG_CAPTURE_DIR"] {
+            let request = URL(fileURLWithPath: dir).appendingPathComponent("request")
+            try? "\(path)\n\(window.windowNumber)".write(to: request, atomically: true, encoding: .utf8)
+            let deadline = Date().addingTimeInterval(15)
+            while FileManager.default.fileExists(atPath: request.path), Date() < deadline {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+            }
+            // A sheet has no title bar: crop the stand-in window's.
+            if !chrome, let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil),
+               let image = CGImageSourceCreateImageAtIndex(source, 0, nil) {
+                let scale = CGFloat(image.height) / window.frame.height
+                let bar = Int(((window.frame.height - window.contentLayoutRect.height) * scale).rounded())
+                if let cropped = image.cropping(to: CGRect(x: 0, y: bar, width: image.width, height: image.height - bar)) {
+                    try? NSBitmapImageRep(cgImage: cropped).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+                }
+            }
+            return
+        }
         // With OG_SCREEN_CAPTURE set, the real on-screen window, glass and all (needs Screen Recording).
         if ProcessInfo.processInfo.environment["OG_SCREEN_CAPTURE"] != nil {
             let p = Process()

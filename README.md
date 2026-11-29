@@ -2,57 +2,63 @@
 
 <p align="center"><img src="Resources/AppIcon-1024.png" width="128" alt="OpenGestures icon"></p>
 
-<p align="center"><b>Free, open-source gestures for your Mac's trackpad.</b><br>
-Swipe, tap, press harder, or chain two motions in one go, and make each one do what you want.</p>
+<p align="center"><b>Your trackpad can do far more than macOS lets it.</b><br>
+Snap windows from their title bar. Switch windows without looking. Press harder for a screenshot. Skip a song without leaving what you're doing. Free and open source.</p>
 
 <p align="center"><a href="https://github.com/01wil/OpenGestures/releases/latest/download/OpenGestures.zip"><b>Download OpenGestures</b></a> · macOS 14 or later · <a href="#install">How to install</a></p>
 
 <table>
 <tr>
-<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/swipe-4-left-dark.gif"><img src="docs/images/gestures/swipe-4-left-light.gif" width="180" alt="4 fingers left: next window"></picture><br><sub>4 fingers left: next window</sub></td>
 <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/titlebar-quarter-dark.gif"><img src="docs/images/gestures/titlebar-quarter-light.gif" width="180" alt="On a title bar: left, then up for a quarter"></picture><br><sub>On a title bar: left, then up for a quarter</sub></td>
-<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/force-click-3-dark.gif"><img src="docs/images/gestures/force-click-3-light.gif" width="180" alt="Force click with 3 fingers"></picture><br><sub>Force click with 3 fingers</sub></td>
-<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/tap-3-dark.gif"><img src="docs/images/gestures/tap-3-light.gif" width="180" alt="3-finger tap: middle click"></picture><br><sub>3-finger tap: middle click</sub></td>
+<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/swipe-4-left-dark.gif"><img src="docs/images/gestures/swipe-4-left-light.gif" width="180" alt="4 fingers left: next window"></picture><br><sub>4 fingers left: next window</sub></td>
+<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/five-finger-quarter-dark.gif"><img src="docs/images/gestures/five-finger-quarter-light.gif" width="180" alt="5 fingers right, then down: a quarter"></picture><br><sub>5 fingers right, then down: a quarter</sub></td>
+<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/tiptap-dark.gif"><img src="docs/images/gestures/tiptap-light.gif" width="180" alt="TipTap: next track"></picture><br><sub>TipTap: next track</sub></td>
 </tr>
 <tr>
-<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/five-finger-quarter-dark.gif"><img src="docs/images/gestures/five-finger-quarter-light.gif" width="180" alt="5 fingers right, then down"></picture><br><sub>5 fingers right, then down</sub></td>
+<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/tap-3-dark.gif"><img src="docs/images/gestures/tap-3-light.gif" width="180" alt="3-finger tap: middle click"></picture><br><sub>3-finger tap: middle click</sub></td>
 <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/edge-slide-dark.gif"><img src="docs/images/gestures/edge-slide-light.gif" width="180" alt="Slide along the edge: volume"></picture><br><sub>Slide along the edge: volume</sub></td>
-<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/tiptap-dark.gif"><img src="docs/images/gestures/tiptap-light.gif" width="180" alt="TipTap: next track"></picture><br><sub>TipTap: next track</sub></td>
+<td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/force-click-3-dark.gif"><img src="docs/images/gestures/force-click-3-light.gif" width="180" alt="Press harder with several fingers"></picture><br><sub>Press harder with several fingers</sub></td>
 <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gestures/corner-force-click-dark.gif"><img src="docs/images/gestures/corner-force-click-light.gif" width="180" alt="Force click a corner"></picture><br><sub>Force click a corner</sub></td>
 </tr>
 </table>
 
 ## What it does
 
-Snap windows from their title bar. Point at the empty part of any window's title bar and swipe with two fingers: left or right for a half, up to fill the screen, down to put it back or minimize it. Keep your fingers on the trackpad and swipe on to reach a quarter. Pinch out for full screen; pinch in anywhere to leave it, and while in full screen, five fingers left or right move between desktops.
+**Windows snap from their title bar.** Point at any window's title bar and swipe with two fingers: left or right for a half, up to fill the screen, down to put it back. Keep your fingers down and swipe on to reach a quarter. It works on windows in the background too.
 
-Switch without looking. Four fingers right take you back to your previous window, left on to the next, across apps and Spaces. Hold ⌘ and the window moves to your other display.
+**Switch without looking.** Four fingers right take you back to the window you just left, and every further swipe goes one window further back, across apps and Spaces. Hold ⌘ and the window moves to your other display instead.
 
-Chain motions. Any swipe can continue into a second one without lifting: five fingers right for the right half, then down for the bottom-right quarter. You feel a small tick on the trackpad when the second step lands.
+**Two motions, one gesture.** Five fingers right snap a window to the right half; keep them down and swipe on, and it lands in the bottom-right quarter. A small tick on the trackpad tells you the second step counted.
 
-Press harder. Force click with one to five fingers, or in a corner of the trackpad. A five-finger click takes a screenshot, a five-finger force click starts a selection.
+**Full screen, in and out.** Pinch out on a title bar for full screen, pinch in anywhere to leave it. While in full screen, five fingers move between desktops.
 
-Point at the Dock or the menu bar. Swipe up on a Dock icon to bring all of that app's windows forward, down to hide it, pinch in to quit it. On an empty part of the menu bar, two fingers left or right switch windows and a tap plays or pauses Music.
+**Music that does what you meant.** TipTap (rest one finger, tap beside it) skips the song in Music, even when a video in your browser played last. Over a browser window, the same TipTap switches tabs. Tap an empty part of the menu bar to play or pause.
 
-Control music and the Mac. TipTap (rest one finger, tap beside it) skips tracks in Music, even after a video played in a browser, and switches tabs while the pointer is over a browser window. A finger slid along the right edge sets the volume and the left edge the brightness, and a three-finger tap is a middle click.
+**The Dock and the menu bar join in.** Swipe up on a Dock icon to bring all of that app's windows forward, down to hide it, pinch in to quit it. Two fingers on the menu bar switch windows.
 
-<p align="center"><img src="docs/images/settings-light.png" width="720" alt="The settings window: gestures grouped by purpose, each with a moving drawing of the gesture"></p>
+**Press harder.** A five-finger click takes a screenshot, a five-finger force click lets you pick the area. Force clicks work with one to five fingers and in each corner of the trackpad.
 
-Every gesture in the settings window has a small drawing that moves the way your fingers do. Gestures are grouped by what they are for, and some come set up but switched off, as ideas: switching to the previous app with a three-finger force click, closing and reopening tabs with three fingers, lock and sleep on the top corners. Switch on what you like.
+**Plus the small daily things.** Slide a finger up the right edge for volume, the left edge for brightness. Tap with three fingers for a middle click that opens links in a new tab.
 
-<p align="center"><img src="docs/images/editor-light.png" width="520" alt="The gesture editor reads as a sentence: When I swipe left with 2 fingers, then up, on a title bar in all apps, top-left quarter"></p>
+All of this works the moment you install it. Every gesture can be switched off or made to do something else: a keyboard shortcut, an app, a Shortcut, a script.
 
-The editor reads as a sentence, and every part of it is a menu. Click Perform It Instead and do the gesture: the drawing shows your real fingers and the sentence follows. Show Details opens the full form for names, keys to hold, apps and places.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png"><img src="docs/images/settings-light.png" width="720" alt="The settings window: gestures grouped by purpose, each with a moving drawing of the gesture"></picture></p>
+
+Every gesture in the settings window has a small drawing that moves the way your fingers do, grouped by what it's for. A few more come set up but switched off, as ideas: switching to the previous app with a three-finger force click, closing and reopening tabs with three fingers, lock and sleep on the top corners.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.png"><img src="docs/images/editor-light.png" width="520" alt="The gesture editor reads as a sentence: When I swipe left with 2 fingers, then up, on a title bar in all apps, top-left quarter"></picture></p>
+
+To change a gesture, you edit a sentence, and every part of it is a menu. Or click Perform It Instead and just do the gesture: the drawing shows your real fingers and the sentence fills itself in.
 
 ### Small things that matter
 
-- Gestures don't leak. While a gesture of three or more fingers is on the trackpad, apps don't also scroll or go back a page.
-- The pointer stays where it is while you slide along an edge.
-- If you like, a small label near the pointer names what just ran, then fades (General › Show what ran).
+- Gestures don't leak. While three or more fingers are on the trackpad, apps don't also scroll or go back a page.
+- The pointer stays put while you slide along an edge.
 - Taps right after you type are ignored, so a resting hand doesn't set them off.
 - When two gestures would share a trigger, switching one on offers to switch the other off.
-- Conflicts with macOS gestures show next to the gesture, with a button to the right setting. OpenGestures never changes your system settings.
-- Updates keep your gestures and settings. New gestures in an update arrive switched off and are listed once in a What's New window.
+- Clashes with macOS's own gestures are marked next to the gesture, with a button to the right setting. OpenGestures never changes your system settings.
+- Updates keep your gestures. New gestures in an update arrive switched off and are shown once.
+- If you like, a small label near the pointer names what just ran (General › Show what ran).
 
 ## Install
 
@@ -71,7 +77,7 @@ If you'd rather build it yourself, see [Build from source](#build-from-source).
 
 ## Changelog
 
-1.0.0 (2026-12-01)
+1.0.0 (2026-11-29)
 
 - Settings redesigned: gestures grouped by purpose in a sidebar, each with a drawing that moves; an editor that reads as a sentence, shows your real fingers while you perform a gesture, and has Show Details for everything else; a welcome window you can try gestures in.
 - Places: gestures on a window's title bar, a Dock icon, the menu bar, or while in full screen. Title-bar gestures act on the window under the pointer. Gestures limited to an app follow the window under the pointer.
@@ -113,8 +119,8 @@ edgeslide.<left|right|top|bottom>     one finger slides along an edge (continuou
 A binding can add:
 
 - `modifiers`: keys to hold, any of `cmd`, `shift`, `ctrl`, `opt`. The same gesture with different keys is a different trigger.
-- `apps`: bundle identifiers the binding is limited to.
-- `place`: `titleBar`, `dock` or `menuBar`. The pointer must be there when the gesture starts.
+- `apps`: bundle identifiers the binding is limited to. It counts when the window under the pointer belongs to one of them, or, with no window under the pointer, the front app.
+- `place`: `titleBar`, `dock`, `menuBar` or `fullScreen`. For the first three the pointer must be there when the gesture starts; `fullScreen` means the front window is in full screen.
 - `after`: another gesture id. The binding is the second step of a chain and fires when its gesture follows that one without the fingers lifting.
 
 The most specific binding wins: a place beats anywhere, then an app beats all apps.
@@ -130,13 +136,14 @@ Windows and apps
 - previousWindow, nextWindow: walk through windows in most recently used order, see below
 - previousDisplay, nextDisplay: move the window to the neighbouring display, keeping its size and relative position
 - windowLayout: maximize, center, leftHalf, rightHalf, topHalf, bottomHalf, topLeft, topRight, bottomLeft, bottomRight
-- window: minimize, restoreOrMinimize, close, fullScreen, hideApp, hideOthers, quitApp, previousApp, showAppWindows, bringAppForward. On a title bar they act on that window, on a Dock icon on that app, otherwise on the front window and app.
+- window: minimize, restoreOrMinimize, close, fullScreen, exitFullScreen, hideApp, hideOthers, quitApp, previousApp, showAppWindows, bringAppForward. On a title bar they act on that window, on a Dock icon on that app, otherwise on the front window and app.
 - cursorToNextDisplay
 
 Keyboard, media and system
 
 - keyboardShortcut: press a key combination, for example ⌘⇧T
-- systemKey: playPause, nextTrack, previousTrack, volumeUp, volumeDown, mute, brightnessUp, brightnessDown, missionControl, appExpose, launchpad, showDesktop, lockScreen, sleep, screenshot, screenshotSelection
+- systemKey: playPause, nextTrack, previousTrack, volumeUp, volumeDown, mute, brightnessUp, brightnessDown, missionControl, appExpose, launchpad, showDesktop, desktopLeft, desktopRight, lockScreen, sleep, screenshot, screenshotSelection
+- playback: playPause, nextTrack or previousTrack sent to one app (`bundleID` `com.apple.Music` or `com.spotify.client`), so it reaches that app even when something else played last. macOS asks once to allow it
 - adjust: volume or brightness, for edge slides
 - mouseClick: left, right or middle click at the cursor
 
