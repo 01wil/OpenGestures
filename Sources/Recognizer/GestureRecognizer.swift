@@ -74,6 +74,8 @@ public final class GestureRecognizer {
     private var lastTap: (fingers: Int, end: Double)?
     private var stage = 0
     private var pendingForce: PendingForce?
+    /// A press whose fingers lifted before macOS reported the release; the click still fires on release.
+    private var releasedAfterLift: (fingers: Int, maxStage: Int)?
 
     public init(tuning: Tuning = .init()) {
         self.tuning = tuning
@@ -92,6 +94,7 @@ public final class GestureRecognizer {
         lastTap = nil
         stage = 0
         pendingForce = nil
+        releasedAfterLift = nil
     }
 
     public func process(_ frame: TouchFrame) -> [GestureEvent] {
@@ -133,6 +136,7 @@ public final class GestureRecognizer {
             }
             guard var s = session else { return events }
             session = nil
+            if s.pressed, stage > 0 { releasedAfterLift = (s.pressFingers, s.maxStage) }
             let g = end(s).map { tapOrDouble($0, s) }
             s.done = s.done || g != nil
             ended = (s, t)
@@ -232,7 +236,10 @@ public final class GestureRecognizer {
                 events.append(GestureEvent(force.gesture))
             } else if let s = session, s.maxStage == 1, Gesture.clickFingers.contains(s.pressFingers) {
                 events.append(GestureEvent(.click(fingers: s.pressFingers)))
+            } else if session == nil, let r = releasedAfterLift, r.maxStage == 1, Gesture.clickFingers.contains(r.fingers) {
+                events.append(GestureEvent(.click(fingers: r.fingers)))
             }
+            releasedAfterLift = nil
         }
         return events
     }

@@ -63,9 +63,19 @@ final class Suppression: @unchecked Sendable {
         CFRunLoopWakeUp(runLoop)
     }
 
+    /// Off now, whatever the fingers do: the engine stopped, a device went away or the Mac goes to sleep, so no
+    /// lift frame may ever come.
+    func forceDisarm() {
+        lock.withLock { wantedArmed = false }
+        perform { [self] in disarm() }
+    }
+
     private func arm() {
         cancelDisarm()
-        guard !armed else { return }
+        if armed {
+            filter.fingersDown()
+            return
+        }
         if tap == nil { install() }
         guard let tap else { return }
         armed = true
@@ -133,7 +143,7 @@ final class Suppression: @unchecked Sendable {
             // Field 110 is the gesture subtype (undocumented).
             filter.gesture(subtype: event.getIntegerValueField(CGEventField(rawValue: 110)!))
         default:
-            .drop
+            filter.otherGesture()
         }
         switch verdict {
         case .pass: return pass

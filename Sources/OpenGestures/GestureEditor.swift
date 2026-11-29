@@ -39,8 +39,12 @@ struct GestureEditor: View {
         _showDetails = State(initialValue: false)
     }
 
+    /// A second step always has the first step's fingers, and only follows a step that can be continued.
     private var fields: BindingFields {
-        BindingFields(gesture: steps[steps.count - 1].gesture, after: steps.count > 1 ? steps[0].gesture : nil,
+        var last = steps[steps.count - 1]
+        let chained = steps.count > 1 && steps[0].gesture.canContinue
+        if chained { last.fingers = steps[0].gesture.fingers }
+        return BindingFields(gesture: chained || steps.count == 1 ? last.gesture : steps[0].gesture, after: chained ? steps[0].gesture : nil,
                       modifiers: modifiers, apps: apps, place: place, action: action, name: name, keepPointerStill: keepPointerStill)
     }
 
@@ -78,8 +82,14 @@ struct GestureEditor: View {
         let current = fields
         return VStack(spacing: Design.spacing) {
             ZStack(alignment: .bottomTrailing) {
-                GestureDrawing(gesture: current.gesture, after: current.after, live: recording ? (live ?? []) : nil, style: .stage)
-                    .frame(maxWidth: .infinity)
+                ZStack {
+                    if recording {
+                        GestureDrawing(gesture: current.gesture, live: live ?? [], style: .stage).transition(.opacity)
+                    } else {
+                        GestureDrawing(gesture: current.gesture, after: current.after, style: .stage).transition(.opacity)
+                    }
+                }
+                .frame(maxWidth: .infinity)
             }
             HStack {
                 Text(recording ? "Perform the gesture on your trackpad…" : result.gestureDescription)
@@ -103,10 +113,12 @@ struct GestureEditor: View {
         recording = true
         live = []
         model.engine.observeTouches { live = $0 }
-        model.engine.record { gesture, held in
-            withAnimation(.smooth) { steps = [GestureDraft(gesture)] }
-            if !held.isEmpty { modifiers = held }
-            recording = false
+        model.engine.record { result in
+            withAnimation(.easeInOut(duration: 0.4)) {
+                steps = (result.after.map { [GestureDraft($0)] } ?? []) + [GestureDraft(result.gesture)]
+                modifiers = result.modifiers
+                recording = false
+            }
             model.engine.observeTouches(nil)
         }
     }
@@ -149,7 +161,7 @@ struct GestureEditor: View {
                 }
             }
             Word(".")
-            if steps.count == 1, chainable(steps[0].gesture) {
+            if steps.count == 1, steps[0].gesture.canContinue {
                 Button("And Then…", systemImage: "plus") {
                     withAnimation(.smooth) {
                         var next = GestureDraft(.swipe(fingers: steps[0].gesture.fingers, direction: .up))
@@ -164,12 +176,6 @@ struct GestureEditor: View {
         .font(.title3)
     }
 
-    private func chainable(_ g: TrackpadGesture) -> Bool {
-        switch g {
-        case .swipe, .pinch, .rotate, .hold: true
-        default: false
-        }
-    }
 
     private var appsPhrase: String {
         switch apps.count {

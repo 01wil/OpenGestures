@@ -90,6 +90,15 @@ func fourFingerSwipeLeft() -> [TouchFrame] {
         #expect(p.process(device: 1, frame: TouchFrame(timestamp: 0.14, touches: [])).isEmpty)
     }
 
+    /// The lift frame can reach us before macOS reports the release.
+    @Test func clickFiresWhenTheReleaseComesAfterTheLift() {
+        let p = pipeline()
+        _ = threeFingersDown(until: 0.12).flatMap { p.process(device: 1, frame: $0) }
+        _ = p.pressure(1)
+        #expect(p.process(device: 1, frame: TouchFrame(timestamp: 0.2, touches: [])).isEmpty)
+        #expect(p.pressure(0) == [GestureEvent(.click(fingers: 3))])
+    }
+
     @Test func pressBelongsToTheTrackpadWithTheMostFingers() {
         let p = pipeline()
         for f in threeFingersDown() {

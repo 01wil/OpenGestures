@@ -35,7 +35,10 @@ final class Engine {
     private var tapTimer: DispatchWorkItem?
     private var enabled = false
     private var running = false
-    private var recorder: ((Gesture, Modifiers) -> Void)?
+    /// Recording: what the user performs goes to the editor instead of running.
+    private var recorder: ((Recording) -> Void)?
+    private var recorded: [(GestureEvent, Modifiers)] = []
+    private var recordFinish: DispatchWorkItem?
     private var touchObserver: (@MainActor ([Touch]) -> Void)?
     private var notificationPort: IONotificationPortRef?
     private var pressureTap: CFMachPort?
@@ -52,7 +55,7 @@ final class Engine {
         PointerFreeze.releaseAtLaunch()
         windows.start()
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { self.freeze.release() }
+            MainActor.assumeIsolated { self.touchesGone() }
         }
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { self.restartSoon() }
@@ -85,11 +88,31 @@ final class Engine {
         updateRunning()
     }
 
-    /// The next recognised gesture goes to `completion` instead of running a binding. Works while paused.
-    func record(_ completion: @escaping (Gesture, Modifiers) -> Void) {
+    struct Recording {
+        var gesture: Gesture
+        /// The first step, when the user did a chain without lifting.
+        var after: Gesture?
+        var modifiers: Modifiers
+    }
+
+    /// The next whole touch goes to `completion` instead of running a binding, chains included: it finishes once
+    /// the fingers have lifted and no second tap followed. Works while paused.
+    func record(_ completion: @escaping (Recording) -> Void) {
         recorder = completion
+        recorded = []
+        recordFinish?.cancel()
         updateWants()
         updateRunning()
+    }
+
+    private func finishRecording() {
+        guard let recorder, let (first, held) = recorded.first else { return }
+        let second = recorded.first { $0.0.after == first.gesture }?.0.gesture
+        self.recorder = nil
+        recorded = []
+        updateWants()
+        updateRunning()
+        recorder(Recording(gesture: second ?? first.gesture, after: second == nil ? nil : first.gesture, modifiers: held))
     }
 
     /// Live touches for the editor's drawing, on the main actor, about 30 times a second; nil stops it.
@@ -104,6 +127,8 @@ final class Engine {
 
     func cancelRecording() {
         recorder = nil
+        recorded = []
+        recordFinish?.cancel()
         updateWants()
         updateRunning()
     }
@@ -113,7 +138,7 @@ final class Engine {
         let enabled = bindings.filter(\.enabled)
         let bound = Set(enabled.map(\.gesture)), chained = Set(enabled.compactMap(\.after))
         let all = recorder != nil
-        pipeline.setWants({ all || bound.contains($0) }, continues: { !all && chained.contains($0) })
+        pipeline.setWants({ all || bound.contains($0) }, continues: { all ? $0.canContinue : chained.contains($0) })
     }
 
     private var now: Double { ProcessInfo.processInfo.systemUptime }
@@ -170,7 +195,7 @@ final class Engine {
             startPressureTap()
         } else {
             stopPressureTap()
-            freeze.release()
+            touchesGone()
             rescans.cancel()
             MultitouchBridge.shared.stop()
             pipeline.reset()
@@ -182,10 +207,11 @@ final class Engine {
 
     private func handle(_ events: [GestureEvent], modifiers: Modifiers) {
         for event in events {
-            if let recorder {
-                self.recorder = nil
-                updateRunning()
-                recorder(event.gesture, modifiers)
+            if recorder != nil {
+                // A slide reports many deltas; one is enough to know it.
+                if !recorded.contains(where: { $0.0.gesture == event.gesture && $0.0.after == event.after }) {
+                    recorded.append((event, modifiers))
+                }
                 continue
             }
             guard enabled else { return }
@@ -265,6 +291,15 @@ final class Engine {
     }
 
     private func fingersChanged(_ n: Int) {
+        if recorder != nil {
+            recordFinish?.cancel()
+            if n == 0 {
+                // Long enough for a double tap's second tap, or a click's release, to arrive.
+                let work = DispatchWorkItem { [weak self] in MainActor.assumeIsolated { self?.finishRecording() } }
+                recordFinish = work
+                DispatchQueue.main.asyncAfter(deadline: .now() + TapArbiter<Modifiers>.window + 0.1, execute: work)
+            }
+        }
         if n == 0 {
             freeze.release()
             touchPlace = nil
@@ -348,7 +383,16 @@ final class Engine {
     /// Debounced: a device that just appeared may not deliver frames yet, and wake sends several events.
     /// Retried with backoff while no device shows up (after wake the list can come back empty).
     private func restartSoon() {
+        touchesGone()
         rescans.begin()
+    }
+
+    /// No lift frame will come for the touch in progress (sleep, device change, stop): undo everything a touch holds.
+    private func touchesGone() {
+        freeze.release()
+        suppression.forceDisarm()
+        touchState.reset()
+        touchPlace = nil
     }
 
     /// True when done: a trackpad was found, or the engine is stopped.
@@ -417,6 +461,8 @@ final class TouchState: @unchecked Sendable {
     private var pointer: CGPoint?
 
     func setClaimedCounts(_ counts: Set<Int>) { lock.withLock { claimedCounts = counts } }
+
+    func reset() { lock.withLock { lastCount = 0; pointer = nil } }
 
     /// Six or more contacts are five fingers plus a thumb or palm edge.
     func claims(_ fingers: Int) -> Bool { lock.withLock { claimedCounts.contains(min(fingers, 5)) } }

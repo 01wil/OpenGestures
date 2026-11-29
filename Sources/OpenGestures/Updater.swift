@@ -24,8 +24,9 @@ final class Updater {
     private static let lastCheckKey = "LastUpdateCheck", announcedKey = "AnnouncedVersion"
 
     private(set) var state: State = .idle
-    /// Called when a daily check finds a version not announced before.
-    @ObservationIgnored var onNewVersion: ((Release) -> Void)?
+    /// Called when a daily check finds a version not announced before; returns whether it was shown, and only then
+    /// is the version marked as announced.
+    @ObservationIgnored var onNewVersion: ((Release) -> Bool)?
     @ObservationIgnored private var timer: Timer?
 
     private var session: URLSession {
@@ -57,6 +58,7 @@ final class Updater {
     func check(announce: Bool = false) async {
         guard state != .checking, state != .installing else { return }
         state = .checking
+        defer { if state == .checking { state = .idle } }
         do {
             let (data, response) = try await session.data(from: Self.latestURL)
             UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastCheckKey)
@@ -69,9 +71,9 @@ final class Updater {
                 return
             }
             state = .available(release)
-            if announce, UserDefaults.standard.string(forKey: Self.announcedKey) != release.version.description {
+            if announce, UserDefaults.standard.string(forKey: Self.announcedKey) != release.version.description,
+               onNewVersion?(release) == true {
                 UserDefaults.standard.set(release.version.description, forKey: Self.announcedKey)
-                onNewVersion?(release)
             }
         } catch {
             state = .failed("Couldn’t reach GitHub: \(error.localizedDescription)")
@@ -80,6 +82,7 @@ final class Updater {
 
     /// Downloads, verifies and swaps in the new version, then relaunches. Any failure leaves the app as it was.
     func install(_ release: Release) async {
+        guard state != .installing else { return }
         state = .installing
         do {
             let work = try FileManager.default.url(for: .itemReplacementDirectory, in: .userDomainMask,
@@ -115,9 +118,16 @@ final class Updater {
             throw Failure("The download isn’t a newer OpenGestures. Nothing was installed.")
         }
         var code: SecStaticCode?
+        let flags = SecCSFlags(rawValue: kSecCSCheckAllArchitectures | kSecCSStrictValidate | kSecCSCheckNestedCode)
         guard SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code,
-              SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSCheckAllArchitectures), nil) == errSecSuccess else {
+              SecStaticCodeCheckValidity(code, flags, nil) == errSecSuccess else {
             throw Failure("The downloaded app’s signature is broken. Nothing was installed.")
+        }
+        // An official build (signed with a certificate) only accepts a build its designated requirement allows,
+        // which also keeps the Accessibility grant. A build made from source moves to the official one.
+        if let requirement = Self.ownRequirement(), Self.isCertificateBased(requirement),
+           SecStaticCodeCheckValidity(code, flags, requirement) != errSecSuccess {
+            throw Failure("The download isn’t signed with OpenGestures’ certificate. Nothing was installed.")
         }
     }
 
@@ -129,7 +139,11 @@ final class Updater {
         do {
             try FileManager.default.moveItem(at: new, to: current)
         } catch {
-            try? FileManager.default.moveItem(at: old, to: current)
+            do {
+                try FileManager.default.moveItem(at: old, to: current)
+            } catch {
+                throw Failure("The update stopped halfway. Your previous OpenGestures is at \(old.path) and the new one at \(new.path); move either to \(current.deletingLastPathComponent().path).")
+            }
             throw Failure("macOS didn’t let OpenGestures replace itself (\(error.localizedDescription)). The download is in \(new.deletingLastPathComponent().path).")
         }
     }
@@ -142,6 +156,21 @@ final class Updater {
         p.arguments = ["-c", "while kill -0 \(pid) 2>/dev/null; do sleep 0.2; done; /usr/bin/open \"$0\"", path]
         try? p.run()
         NSApp.terminate(nil)
+    }
+
+    private static func ownRequirement() -> SecRequirement? {
+        var me: SecCode?, requirement: SecRequirement?
+        guard SecCodeCopySelf([], &me) == errSecSuccess, let me else { return nil }
+        var staticMe: SecStaticCode?
+        guard SecCodeCopyStaticCode(me, [], &staticMe) == errSecSuccess, let staticMe,
+              SecCodeCopyDesignatedRequirement(staticMe, [], &requirement) == errSecSuccess else { return nil }
+        return requirement
+    }
+
+    private static func isCertificateBased(_ requirement: SecRequirement) -> Bool {
+        var text: CFString?
+        guard SecRequirementCopyString(requirement, [], &text) == errSecSuccess, let text else { return false }
+        return (text as String).contains("certificate")
     }
 
     private func run(_ tool: String, _ args: [String]) throws {

@@ -57,6 +57,14 @@ public enum Gesture: Hashable, Sendable {
         }
     }
 
+    /// A second step can follow this one without the fingers lifting.
+    public var canContinue: Bool {
+        switch self {
+        case .swipe, .pinch, .rotate, .hold: true
+        default: false
+        }
+    }
+
     public var isContinuous: Bool {
         if case .edgeSlide = self { return true }
         return false

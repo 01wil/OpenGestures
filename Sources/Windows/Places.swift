@@ -125,7 +125,9 @@ public enum PlaceProbe {
         var chain: [(role: String, subrole: String?)] = []
         var node: AXUIElement? = hit
         var window: AXUIElement?
-        for _ in 0..<8 {
+        // A slow app must not hold a gesture up: the whole walk gets 0.2 s.
+        let deadline = ProcessInfo.processInfo.systemUptime + 0.2
+        for _ in 0..<8 where ProcessInfo.processInfo.systemUptime < deadline {
             guard let n = node, let role = AX.value(n, kAXRoleAttribute) as? String else { break }
             if role == kAXWindowRole as String { window = n; break }
             chain.append((role, AX.value(n, kAXSubroleAttribute) as? String))

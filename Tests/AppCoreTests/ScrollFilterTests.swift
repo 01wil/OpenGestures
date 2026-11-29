@@ -37,6 +37,21 @@ import Testing
         #expect(f.scroll(phase: ScrollFilter.began, momentum: 0, continuous: true) == .passAndDisarm)
     }
 
+    @Test func aNewTouchBeforeTheTimerIsClaimedAgain() {
+        var f = ScrollFilter()
+        f.fingersLifted()
+        f.fingersDown()
+        #expect(f.scroll(phase: ScrollFilter.began, momentum: 0, continuous: true) == .passZeroed)
+        #expect(f.scroll(phase: ScrollFilter.changed, momentum: 0, continuous: true) == .drop)
+    }
+
+    @Test func aPinchAfterTheLiftIsTheUsers() {
+        var f = ScrollFilter()
+        f.fingersLifted()
+        #expect(f.gesture(subtype: 8) == .passAndDisarm)
+        #expect(f.otherGesture() == .passAndDisarm)
+    }
+
     @Test func dropsPinchRotateSwipeAndSmartZoomOnly() {
         let f = ScrollFilter()
         for s: Int64 in [5, 8, 16, 22] { #expect(f.gesture(subtype: s) == .drop) }

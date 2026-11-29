@@ -19,9 +19,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let atLogin = Self.launchedAtLogin
         let launched = Date()
         model.updater.onNewVersion = { [weak self] release in
-            // Right after a login the menu bar item is enough; no window pops up unasked.
-            if atLogin, Date().timeIntervalSince(launched) < 600 { return }
+            // Right after a login the menu bar item and General are enough; no window pops up unasked. The next
+            // daily check announces it.
+            if atLogin, Date().timeIntervalSince(launched) < 600 { return false }
             self?.showUpdate(release)
+            return true
         }
         if model.accessibilityLost, !atLogin, !model.isFirstRun { showRegrant() }
         if model.isFirstRun {

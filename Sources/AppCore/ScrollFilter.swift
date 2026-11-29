@@ -27,6 +27,9 @@ public struct ScrollFilter: Sendable {
 
     public mutating func fingersLifted() { lifted = true }
 
+    /// A new claimed touch started before the filter switched off: it is not "after the lift" any more.
+    public mutating func fingersDown() { lifted = false }
+
     public mutating func scroll(phase: Int64, momentum: Int64, continuous: Bool) -> Verdict {
         guard continuous else { return .pass }
         if momentum != 0 {
@@ -48,6 +51,11 @@ public struct ScrollFilter: Sendable {
     }
 
     public func gesture(subtype: Int64) -> Verdict {
-        Self.droppedSubtypes.contains(subtype) ? .drop : .pass
+        guard Self.droppedSubtypes.contains(subtype) else { return .pass }
+        // After the lift only momentum belongs to the claimed gesture; a new pinch or swipe is the user's.
+        return lifted ? .passAndDisarm : .drop
     }
+
+    /// Rotate, magnify, swipe and smart zoom events (types 18, 30, 31, 32).
+    public func otherGesture() -> Verdict { lifted ? .passAndDisarm : .drop }
 }

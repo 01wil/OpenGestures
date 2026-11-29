@@ -22,7 +22,9 @@ jobs:
       # The fixed release certificate: Accessibility stays granted across updates only while this holds.
       EXPECTED_LEAF: 3d820a9206871bae9278ce7b2433139164a3e565
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Toolchain
         run: swift --version && sw_vers
@@ -51,15 +53,15 @@ jobs:
           OG_UPDATE_KEY: ${{ secrets.OG_UPDATE_KEY }}
         run: |
           key="$RUNNER_TEMP/update.pem"
-          printf '%s\n' "$OG_UPDATE_KEY" > "$key"
+          trap 'rm -f "$key"' EXIT
+          (umask 077; printf '%s\n' "$OG_UPDATE_KEY" > "$key")
           OG_UPDATE_KEY_FILE="$key" scripts/package-release.sh
-          rm -f "$key"
 
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: build/release/*.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: OpenGestures
           path: build/release/
