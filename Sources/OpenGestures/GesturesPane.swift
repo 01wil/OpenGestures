@@ -274,7 +274,8 @@ struct GestureRow: View {
                     .frame(width: 300)
                 }
             }
-            Toggle("On", isOn: .init(get: { binding.enabled }, set: setEnabled))
+            // A closure literal, not the function value: Swift 6.3 crashes converting the latter.
+            Toggle("On", isOn: .init(get: { binding.enabled }, set: { on in setEnabled(on) }))
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.small)
