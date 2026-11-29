@@ -154,17 +154,17 @@ struct GestureEditor: View {
                 Word(",")
             }
             HStack(spacing: 1) {
-            Token(action.summary(appName: System.appName).lowercasedFirst, prominent: true) {
-                ForEach(ActionMenu.sections, id: \.title) { section in
-                    Section(section.title) {
-                        ForEach(section.items, id: \.title) { item in
-                            Toggle(item.title, isOn: .init(get: { ActionMenu.matches(action, item.action) },
-                                                           set: { if $0 && !ActionMenu.matches(action, item.action) { action = item.action } }))
+                Token(action.summary(appName: System.appName).lowercasedFirst, prominent: true) {
+                    ForEach(ActionMenu.sections, id: \.title) { section in
+                        Section(section.title) {
+                            ForEach(section.items, id: \.title) { item in
+                                Toggle(item.title, isOn: .init(get: { ActionMenu.matches(action, item.action) },
+                                                               set: { if $0 && !ActionMenu.matches(action, item.action) { action = item.action } }))
+                            }
                         }
                     }
                 }
-            }
-            Word(".")
+                Word(".")
             }
             if steps.count == 1, steps[0].gesture.canContinue {
                 Button("And Then…", systemImage: "plus") {

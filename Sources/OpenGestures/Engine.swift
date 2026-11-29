@@ -311,9 +311,9 @@ final class Engine {
                 self.watchdog?.invalidate()
                 self.watchdog = nil
                 self.touchesGone()
-                // The stalled touch must not continue into the next one.
+                // The stalled touch must not continue into the next one. A tap waiting for its double-tap window
+                // belongs to an earlier, finished touch and still runs.
                 self.pipeline.reset()
-                self.taps.reset()
             }
         }
     }
