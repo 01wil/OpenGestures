@@ -58,7 +58,7 @@ public enum PlaceProbe {
             hit.places.insert(.titleBar)
             hit.window = w
         }
-        if wanted.contains(.fullScreen), hit.places.isEmpty, frontWindowIsFullScreen() { hit.places.insert(.fullScreen) }
+        if wanted.contains(.fullScreen), !hit.places.contains(.dock), frontWindowIsFullScreen() { hit.places.insert(.fullScreen) }
         return hit
     }
 
@@ -154,8 +154,8 @@ public enum PlaceProbe {
             chain.append((role, AX.value(n, kAXSubroleAttribute) as? String))
             node = AX.element(n, kAXParentAttribute)
         }
+        // A full-screen window's title bar counts while it shows, so a swipe down there can leave full screen.
         guard let w = window ?? AX.element(hit, kAXWindowAttribute),
-              AX.value(w, "AXFullScreen") as? Bool != true,
               TitleBar.contains(chain: chain, depth: depth, windowSubrole: AX.value(w, kAXSubroleAttribute) as? String)
         else { return nil }
         return (w, pid)
