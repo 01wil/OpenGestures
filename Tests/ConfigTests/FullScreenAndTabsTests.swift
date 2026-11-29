@@ -36,8 +36,8 @@ import Model
         #expect(action(.tipTap(side: .middle, resting: 2)) == .playback(.playPause, app: "com.apple.Music"))
     }
 
-    @Test func aTapOnTheMenuBarPlaysOrPausesMusic() {
-        #expect(action(.tap(fingers: 1), places: [.menuBar]) == .playback(.playPause, app: "com.apple.Music"))
+    @Test func aTapOnTheMenuBarIsAnIdea() {
+        #expect(action(.tap(fingers: 1), places: [.menuBar]) == nil)
         #expect(action(.tap(fingers: 1)) == nil)
     }
 

@@ -96,7 +96,7 @@ extension Preset {
             p(42, .music, .tipTap(side: .left, resting: 2), do: .playback(.previousTrack, app: music)),
             p(43, .music, .tipTap(side: .right, resting: 2), do: .playback(.nextTrack, app: music)),
             p(44, .music, .tipTap(side: .middle, resting: 2), do: .playback(.playPause, app: music)),
-            p(40, .music, .tap(fingers: 1), place: .menuBar, do: .playback(.playPause, app: music)),
+            p(40, .music, .tap(fingers: 1), place: .menuBar, do: .playback(.playPause, app: music), on: false),
             p(41, .music, .cornerForceClick(corner: .bottomRight), do: .systemKey(.nextTrack), on: false),
 
             p(50, .tabs, .tipTap(side: .right), apps: browsers, do: key("tab", .control), name: "Next tab"),

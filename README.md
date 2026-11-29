@@ -32,7 +32,7 @@ Snap windows from their title bar. Switch windows without looking. Press harder 
 
 **Full screen, in and out.** Pinch out on a title bar for full screen, pinch in anywhere to leave it. While in full screen, five fingers move between desktops.
 
-**Music that does what you meant.** Rest two fingers and tap beside them with a third: right for the next song, left for the previous, between them to play or pause. It goes straight to Music, even when a video in your browser played last. Over a browser window, rest one finger and tap beside it to switch tabs. A tap on an empty part of the menu bar plays or pauses too.
+**Music that does what you meant.** Rest two fingers and tap beside them with a third: right for the next song, left for the previous, between them to play or pause. It goes straight to Music, even when a video in your browser played last. Over a browser window, rest one finger and tap beside it to switch tabs.
 
 **The Dock and the menu bar join in.** Swipe up on a Dock icon to bring all of that app's windows forward, down to hide it, pinch in to quit it. Two fingers on the menu bar switch windows.
 
