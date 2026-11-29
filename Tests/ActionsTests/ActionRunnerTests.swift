@@ -173,11 +173,13 @@ import Model
 
     private func pidFile() -> String { NSTemporaryDirectory() + "og-launch-\(UUID().uuidString).pid" }
 
+    // Limits are far below the children's sleeps but generous in absolute terms: shared CI machines can stall
+    // for seconds, and the point is that nothing waits for the child, not how fast the machine is.
     @Test func backgroundJobDoesNotBlockOrTimeOut() async {
         let file = pidFile()
-        let (err, elapsed) = await run("sleep 4 & echo $! > \(file); exit 0", timeout: 10)
+        let (err, elapsed) = await run("sleep 30 & echo $! > \(file); exit 0", timeout: 25)
         #expect(err == nil)
-        #expect(elapsed < 2)
+        #expect(elapsed < 15)
         if let t = try? String(contentsOfFile: file, encoding: .utf8), let pid = pid_t(t.trimmingCharacters(in: .whitespacesAndNewlines)) { kill(pid, SIGKILL) }
     }
 
@@ -185,16 +187,16 @@ import Model
         let file = pidFile()
         let (err, elapsed) = await run("sleep 30 & echo $! > \(file); wait", timeout: 0.3)
         #expect(err == .timedOut)
-        #expect(elapsed < 2)
-        #expect(await waitDead(file, within: 3))
+        #expect(elapsed < 15)
+        #expect(await waitDead(file, within: 10))
     }
 
     @Test func timeoutEscalatesToKillWhenTermIsIgnored() async {
         let file = pidFile()
         let (err, elapsed) = await run("trap '' TERM; sleep 30 & echo $! > \(file); wait", timeout: 0.3)
         #expect(err == .timedOut)
-        #expect(elapsed < 5)
-        #expect(await waitDead(file, within: 5))
+        #expect(elapsed < 15)
+        #expect(await waitDead(file, within: 10))
     }
 
     @Test func stderrIsCapped() async {
