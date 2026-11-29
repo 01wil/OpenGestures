@@ -304,12 +304,12 @@ struct PermissionsPane: View {
                 }
             } footer: {
                 HStack(alignment: .firstTextBaseline, spacing: Design.spacing / 2) {
-                    Text("Switch is on, but gestures do nothing?")
+                    Text("Switch is on, but gestures do nothing?").foregroundStyle(.secondary)
                     Button("Show How to Fix It") { (NSApp.delegate as? AppDelegate)?.showRegrant() }
                         .buttonStyle(.link)
+                    Spacer()
                 }
                 .font(.callout)
-                .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

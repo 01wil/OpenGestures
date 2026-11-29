@@ -48,7 +48,7 @@ The editor reads as a sentence, and every part of it is a menu. Click Perform It
 
 - Gestures don't leak. While a gesture of three or more fingers is on the trackpad, apps don't also scroll or go back a page.
 - The pointer stays where it is while you slide along an edge.
-- A small label near the pointer says what just ran, then fades. You can turn it off.
+- If you like, a small label near the pointer names what just ran, then fades (General › Show what ran).
 - Taps right after you type are ignored, so a resting hand doesn't set them off.
 - When two gestures would share a trigger, switching one on offers to switch the other off.
 - Conflicts with macOS gestures show next to the gesture, with a button to the right setting. OpenGestures never changes your system settings.
@@ -80,7 +80,7 @@ If you'd rather build it yourself, see [Build from source](#build-from-source).
 - New actions: minimize, restore or minimize, close, full screen, hide app, hide other apps, quit app, switch to the previous app, show the app's windows, bring all its windows forward, lock screen, sleep, screenshot and screenshot of a selection.
 - New defaults: title-bar snapping with quarters, five-finger quarters, middle click, Dock gestures, screenshots, plus ideas that ship switched off. If you used 0.x, the new ones are added switched off and listed once in What's New; nothing you had changes.
 - Apps no longer react to gestures of three or more fingers (no more page back on a four-finger swipe), and the pointer stays still during edge slides.
-- Settings: sensitivity, corner size, a label near the pointer that names what ran, ignore taps while typing, and update checks.
+- Settings: sensitivity, corner size, an optional label near the pointer that names what ran, ignore taps while typing, and update checks.
 - Updates: downloads from GitHub Releases, signed by OpenGestures and checked before installing. Moving from a build you made yourself to the download asks for Accessibility once more.
 - Fix: with the menu bar icon hidden, the settings window no longer opens at login.
 
