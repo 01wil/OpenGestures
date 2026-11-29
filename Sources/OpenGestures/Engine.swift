@@ -311,6 +311,9 @@ final class Engine {
                 self.watchdog?.invalidate()
                 self.watchdog = nil
                 self.touchesGone()
+                // The stalled touch must not continue into the next one.
+                self.pipeline.reset()
+                self.taps.reset()
             }
         }
     }
@@ -512,11 +515,11 @@ final class TouchState: @unchecked Sendable {
         lock.withLock { observer = on ? deliver : nil }
     }
 
-    /// Passes frames on at most 30 times a second, and always the one where the fingers lift.
     /// Uptime of the last frame, any device.
     var lastFrameAt: Double { lock.withLock { lastFrame } }
     private var lastFrame = 0.0
 
+    /// Passes frames on at most 30 times a second, and always the one where the fingers lift.
     func observe(_ frame: TouchFrame) {
         lock.withLock { lastFrame = ProcessInfo.processInfo.systemUptime }
         let send: (@Sendable ([Touch]) -> Void)? = lock.withLock {

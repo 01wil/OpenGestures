@@ -190,7 +190,9 @@ struct UpdateView: View {
             .background(.background.secondary, in: RoundedRectangle(cornerRadius: Design.radiusSmall))
             if case let .failed(message) = state { Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
             HStack {
-                Link("Release on GitHub", destination: URL(string: "https://github.com/01wil/OpenGestures/releases/latest")!)
+                if Updater.canInstall {
+                    Link("Release on GitHub", destination: URL(string: "https://github.com/01wil/OpenGestures/releases/latest")!)
+                }
                 Spacer()
                 Button("Later", action: close).keyboardShortcut(.cancelAction)
                 if Updater.canInstall {

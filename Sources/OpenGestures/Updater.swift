@@ -30,13 +30,13 @@ final class Updater {
     @ObservationIgnored var onNewVersion: ((Release) -> Bool)?
     @ObservationIgnored private var timer: Timer?
 
-    /// Every request, redirects included, stays on GitHub's hosts over HTTPS.
-    private var session: URLSession {
+    /// Every request, redirects included, stays on GitHub's hosts over HTTPS. One session for the app's lifetime.
+    @ObservationIgnored private lazy var session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
         config.httpAdditionalHeaders = ["User-Agent": "OpenGestures", "Accept": "application/vnd.github+json"]
         config.timeoutIntervalForRequest = 30
         return URLSession(configuration: config, delegate: RedirectGuard(), delegateQueue: nil)
-    }
+    }()
 
     /// The release archive is a few MB; anything far larger is not ours.
     static let maxDownload = 100_000_000
@@ -45,19 +45,23 @@ final class Updater {
 
     /// False for a build signed with another certificate (e.g. the local dev one from make-signing-cert.sh): the
     /// official build would not satisfy its signature requirement, so it gets the release page instead of Install.
-    static var canInstall: Bool {
+    static let canInstall: Bool = {
         guard let requirement = ownRequirement(), isCertificateBased(requirement) else { return true }
         var text: CFString?
         SecRequirementCopyString(requirement, [], &text)
         return (text as String?)?.lowercased().contains(releaseLeaf) == true
-    }
+    }()
 
     static var running: Version? { Version(System.version) }
 
-    /// Starts or stops the daily check.
-    func schedule(enabled: Bool) {
+    /// Starts or stops the daily check. On a fresh install the first check waits a day, so the welcome window can
+    /// offer the switch before anything is sent.
+    func schedule(enabled: Bool, firstRun: Bool = false) {
         timer?.invalidate()
         timer = nil
+        if firstRun, UserDefaults.standard.object(forKey: Self.lastCheckKey) == nil {
+            UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastCheckKey)
+        }
         guard enabled else { return }
         checkIfDue()
         timer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
@@ -78,6 +82,11 @@ final class Updater {
         do {
             let (data, response) = try await session.data(from: Self.latestURL)
             guard state == .checking else { return }
+            // Release metadata only from the API host itself.
+            guard response.url?.host == Self.latestURL.host else {
+                state = .failed("Couldn’t read the latest release from GitHub.")
+                return
+            }
             UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastCheckKey)
             guard (response as? HTTPURLResponse)?.statusCode == 200, let release = Release.parse(data) else {
                 state = .failed("Couldn’t read the latest release from GitHub.")
@@ -93,6 +102,7 @@ final class Updater {
                 UserDefaults.standard.set(release.version.description, forKey: Self.announcedKey)
             }
         } catch {
+            guard state == .checking else { return }
             state = .failed("Couldn’t reach GitHub: \(error.localizedDescription)")
         }
     }
@@ -128,16 +138,21 @@ final class Updater {
 
     struct Failure: Error { let message: String; init(_ m: String) { message = m } }
 
-    /// A file from the release, only with status 200 and within the size limit.
+    /// A file from the release, only with status 200, and stopped as soon as it grows past the size limit.
     private func download(_ url: URL) async throws -> Data {
-        let (file, response) = try await session.download(from: url)
-        defer { try? FileManager.default.removeItem(at: file) }
+        let (bytes, response) = try await session.bytes(from: url)
         guard (response as? HTTPURLResponse)?.statusCode == 200, let final = response.url, Release.allowed(final) else {
             throw Failure("GitHub didn’t deliver the update. Try again later.")
         }
-        let size = (try? FileManager.default.attributesOfItem(atPath: file.path)[.size] as? Int) ?? Int.max
-        guard size <= Self.maxDownload else { throw Failure("The download is far larger than OpenGestures. Nothing was installed.") }
-        return try Data(contentsOf: file)
+        let tooLarge = Failure("The download is far larger than OpenGestures. Nothing was installed.")
+        guard response.expectedContentLength <= Int64(Self.maxDownload) else { throw tooLarge }
+        var data = Data()
+        data.reserveCapacity(max(Int(response.expectedContentLength), 0))
+        for try await byte in bytes {
+            data.append(byte)
+            if data.count > Self.maxDownload { throw tooLarge }
+        }
+        return data
     }
 
     private static func size(of folder: URL) -> Int64 {

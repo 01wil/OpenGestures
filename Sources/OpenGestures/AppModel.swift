@@ -142,7 +142,7 @@ final class AppModel {
         loginItem?.sync(wanted: c.settings.launchAtLogin)
         if c.settings.checkForUpdates != updatesScheduled {
             updatesScheduled = c.settings.checkForUpdates
-            updater.schedule(enabled: c.settings.checkForUpdates)
+            updater.schedule(enabled: c.settings.checkForUpdates, firstRun: isFirstRun)
         }
     }
 

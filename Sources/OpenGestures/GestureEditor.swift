@@ -148,8 +148,12 @@ struct GestureEditor: View {
                 Token(modifiers.symbols.joined()) { ModifierMenu(modifiers: $modifiers) }
             }
             Word("in")
-            Token(appsPhrase) { AppsMenu(apps: $apps) }
-            Word(",").padding(.leading, -5)
+            // Punctuation sits flush against the token before it, and wraps with it.
+            HStack(spacing: 1) {
+                Token(appsPhrase) { AppsMenu(apps: $apps) }
+                Word(",")
+            }
+            HStack(spacing: 1) {
             Token(action.summary(appName: System.appName).lowercasedFirst, prominent: true) {
                 ForEach(ActionMenu.sections, id: \.title) { section in
                     Section(section.title) {
@@ -160,7 +164,8 @@ struct GestureEditor: View {
                     }
                 }
             }
-            Word(".").padding(.leading, -5)
+            Word(".")
+            }
             if steps.count == 1, steps[0].gesture.canContinue {
                 Button("And Then…", systemImage: "plus") {
                     withAnimation(.smooth) {
