@@ -47,6 +47,9 @@ struct GestureList: View {
     /// A gesture just switched on shares its trigger with these; the dialog offers to switch them off.
     @ViewState private var clash: (on: GestureBinding, others: [GestureBinding])?
     @ViewState private var deleting: GestureBinding?
+    // Plain flags for the dialogs: Swift 6.3 crashes compiling Binding(get:set:) closures here.
+    @ViewState private var confirmingDelete = false
+    @ViewState private var showingClash = false
 
     struct Editing: Identifiable {
         var binding: GestureBinding
@@ -86,7 +89,10 @@ struct GestureList: View {
                                         Button("Edit…") { editing = Editing(binding: b, isNew: false) }
                                         Button("Duplicate") { duplicate(b) }
                                         Divider()
-                                        Button("Delete…", role: .destructive) { deleting = b }
+                                        Button("Delete…", role: .destructive) {
+                                            deleting = b
+                                            confirmingDelete = true
+                                        }
                                     }
                                     .disabled(!model.canEdit)
                             }
@@ -111,13 +117,12 @@ struct GestureList: View {
             }
         }
         .sheet(item: $editing) { GestureEditor(binding: $0.binding, isNew: $0.isNew) }
-        .confirmationDialog("Delete “\(deleting?.title ?? "")”?", isPresented: .init(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                            presenting: deleting) { b in
+        .confirmationDialog("Delete “\(deleting?.title ?? "")”?", isPresented: $confirmingDelete, presenting: deleting) { b in
             Button("Delete", role: .destructive) { model.update { $0.remove(id: b.id) } }
         } message: { _ in
             Text("You can’t undo this. To keep it for later, switch it off instead.")
         }
-        .confirmationDialog(clashTitle, isPresented: .init(get: { clash != nil }, set: { if !$0 { clash = nil } })) {
+        .confirmationDialog(clashTitle, isPresented: $showingClash) {
             if let clash {
                 Button("Turn Off \(clash.others.count == 1 ? "the Other" : "the Others")") {
                     model.update { c in for o in clash.others { c.setEnabled(false, id: o.id) } }
@@ -146,7 +151,10 @@ struct GestureList: View {
         model.setEnabled(on, id: b.id)
         guard on else { return }
         let others = model.config.bindings.filter { $0.id != b.id && $0.enabled && Self.sameTrigger($0, b) }
-        if !others.isEmpty { clash = (b, others) }
+        if !others.isEmpty {
+            clash = (b, others)
+            showingClash = true
+        }
     }
 
     private static func sameTrigger(_ a: GestureBinding, _ b: GestureBinding) -> Bool {

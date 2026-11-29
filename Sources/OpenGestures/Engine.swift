@@ -247,9 +247,9 @@ final class Engine {
             }
             switch dispatch {
             case let .run(action)?:
-                let target = binding.flatMap { target($0.place, hit) }
+                let windowTarget = binding.flatMap { self.target($0.place, hit) }
                 let run = { [self] in
-                    windows.target = target
+                    windows.target = windowTarget
                     runner.run(action)
                     windows.target = nil
                 }
