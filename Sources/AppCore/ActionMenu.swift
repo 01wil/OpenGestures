@@ -15,14 +15,14 @@ public enum ActionMenu {
             ("Previous window", .previousWindow), ("Next window", .nextWindow),
             (WindowCommand.previousApp.title, .window(.previousApp)),
             ("Move window to previous display", .previousDisplay), ("Move window to next display", .nextDisplay),
-        ] + [WindowCommand.minimize, .restoreOrMinimize, .fullScreen, .close].map { ($0.title, .window($0)) }),
+        ] + [WindowCommand.minimize, .restoreOrMinimize, .fullScreen, .exitFullScreen, .close].map { ($0.title, .window($0)) }),
         Section(title: "Window layout", items: WindowLayout.allCases.map { ($0.title, .windowLayout($0)) }),
         Section(title: "Apps", items: [WindowCommand.hideApp, .hideOthers, .quitApp, .showAppWindows, .bringAppForward]
             .map { ($0.title, .window($0)) } + [("Open app…", .openApp(bundleID: ""))]),
         Section(title: "Media", items: [SystemKey.playPause, .nextTrack, .previousTrack, .volumeUp, .volumeDown, .mute,
                                          .brightnessUp, .brightnessDown].map { ($0.title, .systemKey($0)) }
             + [("Volume (slide)", .adjust(.volume)), ("Brightness (slide)", .adjust(.brightness))]),
-        Section(title: "System", items: [SystemKey.missionControl, .appExpose, .showDesktop, .launchpad, .screenshot,
+        Section(title: "System", items: [SystemKey.missionControl, .appExpose, .showDesktop, .desktopLeft, .desktopRight, .launchpad, .screenshot,
                                           .screenshotSelection, .lockScreen, .sleep].map { ($0.title, .systemKey($0)) }),
         Section(title: "Mouse", items: MouseButton.allCases.map { ("\($0.rawValue.capitalized) click", .mouseClick($0)) }
             + [("Move pointer to next display", .cursorToNextDisplay)]),
@@ -38,6 +38,8 @@ public enum ActionMenu {
         switch (a, item) {
         case (.keyboardShortcut, .keyboardShortcut), (.openApp, .openApp), (.openURL, .openURL), (.openFile, .openFile),
              (.shortcut, .shortcut), (.shellScript, .shellScript), (.appleScript, .appleScript): true
+        // Media sent to one app is still that media item.
+        case let (.playback(k, _), .systemKey(i)): k == i
         default: a == item
         }
     }

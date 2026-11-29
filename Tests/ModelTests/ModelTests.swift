@@ -93,3 +93,14 @@ import Testing
         #expect(json == #"["cmd","shift","ctrl","opt"]"#)
     }
 }
+
+@Suite struct PlaybackAndFullScreenCodingTests {
+    @Test func playbackRoundTrips() throws {
+        let b = Binding(gesture: .tipTap(side: .right), place: .fullScreen, action: .playback(.nextTrack, app: "com.apple.Music"))
+        let data = try JSONEncoder().encode(b)
+        let json = String(decoding: data, as: UTF8.self)
+        #expect(json.contains("\"type\":\"playback\""))
+        #expect(json.contains("\"place\":\"fullScreen\""))
+        #expect(try JSONDecoder().decode(Binding.self, from: data) == b)
+    }
+}

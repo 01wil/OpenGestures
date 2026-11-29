@@ -52,6 +52,9 @@ public final class ActionRunner: @unchecked Sendable {
             case let .appleScript(script): launch("/usr/bin/osascript", ["-e", script])
             case let .shortcut(name): launch("/usr/bin/shortcuts", ["run", "--", name])
             case let .systemKey(key): try system(key)
+            case let .playback(key, app):
+                guard let script = Playback.script(key, app: app) else { throw ActionError.appNotFound(app) }
+                launch("/usr/bin/osascript", ["-e", script])
             case let .mouseClick(button):
                 events.postMouse(button, down: true)
                 events.postMouse(button, down: false)
@@ -120,6 +123,9 @@ public final class ActionRunner: @unchecked Sendable {
         case .screenshot: tap(20, flags: [.maskShift, .maskCommand])
         case .screenshotSelection: tap(21, flags: [.maskShift, .maskCommand])
         case .sleep: launch("/usr/bin/pmset", ["sleepnow"])
+        // "Move left/right a space": Control-arrow; macOS stores the arrows with the Fn flag, so it must be set.
+        case .desktopLeft: tap(123, flags: [.maskControl, .maskSecondaryFn])
+        case .desktopRight: tap(124, flags: [.maskControl, .maskSecondaryFn])
         }
     }
 

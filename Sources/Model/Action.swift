@@ -18,6 +18,8 @@ public enum SystemKey: String, Codable, Sendable, CaseIterable {
     case brightnessUp, brightnessDown
     case missionControl, appExpose, launchpad, showDesktop
     case lockScreen, sleep, screenshot, screenshotSelection
+    /// The desktop (Space) to the left or right, with macOS's default Control-arrow shortcuts.
+    case desktopLeft, desktopRight
 }
 
 /// Commands on a window or its app. The target is the window under the pointer for a title-bar gesture, the
@@ -28,6 +30,7 @@ public enum WindowCommand: String, Codable, Sendable, CaseIterable {
     case restoreOrMinimize
     case close
     case fullScreen
+    case exitFullScreen
     case hideApp
     case hideOthers
     case quitApp
@@ -60,6 +63,8 @@ public enum Action: Equatable, Sendable {
     case appleScript(String)
     case shortcut(name: String)
     case systemKey(SystemKey)
+    /// Play/pause, next or previous track sent to one app (Music, Spotify) instead of whatever played last.
+    case playback(SystemKey, app: String)
     case mouseClick(MouseButton)
     case previousWindow
     case nextWindow
@@ -74,7 +79,7 @@ public enum Action: Equatable, Sendable {
 
 extension Action: Codable {
     private enum Kind: String, Codable {
-        case keyboardShortcut, openApp, openURL, openFile, shellScript, appleScript, shortcut, systemKey,
+        case keyboardShortcut, openApp, openURL, openFile, shellScript, appleScript, shortcut, systemKey, playback,
              mouseClick, previousWindow, nextWindow, previousDisplay, nextDisplay, cursorToNextDisplay,
              windowLayout, window, adjust
     }
@@ -96,6 +101,7 @@ extension Action: Codable {
         case .appleScript: self = .appleScript(try c.decode(String.self, forKey: .script))
         case .shortcut: self = .shortcut(name: try c.decode(String.self, forKey: .name))
         case .systemKey: self = .systemKey(try c.decode(SystemKey.self, forKey: .key))
+        case .playback: self = .playback(try c.decode(SystemKey.self, forKey: .key), app: try c.decode(String.self, forKey: .bundleID))
         case .mouseClick: self = .mouseClick(try c.decode(MouseButton.self, forKey: .button))
         case .previousWindow: self = .previousWindow
         case .nextWindow: self = .nextWindow
@@ -136,6 +142,10 @@ extension Action: Codable {
         case let .systemKey(k):
             try c.encode(Kind.systemKey, forKey: .type)
             try c.encode(k, forKey: .key)
+        case let .playback(k, app):
+            try c.encode(Kind.playback, forKey: .type)
+            try c.encode(k, forKey: .key)
+            try c.encode(app, forKey: .bundleID)
         case let .mouseClick(b):
             try c.encode(Kind.mouseClick, forKey: .type)
             try c.encode(b, forKey: .button)

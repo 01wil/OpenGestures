@@ -7,7 +7,7 @@ import Model
 /// same trigger are alternatives; turning one on offers to turn the others off.
 public struct Preset: Sendable {
     public enum Group: String, Sendable, CaseIterable {
-        case switching, titleBar, layout, clicks, music, tabs, levels, screenshots, system, dock, menuBar
+        case switching, titleBar, fullScreen, layout, clicks, music, tabs, levels, screenshots, system, dock, menuBar
     }
 
     public var binding: Binding
@@ -20,8 +20,10 @@ extension Preset {
     private static func id(_ n: Int) -> UUID { UUID(uuidString: String(format: "0FE5E700-0000-4000-8000-%012d", n))! }
 
     private static func p(_ n: Int, _ group: Group, _ gesture: Gesture, after: Gesture? = nil, _ mods: Modifiers = [],
-                          place: Place = .anywhere, do action: Action, on: Bool = true, alt: String? = nil) -> Preset {
-        Preset(binding: Binding(id: id(n), gesture: gesture, after: after, modifiers: mods, place: place, action: action, enabled: on),
+                          place: Place = .anywhere, apps: [String] = [], do action: Action, on: Bool = true, alt: String? = nil,
+                          name: String? = nil) -> Preset {
+        Preset(binding: Binding(id: id(n), gesture: gesture, after: after, modifiers: mods, apps: apps, place: place, action: action,
+                                enabled: on, name: name),
                group: group, alternative: alt)
     }
 
@@ -38,6 +40,12 @@ extension Preset {
         "5323397C-6E81-4CE7-B925-1430D143D0D5", "04B9F741-B0A1-4196-B206-AA15C09E9913", "C5BA5ADD-6FCC-4B8D-85BA-ED3F353B77FC",
     ].map { UUID(uuidString: $0)! })
 
+    /// Browsers that switch tabs with Control-Tab, for the tab gestures.
+    public static let browsers = [
+        "com.apple.Safari", "com.google.Chrome", "org.mozilla.firefox", "company.thebrowser.Browser", "com.microsoft.edgemac",
+        "com.brave.Browser", "com.kagi.kagimacOS", "app.zen-browser.zen", "com.vivaldi.Vivaldi", "com.operasoftware.Opera",
+    ]
+
     public static let catalog: [Preset] = {
         let l4 = Gesture.swipe(fingers: 4, direction: .left), r4 = Gesture.swipe(fingers: 4, direction: .right)
         let l5 = Gesture.swipe(fingers: 5, direction: .left), r5 = Gesture.swipe(fingers: 5, direction: .right)
@@ -45,6 +53,7 @@ extension Preset {
         let u2 = Gesture.swipe(fingers: 2, direction: .up), d2 = Gesture.swipe(fingers: 2, direction: .down)
         let u5 = Gesture.swipe(fingers: 5, direction: .up), d5 = Gesture.swipe(fingers: 5, direction: .down)
         func key(_ k: String, _ m: Modifiers) -> Action { .keyboardShortcut(KeyCombo(key: k, modifiers: m)) }
+        let music = "com.apple.Music"
         return [
             legacy("0F1E2D3C-0001-4000-8000-000000000001", .switching, l4, do: .previousWindow),
             legacy("0F1E2D3C-0002-4000-8000-000000000002", .switching, r4, do: .nextWindow),
@@ -63,6 +72,11 @@ extension Preset {
             p(18, .titleBar, .pinch(fingers: 2, direction: .pinchOut), place: .titleBar, do: .window(.fullScreen)),
             p(19, .titleBar, .pinch(fingers: 2, direction: .pinchIn), place: .titleBar, do: .window(.close), on: false),
 
+            p(24, .fullScreen, .pinch(fingers: 2, direction: .pinchIn), place: .fullScreen, do: .window(.exitFullScreen)),
+            // Like macOS's own swipe between desktops: swiping left reveals the one on the right.
+            p(25, .fullScreen, l5, place: .fullScreen, do: .systemKey(.desktopRight)),
+            p(26, .fullScreen, r5, place: .fullScreen, do: .systemKey(.desktopLeft)),
+
             legacy("B0B37239-E0BC-4BA1-A4E4-2F9798C17D7F", .layout, l5, do: .windowLayout(.leftHalf)),
             legacy("6349CB89-9A09-4589-864E-A2FA5024B2CF", .layout, r5, do: .windowLayout(.rightHalf)),
             p(20, .layout, u5, after: l5, do: .windowLayout(.topLeft)),
@@ -74,15 +88,15 @@ extension Preset {
 
             p(30, .clicks, .tap(fingers: 3), do: .mouseClick(.middle)),
 
-            legacy("9EB22F46-DC30-499E-B4DB-A6B3F0C6034C", .music, .tipTap(side: .right), do: .systemKey(.nextTrack), alt: "tiptap"),
-            legacy("5323397C-6E81-4CE7-B925-1430D143D0D5", .music, .tipTap(side: .left), do: .systemKey(.previousTrack), alt: "tiptap"),
+            legacy("9EB22F46-DC30-499E-B4DB-A6B3F0C6034C", .music, .tipTap(side: .right), do: .playback(.nextTrack, app: music)),
+            legacy("5323397C-6E81-4CE7-B925-1430D143D0D5", .music, .tipTap(side: .left), do: .playback(.previousTrack, app: music)),
             p(40, .music, .cornerForceClick(corner: .bottomLeft), do: .systemKey(.playPause), on: false),
             p(41, .music, .cornerForceClick(corner: .bottomRight), do: .systemKey(.nextTrack), on: false),
 
-            p(50, .tabs, .tipTap(side: .right), do: key("tab", .control), on: false, alt: "tiptap"),
-            p(51, .tabs, .tipTap(side: .left), do: key("tab", [.control, .shift]), on: false, alt: "tiptap"),
-            p(52, .tabs, .swipe(fingers: 3, direction: .down), do: key("w", .command), on: false),
-            p(53, .tabs, .swipe(fingers: 3, direction: .up), do: key("t", [.command, .shift]), on: false),
+            p(50, .tabs, .tipTap(side: .right), apps: browsers, do: key("tab", .control), name: "Next tab"),
+            p(51, .tabs, .tipTap(side: .left), apps: browsers, do: key("tab", [.control, .shift]), name: "Previous tab"),
+            p(52, .tabs, .swipe(fingers: 3, direction: .down), do: key("w", .command), on: false, name: "Close tab"),
+            p(53, .tabs, .swipe(fingers: 3, direction: .up), do: key("t", [.command, .shift]), on: false, name: "Reopen closed tab"),
 
             legacy("04B9F741-B0A1-4196-B206-AA15C09E9913", .levels, .edgeSlide(edge: .right), do: .adjust(.volume)),
             legacy("C5BA5ADD-6FCC-4B8D-85BA-ED3F353B77FC", .levels, .edgeSlide(edge: .left), do: .adjust(.brightness)),
@@ -104,6 +118,32 @@ extension Preset {
     }()
 
     public static func preset(for id: UUID) -> Preset? { byID[id] }
+
+    /// The group a gesture belongs in: a shipped one's own, otherwise the one its place or action suggests. Nil for
+    /// gestures that fit no group, such as a keyboard shortcut anywhere.
+    public static func group(of b: Binding) -> Group? {
+        if let preset = byID[b.id] { return preset.group }
+        switch b.place {
+        case .titleBar: return .titleBar
+        case .dock: return .dock
+        case .menuBar: return .menuBar
+        case .fullScreen: return .fullScreen
+        case .anywhere: break
+        }
+        switch b.action {
+        case .previousWindow, .nextWindow, .previousDisplay, .nextDisplay, .cursorToNextDisplay, .window(.previousApp): return .switching
+        case .window(.fullScreen), .window(.exitFullScreen): return .fullScreen
+        case .windowLayout, .window: return .layout
+        case .mouseClick: return .clicks
+        case .playback, .systemKey(.playPause), .systemKey(.nextTrack), .systemKey(.previousTrack): return .music
+        case .adjust, .systemKey(.volumeUp), .systemKey(.volumeDown), .systemKey(.mute),
+             .systemKey(.brightnessUp), .systemKey(.brightnessDown): return .levels
+        case .systemKey(.screenshot), .systemKey(.screenshotSelection): return .screenshots
+        case .systemKey(.lockScreen), .systemKey(.sleep): return .system
+        case .systemKey: return .switching
+        default: return nil
+        }
+    }
     private static let byID = Dictionary(catalog.map { ($0.binding.id, $0) }, uniquingKeysWith: { a, _ in a })
 }
 

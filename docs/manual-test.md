@@ -152,3 +152,13 @@ Updates and migration
 - [ ] General › Check Now shows "latest version" or the new version with Install.
 - [ ] Install from an older CI build to a newer one keeps the Accessibility grant (once two CI releases exist).
 - [ ] After a build signed differently (for example your own build to the download), OpenGestures shows the Turn Accessibility on again guide and closes it the moment access works.
+
+## Full screen, TipTap and delete (2026-11-29)
+
+- [ ] Put Safari in full screen. Pinch in with two fingers: it leaves full screen. Outside full screen the same pinch does nothing.
+- [ ] In full screen, swipe left and right with five fingers: macOS moves to the desktop on the right and on the left. Outside full screen the swipes still snap halves.
+- [ ] Play a YouTube video in a browser, pause it, then TipTap right with the pointer over Finder: Music skips to the next track (macOS asks once to let OpenGestures control Music).
+- [ ] TipTap right with the pointer over a Safari or Brave window: next tab, even when that window was in the background.
+- [ ] Swipe down with two fingers on a full-screen window's title bar (Restore size, or minimize): it leaves full screen.
+- [ ] Delete a gesture from the editor and from the row's menu: both ask first.
+- [ ] Make a gesture with a layout action: it appears under Window Layout and under Your Gestures.

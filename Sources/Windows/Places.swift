@@ -58,7 +58,35 @@ public enum PlaceProbe {
             hit.places.insert(.titleBar)
             hit.window = w
         }
+        if wanted.contains(.fullScreen), hit.places.isEmpty, frontWindowIsFullScreen() { hit.places.insert(.fullScreen) }
         return hit
+    }
+
+    /// Whether the focused window of the front app fills its screen in full-screen mode.
+    static func frontWindowIsFullScreen() -> Bool {
+        guard let app = NSWorkspace.shared.frontmostApplication, app.processIdentifier != ProcessInfo.processInfo.processIdentifier,
+              let w = AX.focusedWindow(pid: app.processIdentifier) else { return false }
+        return AX.value(w, "AXFullScreen") as? Bool == true
+    }
+
+    /// The topmost ordinary window under `p` (global top-left coordinates) that isn't ours: its number and owner.
+    public static func window(at p: CGPoint) -> (id: CGWindowID, pid: pid_t)? {
+        guard let w = topWindowInfo(at: p), let pid = w[kCGWindowOwnerPID as String] as? pid_t,
+              let id = w[kCGWindowNumber as String] as? CGWindowID else { return nil }
+        return (id, pid)
+    }
+
+    private static func topWindowInfo(at p: CGPoint) -> [String: Any]? {
+        let me = ProcessInfo.processInfo.processIdentifier
+        guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]],
+              let top = list.first(where: { w in
+                  guard (w[kCGWindowLayer as String] as? Int) == 0, (w[kCGWindowAlpha as String] as? Double ?? 1) > 0.01,
+                        let b = w[kCGWindowBounds as String] as? [String: CGFloat] else { return false }
+                  return CGRect(x: b["X"] ?? 0, y: b["Y"] ?? 0, width: b["Width"] ?? 0, height: b["Height"] ?? 0).contains(p)
+              }),
+              top[kCGWindowOwnerPID as String] as? pid_t != me
+        else { return nil }
+        return top
     }
 
     private static var primaryMaxY: CGFloat {
@@ -101,14 +129,7 @@ public enum PlaceProbe {
     }
 
     static func titleBarWindow(at p: CGPoint) -> (AXUIElement, pid_t)? {
-        let me = ProcessInfo.processInfo.processIdentifier
-        guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]],
-              let top = list.first(where: { w in
-                  guard (w[kCGWindowLayer as String] as? Int) == 0, (w[kCGWindowAlpha as String] as? Double ?? 1) > 0.01,
-                        let b = w[kCGWindowBounds as String] as? [String: CGFloat] else { return false }
-                  return CGRect(x: b["X"] ?? 0, y: b["Y"] ?? 0, width: b["Width"] ?? 0, height: b["Height"] ?? 0).contains(p)
-              }),
-              let pid = top[kCGWindowOwnerPID as String] as? pid_t, pid != me,
+        guard let top = topWindowInfo(at: p), let pid = top[kCGWindowOwnerPID as String] as? pid_t,
               let b = top[kCGWindowBounds as String] as? [String: CGFloat]
         else { return nil }
         let depth = p.y - (b["Y"] ?? 0)

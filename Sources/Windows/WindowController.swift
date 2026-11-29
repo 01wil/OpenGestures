@@ -45,6 +45,8 @@ public final class WindowController {
 
     @discardableResult public func focusPreviousWindow() -> Bool { focus(tracker.previous()) }
     @discardableResult public func focusNextWindow() -> Bool { focus(tracker.next()) }
+    /// Brings one window and its app to the front.
+    @discardableResult public func focus(window id: CGWindowID, pid: pid_t) -> Bool { focus((id, pid)) }
 
     private func focus(_ target: (id: CGWindowID, pid: pid_t)?) -> Bool {
         guard AX.trusted, let (id, pid) = target, let app = NSRunningApplication(processIdentifier: pid) else { return false }
@@ -212,6 +214,8 @@ extension WindowController {
         case .minimize: return targetWindow().map { minimize($0) } ?? false
         case .restoreOrMinimize:
             guard let w = targetWindow() else { return false }
+            // A full-screen window is restored by leaving full screen, not minimized.
+            if AX.value(w, "AXFullScreen") as? Bool == true { return AX.set(w, "AXFullScreen", kCFBooleanFalse) }
             if let id = AX.windowID(w), let original = memory.original(of: id) {
                 forget(id)
                 return AX.setFrame(original, of: w)
@@ -224,6 +228,9 @@ extension WindowController {
             guard let w = targetWindow() else { return false }
             let on = AX.value(w, "AXFullScreen") as? Bool ?? false
             return AX.set(w, "AXFullScreen", (!on) as CFBoolean)
+        case .exitFullScreen:
+            guard let w = targetWindow(), AX.value(w, "AXFullScreen") as? Bool == true else { return false }
+            return AX.set(w, "AXFullScreen", kCFBooleanFalse)
         case .hideApp:
             // Accessibility can hide the front app, which NSRunningApplication.hide() is often refused.
             guard let app = targetApp() else { return false }

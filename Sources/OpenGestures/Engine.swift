@@ -225,7 +225,7 @@ final class Engine {
                 continue
             }
             guard enabled else { return }
-            let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+            let (app, pointerWindow) = app(for: event)
             let hit = place(for: event)
             let dispatch = Dispatcher.dispatch(event, bindings: bindings, modifiers: modifiers, app: app, places: hit.places)
             let binding = BindingResolver.resolve(bindings, gesture: event.gesture, after: event.after, modifiers: modifiers,
@@ -247,9 +247,21 @@ final class Engine {
             }
             switch dispatch {
             case let .run(action)?:
-                windows.target = binding.flatMap { target($0.place, hit) }
-                runner.run(action)
-                windows.target = nil
+                let target = binding.flatMap { target($0.place, hit) }
+                let run = { [self] in
+                    windows.target = target
+                    runner.run(action)
+                    windows.target = nil
+                }
+                // A gesture limited to an app, over a window of it in the background: that window comes forward
+                // first, so a shortcut reaches it and not the front app.
+                if let binding, !binding.isGlobal, let w = pointerWindow,
+                   w.pid != NSWorkspace.shared.frontmostApplication?.processIdentifier {
+                    windows.focus(window: w.id, pid: w.pid)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { MainActor.assumeIsolated { run() } }
+                } else {
+                    run()
+                }
                 if settings.showFeedback, let binding { feedback.show(binding.title, symbol: event.gesture.symbolName) }
             case let .adjust(target, delta)?:
                 if keepsPointerStill(event.gesture, modifiers: modifiers, app: app) { holdPointer() }
@@ -337,6 +349,16 @@ final class Engine {
 
     // MARK: Places
 
+    /// The app a gesture limited to apps is checked against: the one whose window is under the pointer, else the
+    /// front app. The window is looked up only when some binding of this gesture is limited to apps.
+    private func app(for event: GestureEvent) -> (String?, (id: CGWindowID, pid: pid_t)?) {
+        let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        guard bindings.contains(where: { $0.enabled && !$0.isGlobal && $0.gesture == event.gesture && $0.after == event.after }),
+              let point = CGEvent(source: nil)?.location, let w = PlaceProbe.window(at: point),
+              let owner = NSRunningApplication(processIdentifier: w.pid)?.bundleIdentifier else { return (front, nil) }
+        return (owner, w)
+    }
+
     /// Checked once per touch, for the places some binding of this gesture is limited to.
     private func place(for event: GestureEvent) -> PlaceHit {
         if event.after != nil || event.delta != nil, let touchPlace { return touchPlace }
@@ -352,7 +374,7 @@ final class Engine {
         switch place {
         case .titleBar: hit.window.map { .window($0.element, pid: $0.pid) }
         case .dock: hit.dockApp.flatMap { pid in hit.dockItem.map { .dockApp(pid: pid, item: $0) } }
-        case .anywhere, .menuBar: nil
+        case .anywhere, .menuBar, .fullScreen: nil
         }
     }
 

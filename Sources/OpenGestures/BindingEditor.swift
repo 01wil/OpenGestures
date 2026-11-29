@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import Actions
 import AppCore
 import CoreGraphics
 import Model
@@ -75,9 +76,15 @@ struct ActionFields: View {
                 ForEach(WindowCommand.allCases, id: \.self) { Text($0.title) }
             }
         case let .systemKey(key):
-            Picker("Key", selection: .init(get: { key }, set: { action = .systemKey($0) })) {
-                ForEach(SystemKey.allCases, id: \.self) { Text($0.title) }
+            if Playback.supports(key) {
+                sendTo(key, app: nil)
+            } else {
+                Picker("Key", selection: .init(get: { key }, set: { action = .systemKey($0) })) {
+                    ForEach(SystemKey.allCases, id: \.self) { Text($0.title) }
+                }
             }
+        case let .playback(key, app):
+            sendTo(key, app: app)
         case let .adjust(target):
             Picker("Adjusts", selection: .init(get: { target }, set: { action = .adjust($0) })) {
                 ForEach(AdjustTarget.allCases, id: \.self) { Text($0.rawValue.capitalized) }
@@ -89,6 +96,20 @@ struct ActionFields: View {
             .pickerStyle(.segmented)
         case .previousWindow, .nextWindow, .previousDisplay, .nextDisplay, .cursorToNextDisplay:
             EmptyView()
+        }
+    }
+}
+
+extension ActionFields {
+    /// Media keys go to whatever played last, which may be a video in a browser; an app chosen here gets them directly.
+    @ViewBuilder func sendTo(_ key: SystemKey, app: String?) -> some View {
+        let apps = Playback.apps.filter { $0.id == app || System.appName($0.id) != nil }
+        Picker(selection: .init(get: { app ?? "" }, set: { action = $0.isEmpty ? .systemKey(key) : .playback(key, app: $0) })) {
+            Text("Whatever played last").tag("")
+            ForEach(apps, id: \.id) { Text($0.name).tag($0.id) }
+        } label: {
+            Text("Send to")
+            Text(app == nil ? "Like the media keys: a video in a browser can take it over." : "Only this app reacts. macOS asks once to allow it.")
         }
     }
 }

@@ -276,6 +276,7 @@ extension Place {
         case .titleBar: "macwindow"
         case .dock: "dock.rectangle"
         case .menuBar: "menubar.rectangle"
+        case .fullScreen: "arrow.up.left.and.arrow.down.right"
         }
     }
 }

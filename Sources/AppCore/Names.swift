@@ -158,7 +158,7 @@ extension Action {
         case .shellScript: .shellScript
         case .appleScript: .appleScript
         case .shortcut: .shortcut
-        case .systemKey: .systemKey
+        case .systemKey, .playback: .systemKey
         case .mouseClick: .mouseClick
         case .previousWindow: .previousWindow
         case .nextWindow: .nextWindow
@@ -182,6 +182,7 @@ extension Action {
         case .appleScript: "Run AppleScript"
         case let .shortcut(name): "Run shortcut “\(name)”"
         case let .systemKey(k): k.title
+        case let .playback(k, app): "\(k.title) in \(appName(app) ?? Playback.apps.first { $0.id == app }?.name ?? app)"
         case let .mouseClick(b): "\(b.rawValue.capitalized) click"
         case let .windowLayout(l): l.title
         case let .window(w): w.title
@@ -210,6 +211,8 @@ extension SystemKey {
         case .sleep: "Sleep"
         case .screenshot: "Screenshot"
         case .screenshotSelection: "Screenshot of a selection"
+        case .desktopLeft: "Desktop on the left"
+        case .desktopRight: "Desktop on the right"
         }
     }
 }
@@ -218,9 +221,10 @@ extension WindowCommand {
     public var title: String {
         switch self {
         case .minimize: "Minimize"
-        case .restoreOrMinimize: "Restore, or minimize"
+        case .restoreOrMinimize: "Restore size, or minimize"
         case .close: "Close window"
         case .fullScreen: "Full screen"
+        case .exitFullScreen: "Leave full screen"
         case .hideApp: "Hide app"
         case .hideOthers: "Hide other apps"
         case .quitApp: "Quit app"

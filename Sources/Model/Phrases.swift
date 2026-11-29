@@ -56,6 +56,7 @@ extension Place {
         case .titleBar: "on a title bar"
         case .dock: "on a Dock icon"
         case .menuBar: "on the menu bar"
+        case .fullScreen: "in full screen"
         }
     }
 }

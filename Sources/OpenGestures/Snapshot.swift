@@ -24,6 +24,7 @@ extension AppDelegate {
             ("editor", model.config.bindings.first { $0.after != nil && $0.place == .titleBar }),
             ("editor-shortcut", GestureBinding(gesture: .swipe(fingers: 3, direction: .down), action: .keyboardShortcut(KeyCombo(key: "t", modifiers: [.command, .shift])))),
             ("editor-slide", model.config.bindings.first { $0.gesture.isContinuous }),
+            ("editor-tiptap", model.config.bindings.first { if case .playback = $0.action { true } else { false } }),
         ].compactMap { name, binding in binding.map { (name, $0) } }
         let editors = samples.map { name, binding in
             (name, NSWindow(contentViewController: NSHostingController(rootView: GestureEditor(binding: binding, isNew: false).environment(model))))
@@ -31,7 +32,7 @@ extension AppDelegate {
         let ideas = model.config.bindings.filter { !$0.enabled && Preset.preset(for: $0.id) != nil }
         let whatsNew = NSWindow(contentViewController: NSHostingController(rootView: WhatsNewView(added: ideas) {}.environment(model)))
         let pages: [(String, SidebarItem)] = [
-            ("all", .gestures(.all)), ("switching", .gestures(.preset(.switching))), ("titlebar", .gestures(.preset(.titleBar))), ("general", .pane(.general)),
+            ("all", .gestures(.all)), ("switching", .gestures(.preset(.switching))), ("titlebar", .gestures(.preset(.titleBar))), ("fullscreen", .gestures(.preset(.fullScreen))), ("tabs", .gestures(.preset(.tabs))), ("general", .pane(.general)),
             ("permissions", .pane(.permissions)), ("about", .pane(.about)),
         ]
         Task {
@@ -46,6 +47,7 @@ extension AppDelegate {
                 Self.write(whatsNew, to: "\(dir)/whatsnew-\(suffix).png")
                 whatsNew.orderOut(nil)
                 for (name, editor) in editors {
+                    editor.setContentSize(NSSize(width: Design.sheetWidth, height: name == "editor-tiptap" ? 540 : editor.contentLayoutRect.height))
                     editor.orderFront(nil)
                     try? await Task.sleep(for: .milliseconds(500))
                     Self.write(editor, to: "\(dir)/\(name)-\(suffix).png", chrome: false)

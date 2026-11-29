@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import Actions
 import AppCore
 import Config
 import Model
@@ -25,6 +26,7 @@ struct GestureEditor: View {
     @ViewState private var recording = false
     @ViewState private var live: [Touch]?
     @ViewState private var problem: String?
+    @ViewState private var confirmDelete = false
 
     init(binding: GestureBinding, isNew: Bool) {
         original = binding
@@ -68,7 +70,7 @@ struct GestureEditor: View {
             footer
         }
         .frame(width: Design.sheetWidth)
-        .frame(minHeight: 420, idealHeight: showDetails ? 720 : 440)
+        .frame(minHeight: 420, idealHeight: showDetails ? 720 : hasContext ? 540 : 440)
         .onAppear { showDetails = model.config.settings.alwaysShowDetails }
         .onDisappear {
             if recording { model.engine.cancelRecording() }
@@ -190,13 +192,19 @@ struct GestureEditor: View {
         }
     }
 
-    /// The input the chosen action needs, right under the sentence.
-    @ViewBuilder private var contextual: some View {
-        let needsInput: Bool = switch action {
-        case .keyboardShortcut, .openApp, .openURL, .openFile, .shortcut, .shellScript, .appleScript: true
+    private var needsInput: Bool {
+        switch action {
+        case .keyboardShortcut, .openApp, .openURL, .openFile, .shortcut, .shellScript, .appleScript, .playback: true
+        case let .systemKey(key): Playback.supports(key)
         default: false
         }
-        if needsInput || fields.gesture.isContinuous {
+    }
+
+    private var hasContext: Bool { needsInput || fields.gesture.isContinuous }
+
+    /// The input the chosen action needs, right under the sentence.
+    @ViewBuilder private var contextual: some View {
+        if hasContext {
             Form {
                 if needsInput {
                     ActionFields(action: $action)
@@ -221,9 +229,14 @@ struct GestureEditor: View {
     private var footer: some View {
         HStack {
             if !isNew {
-                Button("Delete", role: .destructive) {
-                    if model.update({ $0.remove(id: original.id) }) { dismiss() } else { problem = notSaved }
-                }
+                Button("Delete…", role: .destructive) { confirmDelete = true }
+                    .confirmationDialog("Delete “\(original.title)”?", isPresented: $confirmDelete) {
+                        Button("Delete", role: .destructive) {
+                            if model.update({ $0.remove(id: original.id) }) { dismiss() } else { problem = notSaved }
+                        }
+                    } message: {
+                        Text("You can’t undo this. To keep it for later, switch it off instead.")
+                    }
             }
             Toggle("Show Details", isOn: $showDetails.animation(.smooth))
                 .toggleStyle(.checkbox)

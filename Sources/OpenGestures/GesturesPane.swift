@@ -46,6 +46,7 @@ struct GestureList: View {
     @ViewState private var search = ""
     /// A gesture just switched on shares its trigger with these; the dialog offers to switch them off.
     @ViewState private var clash: (on: GestureBinding, others: [GestureBinding])?
+    @ViewState private var deleting: GestureBinding?
 
     struct Editing: Identifiable {
         var binding: GestureBinding
@@ -85,7 +86,7 @@ struct GestureList: View {
                                         Button("Edit…") { editing = Editing(binding: b, isNew: false) }
                                         Button("Duplicate") { duplicate(b) }
                                         Divider()
-                                        Button("Delete", role: .destructive) { model.update { $0.remove(id: b.id) } }
+                                        Button("Delete…", role: .destructive) { deleting = b }
                                     }
                                     .disabled(!model.canEdit)
                             }
@@ -110,6 +111,12 @@ struct GestureList: View {
             }
         }
         .sheet(item: $editing) { GestureEditor(binding: $0.binding, isNew: $0.isNew) }
+        .confirmationDialog("Delete “\(deleting?.title ?? "")”?", isPresented: .init(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                            presenting: deleting) { b in
+            Button("Delete", role: .destructive) { model.update { $0.remove(id: b.id) } }
+        } message: { _ in
+            Text("You can’t undo this. To keep it for later, switch it off instead.")
+        }
         .confirmationDialog(clashTitle, isPresented: .init(get: { clash != nil }, set: { if !$0 { clash = nil } })) {
             if let clash {
                 Button("Turn Off \(clash.others.count == 1 ? "the Other" : "the Others")") {
@@ -129,7 +136,7 @@ struct GestureList: View {
     }
 
     private var filtered: [GestureBinding] {
-        let all = model.config.bindings.filter { category == .all || GestureCategory.of($0) == category }
+        let all = model.config.bindings.filter(category.contains)
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
         guard !q.isEmpty else { return all }
         return all.filter { "\($0.title) \($0.gestureDescription)".lowercased().contains(q) }
@@ -232,9 +239,15 @@ struct GestureRow: View {
                 .lineLimit(1)
             }
             Spacer(minLength: Design.spacing)
-            ForEach(binding.apps, id: \.self) { id in
+            // Apps that aren't installed have no icon worth showing; a long list ends in a count.
+            let installed = binding.apps.filter { System.appName($0) != nil }
+            ForEach(installed.prefix(3), id: \.self) { id in
                 Image(nsImage: System.appIcon(id)).resizable().frame(width: Design.appIcon, height: Design.appIcon)
                     .help(System.appName(id) ?? id)
+            }
+            if installed.count > 3 {
+                Text("+\(installed.count - 3)").font(.subheadline).foregroundStyle(.secondary)
+                    .help(installed.dropFirst(3).map { System.appName($0) ?? $0 }.joined(separator: ", "))
             }
             if !notes.messages.isEmpty, binding.enabled {
                 Button { showNotes.toggle() } label: {
@@ -267,6 +280,8 @@ extension GestureBinding {
     /// The row title: the user's name for it, or what it does.
     @MainActor var title: String {
         if let name, !name.isEmpty { return name }
+        // A shipped gesture with its shipped action keeps its shipped name.
+        if let preset = Preset.preset(for: id)?.binding, preset.action == action, let name = preset.name { return name }
         return action.summary(appName: System.appName)
     }
 }

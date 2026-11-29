@@ -44,6 +44,8 @@ public enum Place: String, Codable, Sendable, CaseIterable {
     /// An app icon in the Dock; the action applies to that app.
     case dock
     case menuBar
+    /// The front window is in full screen; the action applies to it.
+    case fullScreen
 }
 
 /// A gesture, the modifiers that must be held, the apps it is limited to, and what it does.

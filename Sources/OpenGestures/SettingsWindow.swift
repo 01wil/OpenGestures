@@ -37,7 +37,17 @@ enum GestureCategory: Hashable, CaseIterable {
 
     static var allCases: [GestureCategory] { [.all] + Preset.Group.allCases.map(GestureCategory.preset) + [.custom] }
 
-    static func of(_ b: GestureBinding) -> GestureCategory { Preset.preset(for: b.id).map { .preset($0.group) } ?? .custom }
+    /// Where a gesture is listed in All Gestures: its group, or Your Gestures when it fits none.
+    static func of(_ b: GestureBinding) -> GestureCategory { Preset.group(of: b).map { .preset($0) } ?? .custom }
+
+    /// Whether this page lists the gesture. Gestures the user made appear in their group and in Your Gestures.
+    func contains(_ b: GestureBinding) -> Bool {
+        switch self {
+        case .all: true
+        case .custom: Preset.preset(for: b.id) == nil
+        case let .preset(g): Preset.group(of: b) == g
+        }
+    }
 
     var title: String {
         switch self {
@@ -47,6 +57,7 @@ enum GestureCategory: Hashable, CaseIterable {
             switch g {
             case .switching: "Switching"
             case .titleBar: "Title Bar"
+            case .fullScreen: "Full Screen"
             case .layout: "Window Layout"
             case .clicks: "Clicks"
             case .music: "Music & Video"
@@ -68,6 +79,7 @@ enum GestureCategory: Hashable, CaseIterable {
             switch g {
             case .switching: "rectangle.on.rectangle"
             case .titleBar: "macwindow"
+            case .fullScreen: "arrow.up.left.and.arrow.down.right"
             case .layout: "rectangle.split.2x1"
             case .clicks: "cursorarrow.click"
             case .music: "music.note"
@@ -86,8 +98,9 @@ enum GestureCategory: Hashable, CaseIterable {
         switch self {
         case .preset(.titleBar): "Point at the empty part of a window’s title bar, then use two fingers. It works on any window, not just the front one. Keep your fingers down and swipe on to reach a quarter."
         case .preset(.layout): "After a five-finger swipe to one side, keep your fingers down and swipe up or down for a quarter."
-        case .preset(.music): "Two setups. Turning one on offers to turn off the other where they share a gesture."
-        case .preset(.tabs): "For browsers and other apps with tabs. TipTap here replaces TipTap for music."
+        case .preset(.fullScreen): "These work while the front window is in full screen."
+        case .preset(.music): "TipTap goes straight to Music, even after a video played in a browser."
+        case .preset(.tabs): "With the pointer over a browser window, TipTap switches tabs instead of tracks."
         case .preset(.dock): "Point at an app’s icon in the Dock, then use two fingers."
         case .preset(.menuBar): "Point at an empty part of the menu bar, then use two fingers."
         case .preset(.system): "Set up but off, so they never surprise you."
@@ -180,12 +193,11 @@ struct SettingsRoot: View {
 
     /// Categories with at least one gesture, so the sidebar never lists empty pages.
     private var visibleCategories: [GestureCategory] {
-        let present = Set(model.config.bindings.map(GestureCategory.of))
-        return GestureCategory.allCases.filter { $0 == .all || present.contains($0) }
+        GestureCategory.allCases.filter { c in c == .all || model.config.bindings.contains(where: c.contains) }
     }
 
     /// Switched-on gestures in a category.
     private func count(_ category: GestureCategory) -> Int {
-        model.config.bindings.filter { $0.enabled && (category == .all || GestureCategory.of($0) == category) }.count
+        model.config.bindings.filter { $0.enabled && category.contains($0) }.count
     }
 }
