@@ -9,7 +9,7 @@ public enum ApprovalPrompt {
         "Allow \(count) action\(count == 1 ? "" : "s") from the config file?"
     }
 
-    public static let message = "These actions came from the config file, not from this window. They can run commands or open things with OpenGestures' permissions. Allow them only if you wrote or trust them."
+    public static let message = "These actions came from the config file, not from this window. They can run commands or open things with OpenGestures’ permissions. Allow them only if you wrote or trust them."
 
     /// One block per binding with its complete action and scope, never shortened: Allow approves all of it.
     public static func details(_ bindings: [Binding]) -> String {

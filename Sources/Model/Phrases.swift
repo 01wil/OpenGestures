@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import Model
+
 
 extension Gesture {
     private static func fingers(_ n: Int) -> String { n == 1 ? "1 finger" : "\(n) fingers" }
@@ -56,6 +56,24 @@ extension Place {
         case .titleBar: "on a title bar"
         case .dock: "on a Dock icon"
         case .menuBar: "on the menu bar"
+        }
+    }
+}
+
+extension Modifiers {
+    /// Menu order: Control, Option, Shift, Command.
+    public static let ordered: [(Modifiers, String)] = [(.control, "⌃"), (.option, "⌥"), (.shift, "⇧"), (.command, "⌘")]
+
+    public var symbols: [String] { Self.ordered.filter { contains($0.0) }.map(\.1) }
+}
+
+extension Gesture.Corner {
+    public var title: String {
+        switch self {
+        case .topLeft: "top-left"
+        case .topRight: "top-right"
+        case .bottomLeft: "bottom-left"
+        case .bottomRight: "bottom-right"
         }
     }
 }

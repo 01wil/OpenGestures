@@ -42,23 +42,7 @@ extension Gesture {
     }
 }
 
-extension Gesture.Corner {
-    public var title: String {
-        switch self {
-        case .topLeft: "top-left"
-        case .topRight: "top-right"
-        case .bottomLeft: "bottom-left"
-        case .bottomRight: "bottom-right"
-        }
-    }
-}
 
-extension Modifiers {
-    /// Menu order: Control, Option, Shift, Command.
-    public static let ordered: [(Modifiers, String)] = [(.control, "⌃"), (.option, "⌥"), (.shift, "⇧"), (.command, "⌘")]
-
-    public var symbols: [String] { Self.ordered.filter { contains($0.0) }.map(\.1) }
-}
 
 extension KeyCombo {
     private static let keySymbols: [String: String] = [

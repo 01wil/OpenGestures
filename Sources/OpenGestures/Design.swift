@@ -22,7 +22,7 @@ enum Design {
     static let drawingStage = CGSize(width: 300, height: 190)
     static let radiusSmall: CGFloat = 5
     static let radiusLarge: CGFloat = 16
-    static let sidebarWidth: CGFloat = 200
+    static let sidebarWidth: CGFloat = 220
     static let windowSize = CGSize(width: 780, height: 580)
     static let windowMinSize = CGSize(width: 640, height: 440)
     static let sheetWidth: CGFloat = 560

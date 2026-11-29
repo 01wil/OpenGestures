@@ -212,7 +212,9 @@ struct RegrantView: View {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Turn Accessibility on again").font(.headline)
-                    Text("macOS asks once more after this update. Your gestures are waiting.").foregroundStyle(.secondary)
+                    Text("macOS ties the permission to the app’s signature. After an update or a rebuild it can stop honouring the switch, even though it still looks on.")
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             VStack(alignment: .leading, spacing: Design.spacing) {
@@ -254,11 +256,13 @@ struct AccessibilityStatus: View {
         let granted = model.accessibilityGranted
         Group {
             if granted {
-                Label("Granted", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                Label("On", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
             } else {
-                Label("Not granted", systemImage: "xmark.circle.fill").foregroundStyle(.red)
+                Label("Off", systemImage: "exclamationmark.circle.fill").foregroundStyle(.orange)
             }
         }
+        .labelStyle(.titleAndIcon)
+        .fixedSize()
         .animation(Design.stateChange, value: granted)
         .task {
             while !Task.isCancelled {
@@ -271,41 +275,41 @@ struct AccessibilityStatus: View {
 
 struct PermissionsPane: View {
     @Environment(AppModel.self) private var model
-    /// Nil until the user clicks: the help opens by itself while access is missing.
-    @ViewState private var helpOpen: Bool?
 
     var body: some View {
         let granted = model.accessibilityGranted
         Form {
             Section {
-                LabeledContent {
+                HStack(alignment: .top, spacing: Design.spacing * 1.5) {
+                    Image(systemName: "accessibility")
+                        .font(.title)
+                        .foregroundStyle(.tint)
+                        .frame(width: 32)
+                    VStack(alignment: .leading, spacing: Design.spacing / 2) {
+                        Text("Accessibility").font(.headline)
+                        Text("Lets OpenGestures arrange and switch windows, and press the keys and clicks your gestures ask for.")
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: Design.spacing)
                     AccessibilityStatus()
-                } label: {
-                    Text("Accessibility")
-                    Text("Lets OpenGestures switch, move and resize windows and send keys and clicks.")
                 }
+                .padding(.vertical, Design.spacing / 2)
                 if !granted {
-                    LabeledContent("") {
-                        Button("Allow Access…", action: System.requestAccessibility)
+                    HStack {
+                        Spacer()
+                        Button("Open Accessibility Settings…", action: System.requestAccessibility)
+                            .buttonStyle(.borderedProminent)
                     }
                 }
-            }
-            Section {
-                DisclosureGroup("Stopped working after a rebuild?", isExpanded: .init(get: { helpOpen ?? !granted }, set: { helpOpen = $0 })) {
-                    VStack(alignment: .leading, spacing: Design.spacing) {
-                        Text("macOS ties the permission to the app's signature, and a build without a signing certificate gets a new one each time. The switch can then look on while macOS ignores it.")
-                        VStack(alignment: .leading, spacing: Design.spacing / 2) {
-                            Text("1. Open Accessibility settings below.")
-                            Text("2. Select OpenGestures and click the minus button.")
-                            Text("3. Click the plus button and add ~/Applications/OpenGestures.app, or click Allow Access.")
-                            Text("4. Turn the switch next to OpenGestures on.")
-                        }
-                        Text("To avoid this, run ./scripts/make-signing-cert.sh once and rebuild. The README explains why.")
-                        Button("Open Accessibility Settings…") { NSWorkspace.shared.open(System.accessibilitySettings) }
-                    }
-                    .foregroundStyle(.secondary)
-                    .padding(.top, Design.spacing / 2)
+            } footer: {
+                HStack(alignment: .firstTextBaseline, spacing: Design.spacing / 2) {
+                    Text("Switch is on, but gestures do nothing?")
+                    Button("Show How to Fix It") { (NSApp.delegate as? AppDelegate)?.showRegrant() }
+                        .buttonStyle(.link)
                 }
+                .font(.callout)
+                .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

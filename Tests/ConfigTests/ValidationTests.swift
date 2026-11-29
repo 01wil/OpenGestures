@@ -18,7 +18,7 @@ import Model
         #expect(w.count == 1)
         #expect(w.first?.kind == .duplicateTrigger)
         #expect(w.first?.bindingIDs == [a.id, b.id])
-        #expect(w.first?.message.contains("swipe.4.left") == true)
+        #expect(w.first?.message.contains("Swipe left with 4 fingers") == true)
     }
 
     @Test func differentModifiersAreNotDuplicates() {

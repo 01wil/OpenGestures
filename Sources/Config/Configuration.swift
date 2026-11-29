@@ -24,7 +24,7 @@ public struct Settings: Codable, Equatable, Sendable {
 
     public init(enabled: Bool = true, showMenuBarIcon: Bool = true, launchAtLogin: Bool = false, sensitivity: Double = 0.5,
                 cornerSize: Double = 0.10, blockAppResponses: Bool = true, checkForUpdates: Bool = true, alwaysShowDetails: Bool = false,
-                showFeedback: Bool = true, ignoreTapsWhileTyping: Bool = true) {
+                showFeedback: Bool = false, ignoreTapsWhileTyping: Bool = true) {
         self.enabled = enabled
         self.showMenuBarIcon = showMenuBarIcon
         self.launchAtLogin = launchAtLogin

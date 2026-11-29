@@ -149,7 +149,8 @@ struct SettingsRoot: View {
                             .tag(SidebarItem.gestures(category))
                     }
                 }
-                Section("OpenGestures") {
+                .collapsible(false)
+                Section {
                     ForEach([Pane.general, .permissions, .about], id: \.self) { pane in
                         Label {
                             Text(pane.title)
