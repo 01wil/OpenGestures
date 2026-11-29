@@ -40,7 +40,7 @@ public struct Release: Sendable, Equatable {
     static let allowedHosts: Set<String> = ["github.com", "api.github.com", "objects.githubusercontent.com",
                                             "release-assets.githubusercontent.com"]
 
-    static func allowed(_ url: URL) -> Bool {
+    public static func allowed(_ url: URL) -> Bool {
         url.scheme == "https" && url.host.map(allowedHosts.contains) == true
     }
 

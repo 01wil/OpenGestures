@@ -74,7 +74,7 @@ enum GestureCategory: Hashable, CaseIterable {
             case .tabs: "rectangle.stack"
             case .levels: "speaker.wave.2"
             case .screenshots: "camera.viewfinder"
-            case .system: "lock"
+            case .system: "moon"
             case .dock: "dock.rectangle"
             case .menuBar: "menubar.rectangle"
             }

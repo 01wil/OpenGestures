@@ -32,9 +32,11 @@ struct GestureDrawing: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
+    /// Rows rest while their window is in the background.
+    @Environment(\.controlActiveState) private var active
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: style == .stage ? nil : 1 / 30, paused: !animate || reduceMotion || live != nil)) { context in
+        TimelineView(.animation(minimumInterval: style == .stage ? nil : 1 / 30, paused: !animate || reduceMotion || live != nil || active == .inactive)) { context in
             Canvas { gc, size in
                 let still = !animate || reduceMotion
                 let t = time ?? (still ? Choreography.keyMoment(gesture) : context.date.timeIntervalSinceReferenceDate)

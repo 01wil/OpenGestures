@@ -172,7 +172,11 @@ struct UpdateView: View {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("OpenGestures \(release.version.description) is available").font(.headline)
-                    Text("You have \(System.version). Your gestures and settings stay as they are.").foregroundStyle(.secondary)
+                    Text(Updater.canInstall
+                         ? "You have \(System.version). Your gestures and settings stay as they are."
+                         : "You have \(System.version), signed with your own certificate. Build the new version from source, or download it from the release page.")
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             ScrollView {
@@ -189,10 +193,16 @@ struct UpdateView: View {
                 Link("Release on GitHub", destination: URL(string: "https://github.com/01wil/OpenGestures/releases/latest")!)
                 Spacer()
                 Button("Later", action: close).keyboardShortcut(.cancelAction)
-                Button(state == .installing ? "Installing…" : "Install and Relaunch") { Task { await model.updater.install(release) } }
-                    .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent)
-                    .disabled(state == .installing)
+                if Updater.canInstall {
+                    Button(state == .installing ? "Installing…" : "Install and Relaunch") { Task { await model.updater.install(release) } }
+                        .keyboardShortcut(.defaultAction)
+                        .buttonStyle(.borderedProminent)
+                        .disabled(state == .installing)
+                } else {
+                    Button("Open Release Page") { NSWorkspace.shared.open(URL(string: "https://github.com/01wil/OpenGestures/releases/latest")!) }
+                        .keyboardShortcut(.defaultAction)
+                        .buttonStyle(.borderedProminent)
+                }
             }
         }
         .padding(Design.spacing * 2.5)

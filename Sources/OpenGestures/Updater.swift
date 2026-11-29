@@ -5,8 +5,9 @@ import AppKit
 import Foundation
 import Security
 
-/// Finds, verifies and installs new versions from GitHub Releases. The only network access the app makes, and
-/// only when the user lets it: once a day if "Check for updates" is on, or on Check Now. Sends no identifiers.
+/// Finds, verifies and installs new versions from GitHub Releases. The only network access the app makes: once a
+/// day while "Check for updates" is on (on by default, switchable in onboarding and General), or on Check Now.
+/// Sends no identifiers.
 @MainActor @Observable
 final class Updater {
     enum State: Equatable {
@@ -29,11 +30,26 @@ final class Updater {
     @ObservationIgnored var onNewVersion: ((Release) -> Bool)?
     @ObservationIgnored private var timer: Timer?
 
+    /// Every request, redirects included, stays on GitHub's hosts over HTTPS.
     private var session: URLSession {
         let config = URLSessionConfiguration.ephemeral
         config.httpAdditionalHeaders = ["User-Agent": "OpenGestures", "Accept": "application/vnd.github+json"]
         config.timeoutIntervalForRequest = 30
-        return URLSession(configuration: config)
+        return URLSession(configuration: config, delegate: RedirectGuard(), delegateQueue: nil)
+    }
+
+    /// The release archive is a few MB; anything far larger is not ours.
+    static let maxDownload = 100_000_000
+    /// The fingerprint of the OpenGestures Release certificate (the pinned leaf in release.yml).
+    static let releaseLeaf = "3d820a9206871bae9278ce7b2433139164a3e565"
+
+    /// False for a build signed with another certificate (e.g. the local dev one from make-signing-cert.sh): the
+    /// official build would not satisfy its signature requirement, so it gets the release page instead of Install.
+    static var canInstall: Bool {
+        guard let requirement = ownRequirement(), isCertificateBased(requirement) else { return true }
+        var text: CFString?
+        SecRequirementCopyString(requirement, [], &text)
+        return (text as String?)?.lowercased().contains(releaseLeaf) == true
     }
 
     static var running: Version? { Version(System.version) }
@@ -61,6 +77,7 @@ final class Updater {
         defer { if state == .checking { state = .idle } }
         do {
             let (data, response) = try await session.data(from: Self.latestURL)
+            guard state == .checking else { return }
             UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastCheckKey)
             guard (response as? HTTPURLResponse)?.statusCode == 200, let release = Release.parse(data) else {
                 state = .failed("Couldn’t read the latest release from GitHub.")
@@ -87,16 +104,17 @@ final class Updater {
         do {
             let work = try FileManager.default.url(for: .itemReplacementDirectory, in: .userDomainMask,
                                                    appropriateFor: Bundle.main.bundleURL, create: true)
-            let (zipFile, _) = try await session.download(from: release.archive)
-            let (sigFile, _) = try await session.download(from: release.signature)
-            let archive = try Data(contentsOf: zipFile), signature = try Data(contentsOf: sigFile)
+            let archive = try await download(release.archive), signature = try await download(release.signature)
             guard Release.verify(archive: archive, signature: signature, version: release.version, publicKey: Self.publicKey) else {
                 throw Failure("The download isn’t signed by OpenGestures. Nothing was installed.")
             }
             let zip = work.appendingPathComponent("update.zip")
             try archive.write(to: zip)
             let unpacked = work.appendingPathComponent("unpacked", isDirectory: true)
-            try run("/usr/bin/ditto", ["-x", "-k", zip.path, unpacked.path])
+            try await Task.detached { try Self.run("/usr/bin/ditto", ["-x", "-k", zip.path, unpacked.path]) }.value
+            guard Self.size(of: unpacked) < Int64(Self.maxDownload) * 3 else {
+                throw Failure("The download unpacks to far more than an app. Nothing was installed.")
+            }
             let items = try FileManager.default.contentsOfDirectory(atPath: unpacked.path).filter { !$0.hasPrefix(".") }
             guard items == ["OpenGestures.app"] else { throw Failure("The download has unexpected contents. Nothing was installed.") }
             let new = unpacked.appendingPathComponent("OpenGestures.app")
@@ -109,6 +127,27 @@ final class Updater {
     }
 
     struct Failure: Error { let message: String; init(_ m: String) { message = m } }
+
+    /// A file from the release, only with status 200 and within the size limit.
+    private func download(_ url: URL) async throws -> Data {
+        let (file, response) = try await session.download(from: url)
+        defer { try? FileManager.default.removeItem(at: file) }
+        guard (response as? HTTPURLResponse)?.statusCode == 200, let final = response.url, Release.allowed(final) else {
+            throw Failure("GitHub didn’t deliver the update. Try again later.")
+        }
+        let size = (try? FileManager.default.attributesOfItem(atPath: file.path)[.size] as? Int) ?? Int.max
+        guard size <= Self.maxDownload else { throw Failure("The download is far larger than OpenGestures. Nothing was installed.") }
+        return try Data(contentsOf: file)
+    }
+
+    private static func size(of folder: URL) -> Int64 {
+        let keys: [URLResourceKey] = [.totalFileAllocatedSizeKey, .isSymbolicLinkKey]
+        var total: Int64 = 0
+        for case let url as URL in FileManager.default.enumerator(at: folder, includingPropertiesForKeys: keys) ?? .init() {
+            total += Int64((try? url.resourceValues(forKeys: Set(keys)).totalFileAllocatedSize) ?? 0)
+        }
+        return total
+    }
 
     /// Same app, newer version, intact signature.
     private func check(_ app: URL, expected: Version) throws {
@@ -158,7 +197,7 @@ final class Updater {
         NSApp.terminate(nil)
     }
 
-    private static func ownRequirement() -> SecRequirement? {
+    nonisolated private static func ownRequirement() -> SecRequirement? {
         var me: SecCode?, requirement: SecRequirement?
         guard SecCodeCopySelf([], &me) == errSecSuccess, let me else { return nil }
         var staticMe: SecStaticCode?
@@ -167,18 +206,26 @@ final class Updater {
         return requirement
     }
 
-    private static func isCertificateBased(_ requirement: SecRequirement) -> Bool {
+    nonisolated private static func isCertificateBased(_ requirement: SecRequirement) -> Bool {
         var text: CFString?
         guard SecRequirementCopyString(requirement, [], &text) == errSecSuccess, let text else { return false }
         return (text as String).contains("certificate")
     }
 
-    private func run(_ tool: String, _ args: [String]) throws {
+    nonisolated private static func run(_ tool: String, _ args: [String]) throws {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: tool)
         p.arguments = args
         try p.run()
         p.waitUntilExit()
         guard p.terminationStatus == 0 else { throw Failure("Couldn’t unpack the download. Nothing was installed.") }
+    }
+}
+
+/// Refuses any redirect that leaves GitHub's hosts or HTTPS.
+private final class RedirectGuard: NSObject, URLSessionTaskDelegate, Sendable {
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+        completionHandler(request.url.map(Release.allowed) == true ? request : nil)
     }
 }

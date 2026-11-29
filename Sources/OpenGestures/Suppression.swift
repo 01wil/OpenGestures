@@ -20,6 +20,8 @@ final class Suppression: @unchecked Sendable {
     /// that press is held back briefly: dropped if the touch turns out to be a tap, replayed if it becomes a drag.
     private var holdDragPress = false
     private var heldPress: CGEvent?
+    /// Claimed fingers are on the trackpad (armed and not yet lifted). Presses are only held back then.
+    private var claimedDown = false
     private var replayTimer: CFRunLoopTimer?
     static let dragPressHold = 0.25
 
@@ -89,6 +91,7 @@ final class Suppression: @unchecked Sendable {
 
     private func arm() {
         cancelDisarm()
+        claimedDown = true
         if armed {
             filter.fingersDown()
             return
@@ -101,6 +104,7 @@ final class Suppression: @unchecked Sendable {
     }
 
     private func lifted() {
+        claimedDown = false
         guard armed else { return }
         filter.fingersLifted()
         cancelDisarm()
@@ -111,6 +115,7 @@ final class Suppression: @unchecked Sendable {
 
     private func disarm() {
         cancelDisarm()
+        claimedDown = false
         replayHeldPress()
         guard armed else { return }
         armed = false
@@ -168,7 +173,7 @@ final class Suppression: @unchecked Sendable {
         guard armed, event.getIntegerValueField(.eventSourceUserData) != Self.ownEventTag else { return pass }
         switch type {
         case .leftMouseDown:
-            guard holdDragPress, heldPress == nil, let copy = event.copy() else { return pass }
+            guard holdDragPress, claimedDown, heldPress == nil, let copy = event.copy() else { return pass }
             heldPress = copy
             let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + Self.dragPressHold, 0, 0, 0) { [weak self] _ in
                 self?.replayHeldPress()

@@ -85,6 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.onboarding?.close()
             self?.onboarding = nil
         }.environment(model)))
+        window.title = "Welcome to OpenGestures"
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
@@ -101,16 +102,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func showUpdate(_ release: Release) {
         updateWindow?.close()
-        updateWindow = present(UpdateView(release: release) { [weak self] in self?.updateWindow?.close() })
+        updateWindow = present(UpdateView(release: release) { [weak self] in self?.updateWindow?.close() }, title: "Update OpenGestures")
     }
 
     func showRegrant() {
         regrantWindow?.close()
-        regrantWindow = present(RegrantView { [weak self] in self?.regrantWindow?.close() })
+        regrantWindow = present(RegrantView { [weak self] in self?.regrantWindow?.close() }, title: "Turn Accessibility On Again")
     }
 
-    private func present(_ view: some View) -> NSWindow {
+    private func present(_ view: some View, title: String) -> NSWindow {
         let window = NSWindow(contentViewController: NSHostingController(rootView: view.environment(model)))
+        window.title = title
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
@@ -128,6 +130,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.whatsNew = nil
             self?.model.newPresets = []
         }.environment(model)))
+        window.title = "What’s New in OpenGestures"
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden

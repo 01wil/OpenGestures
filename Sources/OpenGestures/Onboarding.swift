@@ -125,6 +125,12 @@ private struct TryIt: View {
             Text(touches.isEmpty ? "Put a few fingers on your trackpad." : "That’s you. Swipe left with four fingers to go to your previous window.")
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: 380)
+            Toggle("Check for new versions once a day", isOn: .init(get: { model.config.settings.checkForUpdates },
+                                                               set: { on in model.update { $0.settings.checkForUpdates = on } }))
+                .toggleStyle(.checkbox)
+                .foregroundStyle(.secondary)
+                .help("OpenGestures asks GitHub for the latest release. Nothing about you or your Mac is sent.")
+                .padding(.top, Design.spacing)
         }
         .multilineTextAlignment(.center)
         .onAppear { model.engine.observeTouches { touches = $0 } }

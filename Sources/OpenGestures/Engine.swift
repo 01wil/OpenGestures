@@ -147,6 +147,14 @@ final class Engine {
 
     /// Taps wait for a possible double tap only when one with the same fingers is bound.
     private func arbitrate(_ events: [GestureEvent], modifiers: Modifiers) {
+        // Judged when the tap happens, not after it waited for a possible double tap.
+        let typing = recorder == nil && settings.ignoreTapsWhileTyping && now - lastKeyDown < Self.typingPause
+        let events = events.filter { event in
+            guard typing, Self.isTap(event.gesture) else { return true }
+            log.info("gesture \(event.gesture.id, privacy: .public) ignored while typing")
+            return false
+        }
+        guard !events.isEmpty else { return }
         let bound = recorder != nil ? Set(Gesture.doubleTapFingers) : Set(bindings.filter(\.enabled).compactMap { b -> Int? in
             if case let .doubleTap(n) = b.gesture { return n }
             return nil
@@ -217,10 +225,6 @@ final class Engine {
                 continue
             }
             guard enabled else { return }
-            if settings.ignoreTapsWhileTyping, Self.isTap(event.gesture), now - lastKeyDown < Self.typingPause {
-                log.info("gesture \(event.gesture.id, privacy: .public) ignored while typing")
-                continue
-            }
             let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
             let hit = place(for: event)
             let dispatch = Dispatcher.dispatch(event, bindings: bindings, modifiers: modifiers, app: app, places: hit.places)
@@ -292,7 +296,27 @@ final class Engine {
         if let origin = touchState.pointerAtTouch { CGWarpMouseCursorPosition(origin) }
     }
 
+    /// Frames come continuously while a finger is down. If they stop without a lift (a driver hiccup), whatever
+    /// the touch holds (frozen pointer, armed filter) is let go after a moment.
+    private var watchdog: Timer?
+
+    private func watchFrames(_ fingersDown: Bool) {
+        watchdog?.invalidate()
+        watchdog = nil
+        guard fingersDown else { return }
+        watchdog = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, ProcessInfo.processInfo.systemUptime - self.touchState.lastFrameAt > 0.3 else { return }
+                log.info("trackpad frames stopped mid-touch; releasing")
+                self.watchdog?.invalidate()
+                self.watchdog = nil
+                self.touchesGone()
+            }
+        }
+    }
+
     private func fingersChanged(_ n: Int) {
+        watchFrames(n > 0)
         if recorder != nil {
             recordFinish?.cancel()
             if n == 0 {
@@ -489,7 +513,12 @@ final class TouchState: @unchecked Sendable {
     }
 
     /// Passes frames on at most 30 times a second, and always the one where the fingers lift.
+    /// Uptime of the last frame, any device.
+    var lastFrameAt: Double { lock.withLock { lastFrame } }
+    private var lastFrame = 0.0
+
     func observe(_ frame: TouchFrame) {
+        lock.withLock { lastFrame = ProcessInfo.processInfo.systemUptime }
         let send: (@Sendable ([Touch]) -> Void)? = lock.withLock {
             guard let observer, frame.touches.isEmpty || frame.timestamp - lastSent >= 1 / 30 else { return nil }
             lastSent = frame.timestamp

@@ -149,7 +149,7 @@ struct GestureEditor: View {
             }
             Word("in")
             Token(appsPhrase) { AppsMenu(apps: $apps) }
-            Word(",")
+            Word(",").padding(.leading, -5)
             Token(action.summary(appName: System.appName).lowercasedFirst, prominent: true) {
                 ForEach(ActionMenu.sections, id: \.title) { section in
                     Section(section.title) {
@@ -160,7 +160,7 @@ struct GestureEditor: View {
                     }
                 }
             }
-            Word(".")
+            Word(".").padding(.leading, -5)
             if steps.count == 1, steps[0].gesture.canContinue {
                 Button("And Then…", systemImage: "plus") {
                     withAnimation(.smooth) {
