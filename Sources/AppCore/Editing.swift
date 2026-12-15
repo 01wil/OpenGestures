@@ -157,9 +157,11 @@ public struct BindingFields: Equatable, Sendable {
     /// Empty means no name.
     public var name: String
     public var keepPointerStill: Bool
+    /// Nil means no haptic feedback.
+    public var haptic: HapticFeedback?
 
     public init(gesture: Gesture, after: Gesture? = nil, modifiers: Modifiers, apps: [String], place: Place = .anywhere,
-                action: Action, name: String, keepPointerStill: Bool = true) {
+                action: Action, name: String, keepPointerStill: Bool = true, haptic: HapticFeedback? = nil) {
         self.gesture = gesture
         self.after = after
         self.modifiers = modifiers
@@ -168,11 +170,12 @@ public struct BindingFields: Equatable, Sendable {
         self.action = action
         self.name = name
         self.keepPointerStill = keepPointerStill
+        self.haptic = haptic
     }
 
     public init(_ binding: Binding) {
         self.init(gesture: binding.gesture, after: binding.after, modifiers: binding.modifiers, apps: binding.apps, place: binding.place,
-                  action: binding.action, name: binding.name ?? "", keepPointerStill: binding.keepPointerStill)
+                  action: binding.action, name: binding.name ?? "", keepPointerStill: binding.keepPointerStill, haptic: binding.haptic)
     }
 
     public func applied(to binding: Binding) -> Binding {
@@ -184,6 +187,7 @@ public struct BindingFields: Equatable, Sendable {
         b.place = place
         b.action = action.normalized
         b.keepPointerStill = keepPointerStill
+        b.haptic = haptic
         b.name = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : name
         return b
     }

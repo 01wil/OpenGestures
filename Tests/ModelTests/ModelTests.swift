@@ -104,3 +104,29 @@ import Testing
         #expect(try JSONDecoder().decode(Binding.self, from: data) == b)
     }
 }
+
+@Suite struct HapticTests {
+    @Test func hapticStrengthRoundTrips() throws {
+        var b = Binding(gesture: .tap(fingers: 3), action: .nextWindow)
+        #expect(b.haptic == nil)
+        b.haptic = .strong
+        let data = try JSONEncoder().encode(b)
+        #expect(String(decoding: data, as: UTF8.self).contains(#""haptic":"strong""#))
+        #expect(try JSONDecoder().decode(Binding.self, from: data) == b)
+    }
+
+    @Test func hapticFeedbackUsesTheSystemActuatorIds() {
+        #expect(HapticFeedback.allCases.map(\.actuationID) == [16, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15])
+        // Only these ids exist on the trackpad actuator; the rest are played as short sequences of them.
+        let supported: Set<Int32> = [16, 1, 2, 3, 4, 5, 6, 15]
+        #expect(HapticFeedback.allCases.allSatisfy { feedback in feedback.actuationPulses.allSatisfy(supported.contains) })
+    }
+
+    @Test func hapticDefaultsToNilAndRejectsUnknownStrength() throws {
+        let old = try JSONDecoder().decode(Binding.self, from: Data(#"{"gesture":"tap.3","action":{"type":"nextWindow"}}"#.utf8))
+        #expect(old.haptic == nil)
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(Binding.self, from: Data(#"{"gesture":"tap.3","action":{"type":"nextWindow"},"haptic":"loud"}"#.utf8))
+        }
+    }
+}

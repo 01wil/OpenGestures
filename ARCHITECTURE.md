@@ -33,7 +33,7 @@ A discrete gesture produces one `GestureEvent`. A continuous one (`edgeslide.*`)
 
 Force clicks do not come from the touch frames. `Engine` listens with a listen-only event tap for the pressure events macOS sends (they arrive as gesture events, type 29) (stage 2 is a force click, judged with the user's click pressure setting) and asks `GesturePipeline.forceClick` how many fingers are down. The pressure event does not name the device, so the trackpad with the most fingers wins. That touch is then claimed, so lifting the fingers is not also a tap. The tap needs Accessibility and is created again once access is granted.
 
-The resolver receives the gesture, the modifier keys held at that moment, and the frontmost app's bundle identifier. It considers enabled bindings whose gesture and modifiers match exactly. A binding limited to the frontmost app wins, otherwise the first global one. The runner then executes the binding's single action. Failures go to an error callback instead of throwing, and scripts run out of process with a 30 second timeout.
+The resolver receives the gesture, the modifier keys held at that moment, and the frontmost app's bundle identifier. It considers enabled bindings whose gesture and modifiers match exactly. A binding limited to the frontmost app wins, otherwise the first global one. The runner then executes the binding's single action. Failures go to an error callback instead of throwing, and scripts run out of process with a 30 second timeout. A binding's optional `haptic` preset plays a trackpad tap when it fires through the MultitouchSupport actuator; the 15 presets use the system actuation ids 16, 1, 2, 3, 4, 5, 6 and 15 where they exist and play short sequences of those for the spring/triple/click styles. NSHapticFeedbackManager is a no-op for an accessory app; it stays only as a fallback when no actuator opens. A chained second step keeps its default light tick when no preset is set.
 
 Config changes flow the other way. `ConfigStore.watch` watches the directory and the file, debounces by 50 ms, and delivers either a new `Configuration` or a `ConfigError`. The app swaps in a valid configuration and keeps the previous one on error. The settings window edits the same `Configuration` and saves through `ConfigStore`, so the file and the editor stay in sync.
 
@@ -45,7 +45,8 @@ Actions that run code (shell script, AppleScript, Shortcut, file, URL) are gated
 Configuration  { version: Int, settings: Settings, bindings: [Binding] }
 Settings       { enabled, showMenuBarIcon, launchAtLogin: Bool, sensitivity: 0...1 }
 Binding        { id: UUID, gesture: String, modifiers: ["cmd","shift","ctrl","opt"],
-                 apps: [bundle id], action: Action, enabled: Bool, name: String? }
+                 apps: [bundle id], action: Action, enabled: Bool, name: String?,
+                 haptic: HapticFeedback? }
 Action         { "type": <kind>, ...fields }   flat, the fields depend on the kind
 ```
 
@@ -73,6 +74,7 @@ Perform the gesture within 120 seconds of starting it. Recording begins at the f
 None of these are covered by Apple's compatibility promises. Each can change or disappear in any macOS update.
 
 - MultitouchSupport (`MTDeviceCreateList`, `MTRegisterContactFrameCallback`, `MTDeviceStart`, `MTDeviceStop`, `MTDeviceIsBuiltIn`), linked from `/System/Library/PrivateFrameworks`. This is the only source of raw touches, so if it breaks, the app does nothing. Risk is high impact, low frequency. The struct layout in `CMultitouch.h` is reverse engineered, so a layout change would produce garbage coordinates before it produces a crash. `og-record` and the fixtures make that visible.
+- MultitouchSupport actuators (`MTActuatorCreateFromDeviceID`, `MTActuatorOpen`, `MTActuatorActuate`, `MTActuatorClose`, `MTDeviceGetDeviceID`). They drive the Taptic Engine directly because `NSHapticFeedbackManager` does not work for a menu-bar accessory app. If they change, only haptic feedback is lost.
 - `_AXUIElementGetWindow`, found at runtime with `dlsym`, maps an Accessibility window to a window id. If missing, window lookup fails and focus actions do nothing.
 - `GetProcessForPID` and `_SLPSSetFrontProcessWithOptions`, also found with `dlsym`, bring forward a window on another Space, which public API cannot do. If missing, switching to such windows fails and the rest still works.
 

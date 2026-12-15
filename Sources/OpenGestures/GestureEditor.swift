@@ -22,6 +22,7 @@ struct GestureEditor: View {
     @ViewState private var action: Action
     @ViewState private var name: String
     @ViewState private var keepPointerStill: Bool
+    @ViewState private var haptic: HapticFeedback?
     @ViewState private var showDetails: Bool
     @ViewState private var recording = false
     @ViewState private var live: [Touch]?
@@ -38,6 +39,7 @@ struct GestureEditor: View {
         _action = State(initialValue: binding.action)
         _name = State(initialValue: binding.name ?? "")
         _keepPointerStill = State(initialValue: binding.keepPointerStill)
+        _haptic = State(initialValue: binding.haptic)
         _showDetails = State(initialValue: false)
     }
 
@@ -47,7 +49,8 @@ struct GestureEditor: View {
         let chained = steps.count > 1 && steps[0].gesture.canContinue
         if chained { last.fingers = steps[0].gesture.fingers }
         return BindingFields(gesture: chained || steps.count == 1 ? last.gesture : steps[0].gesture, after: chained ? steps[0].gesture : nil,
-                      modifiers: modifiers, apps: apps, place: place, action: action, name: name, keepPointerStill: keepPointerStill)
+                      modifiers: modifiers, apps: apps, place: place, action: action, name: name, keepPointerStill: keepPointerStill,
+                      haptic: haptic)
     }
 
     private var result: GestureBinding { fields.applied(to: original) }
@@ -62,7 +65,7 @@ struct GestureEditor: View {
                     contextual
                     if let problem { Label(problem, systemImage: "xmark.octagon").foregroundStyle(.red) }
                     NoteList(notes: Notes(others + [result], only: result.id))
-                    if showDetails { Details(steps: $steps, modifiers: $modifiers, apps: $apps, place: $place, name: $name) }
+                    if showDetails { Details(steps: $steps, modifiers: $modifiers, apps: $apps, place: $place, name: $name, haptic: $haptic) }
                 }
                 .padding(Design.spacing * 2.5)
             }
@@ -419,6 +422,7 @@ private struct Details: View {
     @SwiftUI.Binding var apps: [String]
     @SwiftUI.Binding var place: Place
     @SwiftUI.Binding var name: String
+    @SwiftUI.Binding var haptic: HapticFeedback?
 
     var body: some View {
         Form {
@@ -470,6 +474,19 @@ private struct Details: View {
                     }
                 }
                 Menu("Add App") { AppsMenu(apps: $apps) }
+            }
+            Section {
+                Picker("Feedback type", selection: $haptic) {
+                    Text("None").tag(HapticFeedback?.none)
+                    ForEach(HapticFeedback.allCases, id: \.self) { feedback in
+                        Text(feedback.title).tag(Optional(feedback))
+                    }
+                }
+            } header: {
+                Text("Haptic feedback")
+            } footer: {
+                Text("Choose the trackpad feedback played when this gesture runs. Different actions can use different feedback types.")
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

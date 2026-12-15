@@ -59,6 +59,7 @@ To change a gesture, you edit a sentence, and every part of it is a menu. Or cli
 - Clashes with macOS's own gestures are marked next to the gesture, with a button to the right setting. OpenGestures never changes your system settings.
 - Updates keep your gestures. New gestures in an update arrive switched off and are shown once.
 - If you like, a small label near the pointer names what just ran (General › Show what ran).
+- Feel it: Show Details › Feedback type picks one of 15 trackpad haptic feedback presets for a gesture (Very Light through Triple Strong and the click presets); None is silent.
 
 ## Install
 
@@ -123,6 +124,7 @@ A binding can add:
 - `apps`: bundle identifiers the binding is limited to. It counts when the window under the pointer belongs to one of them, or, with no window under the pointer, the front app.
 - `place`: `titleBar`, `dock`, `menuBar` or `fullScreen`. For the first three the pointer must be there when the gesture starts; `fullScreen` means the front window is in full screen.
 - `after`: another gesture id. The binding is the second step of a chain and fires when its gesture follows that one without the fingers lifting.
+- `haptic`: one of the trackpad's built-in feedback presets: `veryLight`, `light`, `strong`, `lightThenStrong`, `doubleStrong`, `doubleLight`, `springLight`, `springStrong`, `tripleStrong`, `tripleLight`, `light2`, `normalClick`, `forceClick`, `silentNormalClick` or `silentForceClick`. Played when the binding runs; leave it out for no feedback.
 
 The most specific binding wins: a place beats anywhere, then an app beats all apps.
 

@@ -48,6 +48,49 @@ public enum Place: String, Codable, Sendable, CaseIterable {
     case fullScreen
 }
 
+/// A built-in trackpad haptic feedback preset for a binding. Nil on the binding means no feedback.
+public enum HapticFeedback: String, Codable, Sendable, CaseIterable {
+    case veryLight, light, strong, lightThenStrong, doubleStrong, doubleLight
+    case springLight, springStrong, tripleStrong, tripleLight, light2
+    case normalClick, forceClick, silentNormalClick, silentForceClick
+
+    /// The MultitouchSupport actuation id for this preset (the numbering of the system's `__tpad_act_plist`).
+    public var actuationID: Int32 {
+        switch self {
+        case .veryLight: 16
+        case .light: 1
+        case .strong: 2
+        case .lightThenStrong: 3
+        case .doubleStrong: 4
+        case .doubleLight: 5
+        case .springLight: 6
+        case .springStrong: 7
+        case .tripleStrong: 8
+        case .tripleLight: 9
+        case .light2: 10
+        case .normalClick: 12
+        case .forceClick: 13
+        case .silentNormalClick: 14
+        case .silentForceClick: 15
+        }
+    }
+
+    /// The actuation ids to play in order. The system has direct presets for most of them; the "spring", "triple" and click styles without a native id are approximated with short repeated pulses
+    /// of the closest native preset.
+    public var actuationPulses: [Int32] {
+        switch self {
+        case .springStrong: [6, 2]
+        case .tripleStrong: [2, 2, 2]
+        case .tripleLight: [1, 1, 1]
+        case .normalClick: [1]
+        case .forceClick: [2]
+        case .silentNormalClick: [15]
+        case .light2: [1]
+        default: [actuationID]
+        }
+    }
+}
+
 /// A gesture, the modifiers that must be held, the apps it is limited to, and what it does.
 public struct Binding: Identifiable, Equatable, Codable, Sendable {
     public var id: UUID
@@ -64,9 +107,11 @@ public struct Binding: Identifiable, Equatable, Codable, Sendable {
     public var name: String?
     /// For sliding gestures: the pointer stays where it was while the finger slides.
     public var keepPointerStill: Bool
+    /// The haptic feedback played when this binding fires; nil means none.
+    public var haptic: HapticFeedback?
 
     public init(id: UUID = UUID(), gesture: Gesture, after: Gesture? = nil, modifiers: Modifiers = [], apps: [String] = [], place: Place = .anywhere,
-                action: Action, enabled: Bool = true, name: String? = nil, keepPointerStill: Bool = true) {
+                action: Action, enabled: Bool = true, name: String? = nil, keepPointerStill: Bool = true, haptic: HapticFeedback? = nil) {
         self.id = id
         self.gesture = gesture
         self.after = after
@@ -77,11 +122,12 @@ public struct Binding: Identifiable, Equatable, Codable, Sendable {
         self.enabled = enabled
         self.name = name
         self.keepPointerStill = keepPointerStill
+        self.haptic = haptic
     }
 
     public var isGlobal: Bool { apps.isEmpty }
 
-    private enum CodingKeys: String, CodingKey { case id, gesture, after, modifiers, apps, place, action, enabled, name, keepPointerStill }
+    private enum CodingKeys: String, CodingKey { case id, gesture, after, modifiers, apps, place, action, enabled, name, keepPointerStill, haptic }
 
     /// Lenient on optional fields so hand-written config stays short.
     public init(from decoder: Decoder) throws {
@@ -96,6 +142,7 @@ public struct Binding: Identifiable, Equatable, Codable, Sendable {
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
         name = try c.decodeIfPresent(String.self, forKey: .name)
         keepPointerStill = try c.decodeIfPresent(Bool.self, forKey: .keepPointerStill) ?? true
+        haptic = try c.decodeIfPresent(HapticFeedback.self, forKey: .haptic)
     }
 
     /// Writes `place` only when it is not `anywhere`, so most bindings in the file stay as they were.
@@ -111,5 +158,6 @@ public struct Binding: Identifiable, Equatable, Codable, Sendable {
         try c.encode(enabled, forKey: .enabled)
         try c.encodeIfPresent(name, forKey: .name)
         if !keepPointerStill { try c.encode(false, forKey: .keepPointerStill) }
+        try c.encodeIfPresent(haptic, forKey: .haptic)
     }
 }

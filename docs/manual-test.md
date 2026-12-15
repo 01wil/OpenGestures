@@ -84,6 +84,7 @@ Add a binding for each in the settings window, with any gesture you like, and fi
 - [ ] Advanced tuning is collapsed by default.
 - [ ] The launch at login toggle works: log out and in, and the app starts.
 - [ ] The menu bar icon can be hidden and shown again.
+- [ ] Open a gesture › Show Details › Feedback type: choose a preset (e.g. Very Light, Light, Strong, Spring Light, Triple Strong) and fire it. The trackpad taps accordingly; None is silent. A chained second step still ticks when no preset is set.
 
 ## Conflict warning
 
