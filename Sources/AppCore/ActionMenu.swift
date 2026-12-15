@@ -24,7 +24,7 @@ public enum ActionMenu {
             + [("Volume (slide)", .adjust(.volume)), ("Brightness (slide)", .adjust(.brightness))]),
         Section(title: "System", items: [SystemKey.missionControl, .appExpose, .showDesktop, .desktopLeft, .desktopRight, .launchpad, .screenshot,
                                           .screenshotSelection, .lockScreen, .sleep].map { ($0.title, .systemKey($0)) }),
-        Section(title: "Mouse", items: MouseButton.allCases.map { ("\($0.rawValue.capitalized) click", .mouseClick($0)) }
+        Section(title: "Mouse", items: MouseButton.allCases.map { ("\($0.title) click", .mouseClick($0)) }
             + [("Move pointer to next display", .cursorToNextDisplay)]),
         Section(title: "Keyboard, web and scripts", items: [
             ("Keyboard shortcut…", .keyboardShortcut(KeyCombo(key: ""))), ("Open URL…", .openURL("")),

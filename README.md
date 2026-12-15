@@ -146,7 +146,7 @@ Keyboard, media and system
 - systemKey: playPause, nextTrack, previousTrack, volumeUp, volumeDown, mute, brightnessUp, brightnessDown, missionControl, appExpose, launchpad, showDesktop, desktopLeft, desktopRight, lockScreen, sleep, screenshot, screenshotSelection
 - playback: playPause, nextTrack or previousTrack sent to one app (`bundleID` `com.apple.Music` or `com.spotify.client`), so it reaches that app even when something else played last. macOS asks once to allow it
 - adjust: volume or brightness, for edge slides
-- mouseClick: left, right or middle click at the cursor
+- mouseClick: left, right, middle or buttons 3–8 at the cursor, optionally with modifier keys
 
 Open and run
 

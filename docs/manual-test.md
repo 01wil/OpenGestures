@@ -35,7 +35,7 @@ Add a binding for each in the settings window, with any gesture you like, and fi
 - [ ] Run AppleScript: `display notification "hi"` shows a notification.
 - [ ] Run a Shortcut: a shortcut from the Shortcuts app runs.
 - [ ] Media and system keys: play/pause, volume up and down, brightness up and down, Mission Control, App Exposé, Launchpad, show desktop each work.
-- [ ] Mouse click: left, right and middle click land at the cursor.
+- [ ] Mouse click: left, right and middle click land at the cursor. A click with modifiers held (cmd-click) and a button-3/4 click work too.
 - [ ] Move cursor to next display moves the pointer.
 - [ ] Window layouts: maximize, center, both halves, top and bottom halves and the four quarters place the focused window correctly.
 - [ ] Restore by repeating: apply a layout (say left half) to a window, then fire the same layout again. The window returns to its earlier size and position.

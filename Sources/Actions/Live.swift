@@ -35,16 +35,17 @@ public struct SystemEventPoster: EventPosting {
         return result
     }
 
-    public func postMouse(_ button: MouseButton, down: Bool) {
+    public func postMouse(_ button: MouseButton, down: Bool, flags: CGEventFlags) {
         let at = CGEvent(source: nil)?.location ?? .zero
-        let (type, cg): (CGEventType, CGMouseButton) = switch button {
-        case .left: (down ? .leftMouseDown : .leftMouseUp, .left)
-        case .right: (down ? .rightMouseDown : .rightMouseUp, .right)
-        case .middle: (down ? .otherMouseDown : .otherMouseUp, .center)
+        let type: CGEventType = switch button {
+        case .left: down ? .leftMouseDown : .leftMouseUp
+        case .right: down ? .rightMouseDown : .rightMouseUp
+        default: down ? .otherMouseDown : .otherMouseUp
         }
         let event = CGEvent(mouseEventSource: CGEventSource(stateID: .hidSystemState), mouseType: type,
-                            mouseCursorPosition: at, mouseButton: cg)
+                            mouseCursorPosition: at, mouseButton: CGMouseButton(rawValue: UInt32(button.buttonNumber))!)
         event?.setIntegerValueField(.mouseEventClickState, value: 1)
+        if !flags.isEmpty { event?.flags = flags }
         post(event)
     }
 

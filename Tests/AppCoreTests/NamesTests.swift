@@ -48,6 +48,8 @@ import Testing
         #expect(Action.shortcut(name: "Focus").summary() == "Run shortcut “Focus”")
         #expect(Action.systemKey(.playPause).summary() == "Play or pause")
         #expect(Action.mouseClick(.right).summary() == "Right click")
+        #expect(Action.mouseClick(.left, modifiers: .command).summary() == "⌘Left click")
+        #expect(Action.mouseClick(.button4).summary() == "Button 4 click")
         #expect(Action.adjust(.volume).summary() == "Adjust volume")
     }
 

@@ -183,7 +183,7 @@ extension Action {
         case let .shortcut(name): "Run shortcut “\(name)”"
         case let .systemKey(k): k.title
         case let .playback(k, app): "\(k.title) in \(appName(app) ?? Playback.apps.first { $0.id == app }?.name ?? app)"
-        case let .mouseClick(b): "\(b.rawValue.capitalized) click"
+        case let .mouseClick(b, modifiers): modifiers.isEmpty ? "\(b.title) click" : "\(modifiers.symbols.joined())\(b.title) click"
         case let .windowLayout(l): l.title
         case let .window(w): w.title
         case let .adjust(t): "Adjust \(t.rawValue)"

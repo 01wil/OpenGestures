@@ -28,7 +28,9 @@ final class Fake: WindowCommands, EventPosting, ProcessLaunching, WorkspaceOpeni
     func postKey(keyCode: CGKeyCode, flags: CGEventFlags, down: Bool) {
         add("key.\(keyCode).\(flags.rawValue).\(down ? "down" : "up")")
     }
-    func postMouse(_ button: MouseButton, down: Bool) { add("mouse.\(button.rawValue).\(down ? "down" : "up")") }
+    func postMouse(_ button: MouseButton, down: Bool, flags: CGEventFlags) {
+        add(flags.isEmpty ? "mouse.\(button.rawValue).\(down ? "down" : "up")" : "mouse.\(button.rawValue).\(flags.rawValue).\(down ? "down" : "up")")
+    }
     func postMediaKey(_ key: Int32, down: Bool) { add("media.\(key).\(down ? "down" : "up")") }
 
     func launch(_ executable: String, arguments: [String], timeout: TimeInterval,

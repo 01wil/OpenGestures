@@ -55,9 +55,10 @@ public final class ActionRunner: @unchecked Sendable {
             case let .playback(key, app):
                 guard let script = Playback.script(key, app: app) else { throw ActionError.appNotFound(app) }
                 launch("/usr/bin/osascript", ["-e", script])
-            case let .mouseClick(button):
-                events.postMouse(button, down: true)
-                events.postMouse(button, down: false)
+            case let .mouseClick(button, modifiers):
+                let flags = Self.flags(modifiers)
+                events.postMouse(button, down: true, flags: flags)
+                events.postMouse(button, down: false, flags: flags)
             case .previousWindow: try windows.focusPreviousWindow()
             case .nextWindow: try windows.focusNextWindow()
             case .previousDisplay: try windows.moveFocusedWindowToPreviousDisplay()
