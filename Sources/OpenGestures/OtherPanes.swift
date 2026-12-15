@@ -3,6 +3,7 @@
 import AppCore
 import AppKit
 import Config
+import Localization
 import ServiceManagement
 import SwiftUI
 
@@ -16,32 +17,32 @@ struct GeneralPane: View {
         Form {
             Section {
                 Toggle(isOn: setting(\.enabled)) {
-                    Text("Gestures on")
-                    Text("Pause every gesture at once. The menu bar icon has the same switch.")
+                    Text(L10n.t("Gestures on"))
+                    Text(L10n.t("Pause every gesture at once. The menu bar icon has the same switch."))
                 }
-                Toggle("Launch at login", isOn: launchAtLogin)
+                Toggle(L10n.t("Launch at login"), isOn: launchAtLogin)
                 if let login = model.loginItem {
                     if let error = login.error {
-                        Text("Couldn’t change launch at login: \(error)").foregroundStyle(.red)
+                        Text(L10n.t("Couldn’t change launch at login: %@", error)).foregroundStyle(.red)
                     }
                     if login.status == .requiresApproval {
                         LabeledContent {
-                            Button("Open Login Items…") { SMAppService.openSystemSettingsLoginItems() }
+                            Button(L10n.t("Open Login Items…")) { SMAppService.openSystemSettingsLoginItems() }
                         } label: {
-                            Text("Requires approval in System Settings › General › Login Items.").foregroundStyle(.orange)
+                            Text(L10n.t("Requires approval in System Settings › General › Login Items.")).foregroundStyle(.orange)
                         }
                     }
                 }
                 Toggle(isOn: setting(\.showMenuBarIcon)) {
-                    Text("Show menu bar icon")
-                    Text("When hidden, open OpenGestures again to get here.")
+                    Text(L10n.t("Show menu bar icon"))
+                    Text(L10n.t("When hidden, open OpenGestures again to get here."))
                 }
             }
-            Section("Feel") {
+            Section(L10n.t("Feel")) {
                 LabeledContent {
                     Slider(value: .init(get: { precision ?? 1 - model.config.settings.sensitivity }, set: { precision = $0 }), in: 0...1) {
-                        Text("Sensitivity")
-                    } minimumValueLabel: { Text("Easy") } maximumValueLabel: { Text("Precise") } onEditingChanged: { editing in
+                        Text(L10n.t("Sensitivity"))
+                    } minimumValueLabel: { Text(L10n.t("Easy")) } maximumValueLabel: { Text(L10n.t("Precise")) } onEditingChanged: { editing in
                         guard !editing, let p = precision else { return }
                         model.update { $0.settings.sensitivity = 1 - p }
                         precision = nil
@@ -49,14 +50,14 @@ struct GeneralPane: View {
                     .labelsHidden()
                     .frame(maxWidth: 260)
                 } label: {
-                    Text("Sensitivity")
-                    Text("Easy reacts to small movements; Precise needs deliberate ones.")
+                    Text(L10n.t("Sensitivity"))
+                    Text(L10n.t("Easy reacts to small movements; Precise needs deliberate ones."))
                 }
                 LabeledContent {
                     Slider(value: .init(get: { corner ?? model.config.settings.cornerSize }, set: { corner = $0 }),
                            in: Settings.cornerSizes) {
-                        Text("Corner size")
-                    } minimumValueLabel: { Text("Small") } maximumValueLabel: { Text("Large") } onEditingChanged: { editing in
+                        Text(L10n.t("Corner size"))
+                    } minimumValueLabel: { Text(L10n.t("Small")) } maximumValueLabel: { Text(L10n.t("Large")) } onEditingChanged: { editing in
                         guard !editing, let c = corner else { return }
                         model.update { $0.settings.cornerSize = c }
                         corner = nil
@@ -64,62 +65,77 @@ struct GeneralPane: View {
                     .labelsHidden()
                     .frame(maxWidth: 260)
                 } label: {
-                    Text("Corner size")
-                    Text("How far into the trackpad a corner tap or corner force click reaches.")
+                    Text(L10n.t("Corner size"))
+                    Text(L10n.t("How far into the trackpad a corner tap or corner force click reaches."))
                 }
                 Toggle(isOn: setting(\.showFeedback)) {
-                    Text("Show what ran")
-                    Text("A small label near the pointer names the action, then fades.")
+                    Text(L10n.t("Show what ran"))
+                    Text(L10n.t("A small label near the pointer names the action, then fades."))
                 }
             }
-            Section("Behavior") {
+            Section(L10n.t("Behavior")) {
                 Toggle(isOn: setting(\.blockAppResponses)) {
-                    Text("Keep apps from reacting to gestures")
-                    Text("While a gesture of three or more fingers is on the trackpad, apps don’t also scroll or go back a page.")
+                    Text(L10n.t("Keep apps from reacting to gestures"))
+                    Text(L10n.t("While a gesture of three or more fingers is on the trackpad, apps don’t also scroll or go back a page."))
                 }
                 Toggle(isOn: setting(\.ignoreTapsWhileTyping)) {
-                    Text("Ignore taps while typing")
-                    Text("Taps right after a key press are skipped, so a resting hand doesn’t trigger them.")
+                    Text(L10n.t("Ignore taps while typing"))
+                    Text(L10n.t("Taps right after a key press are skipped, so a resting hand doesn’t trigger them."))
                 }
                 Toggle(isOn: setting(\.alwaysShowDetails)) {
-                    Text("Always show details in the gesture editor")
-                    Text("Every gesture opens with all its settings, not just the sentence.")
+                    Text(L10n.t("Always show details in the gesture editor"))
+                    Text(L10n.t("Every gesture opens with all its settings, not just the sentence."))
                 }
             }
-            Section("Updates") {
+            Section(L10n.t("Updates")) {
                 Toggle(isOn: setting(\.checkForUpdates)) {
-                    Text("Check for updates automatically")
-                    Text("Once a day OpenGestures asks GitHub for the latest version. Nothing about you or your Mac is sent.")
+                    Text(L10n.t("Check for updates automatically"))
+                    Text(L10n.t("Once a day OpenGestures asks GitHub for the latest version. Nothing about you or your Mac is sent."))
                 }
                 UpdateRow()
+            }
+            Section(L10n.t("Language")) {
+                Picker(selection: language) {
+                    ForEach(AppLanguage.allCases, id: \.self) { language in
+                        Text(language.title).tag(language)
+                    }
+                } label: {
+                    Text(L10n.t("Language"))
+                    Text(L10n.t("Follows the Mac’s language by default."))
+                }
             }
             Section {
                 LabeledContent {
                     HStack {
-                        Button("Reveal") { delegate?.revealConfigFile() }
-                        Button("Open") { delegate?.openConfigFile() }
+                        Button(L10n.t("Reveal")) { delegate?.revealConfigFile() }
+                        Button(L10n.t("Open")) { delegate?.openConfigFile() }
                     }
                 } label: {
-                    Text("Config file")
+                    Text(L10n.t("Config file"))
                     Text((model.store.url.path as NSString).abbreviatingWithTildeInPath)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
             } header: {
-                Text("Your gestures")
+                Text(L10n.t("Your gestures"))
             } footer: {
-                Text("All your gestures and settings are saved in this file. To use the same gestures on another Mac, copy it there, or keep it in a synced folder and link to it from here.")
+                Text(L10n.t("All your gestures and settings are saved in this file. To use the same gestures on another Mac, copy it there, or keep it in a synced folder and link to it from here."))
                     .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
         .disabled(!model.canEdit)
-        .navigationTitle("General")
+        .navigationTitle(L10n.t("General"))
         .task { model.refreshLoginItem() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.refreshLoginItem() }
+        .onChange(of: model.config.settings.language) { _, _ in (NSApp.delegate as? AppDelegate)?.refreshMainMenu() }
     }
 
     private var delegate: AppDelegate? { NSApp.delegate as? AppDelegate }
+
+    private var language: Binding<AppLanguage> {
+        .init(get: { model.config.settings.language }, set: { value in model.update { $0.settings.language = value } })
+    }
 
     /// Shows the real login item state, not just the setting.
     private var launchAtLogin: Binding<Bool> {
@@ -142,16 +158,16 @@ struct UpdateRow: View {
             switch updater.state {
             case .checking, .installing: ProgressView().controlSize(.small)
             case let .available(release):
-                Button("Install \(release.version.description)…") { (NSApp.delegate as? AppDelegate)?.showUpdate(release) }
+                Button(L10n.t("Install %@…", release.version.description)) { (NSApp.delegate as? AppDelegate)?.showUpdate(release) }
             default:
-                Button("Check Now") { Task { await updater.check() } }
+                Button(L10n.t("Check Now")) { Task { await updater.check() } }
             }
         } label: {
-            Text("OpenGestures \(System.version)")
+            Text(L10n.t("OpenGestures %@", System.version))
             switch updater.state {
-            case .upToDate: Text("This is the latest version.")
-            case let .available(release): Text("Version \(release.version.description) is available.")
-            case .installing: Text("Installing…")
+            case .upToDate: Text(L10n.t("This is the latest version."))
+            case let .available(release): Text(L10n.t("Version %@ is available.", release.version.description))
+            case .installing: Text(L10n.t("Installing…"))
             case let .failed(message): Text(message).foregroundStyle(.orange)
             default: EmptyView()
             }
@@ -171,17 +187,17 @@ struct UpdateView: View {
             HStack(spacing: Design.spacing * 1.5) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("OpenGestures \(release.version.description) is available").font(.headline)
+                    Text(L10n.t("OpenGestures %@ is available", release.version.description)).font(.headline)
                     Text(Updater.canInstall
-                         ? "You have \(System.version). Your gestures and settings stay as they are."
-                         : "You have \(System.version), signed with your own certificate. Build the new version from source, or download it from the release page.")
+                         ? L10n.t("You have %@. Your gestures and settings stay as they are.", System.version)
+                         : L10n.t("You have %@, signed with your own certificate. Build the new version from source, or download it from the release page.", System.version))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             ScrollView {
                 // Plain text on purpose: release notes come from the network.
-                Text(release.notes.isEmpty ? "No release notes." : release.notes)
+                Text(release.notes.isEmpty ? L10n.t("No release notes.") : release.notes)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(Design.spacing)
@@ -191,17 +207,17 @@ struct UpdateView: View {
             if case let .failed(message) = state { Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
             HStack {
                 if Updater.canInstall {
-                    Link("Release on GitHub", destination: URL(string: "https://github.com/01wil/OpenGestures/releases/latest")!)
+                    Link(L10n.t("Release on GitHub"), destination: URL(string: "https://github.com/01wil/OpenGestures/releases/latest")!)
                 }
                 Spacer()
-                Button("Later", action: close).keyboardShortcut(.cancelAction)
+                Button(L10n.t("Later"), action: close).keyboardShortcut(.cancelAction)
                 if Updater.canInstall {
-                    Button(state == .installing ? "Installing…" : "Install and Relaunch") { Task { await model.updater.install(release) } }
+                    Button(state == .installing ? L10n.t("Installing…") : L10n.t("Install and Relaunch")) { Task { await model.updater.install(release) } }
                         .keyboardShortcut(.defaultAction)
                         .buttonStyle(.borderedProminent)
                         .disabled(state == .installing)
                 } else {
-                    Button("Open Release Page") { NSWorkspace.shared.open(URL(string: "https://github.com/01wil/OpenGestures/releases/latest")!) }
+                    Button(L10n.t("Open Release Page")) { NSWorkspace.shared.open(URL(string: "https://github.com/01wil/OpenGestures/releases/latest")!) }
                         .keyboardShortcut(.defaultAction)
                         .buttonStyle(.borderedProminent)
                 }
@@ -223,22 +239,22 @@ struct RegrantView: View {
             HStack(spacing: Design.spacing * 1.5) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Turn Accessibility on again").font(.headline)
-                    Text("After an update, macOS can stop recognizing OpenGestures, even though its switch still looks on. Removing it and adding it again fixes this.")
+                    Text(L10n.t("Turn Accessibility on again")).font(.headline)
+                    Text(L10n.t("After an update, macOS can stop recognizing OpenGestures, even though its switch still looks on. Removing it and adding it again fixes this."))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             VStack(alignment: .leading, spacing: Design.spacing) {
-                Step(n: 1, text: "Click Open Accessibility Settings below.")
-                Step(n: 2, text: "Select OpenGestures in the list and click the minus button (−).")
-                Step(n: 3, text: "Click the plus button (+), choose OpenGestures in Applications, and switch it on.")
+                Step(n: 1, text: L10n.t("Click Open Accessibility Settings below."))
+                Step(n: 2, text: L10n.t("Select OpenGestures in the list and click the minus button (−)."))
+                Step(n: 3, text: L10n.t("Click the plus button (+), choose OpenGestures in Applications, and switch it on."))
             }
             HStack {
                 AccessibilityStatus()
                 Spacer()
-                Button("Later", action: close)
-                Button("Open Accessibility Settings") { NSWorkspace.shared.open(System.accessibilitySettings) }
+                Button(L10n.t("Later"), action: close)
+                Button(L10n.t("Open Accessibility Settings")) { NSWorkspace.shared.open(System.accessibilitySettings) }
                     .buttonStyle(.borderedProminent)
             }
         }
@@ -268,9 +284,9 @@ struct AccessibilityStatus: View {
         let granted = model.accessibilityGranted
         Group {
             if granted {
-                Label("On", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                Label(L10n.t("On"), systemImage: "checkmark.circle.fill").foregroundStyle(.green)
             } else {
-                Label("Off", systemImage: "exclamationmark.circle.fill").foregroundStyle(.orange)
+                Label(L10n.t("Off"), systemImage: "exclamationmark.circle.fill").foregroundStyle(.orange)
             }
         }
         .labelStyle(.titleAndIcon)
@@ -298,8 +314,8 @@ struct PermissionsPane: View {
                         .foregroundStyle(.tint)
                         .frame(width: 32)
                     VStack(alignment: .leading, spacing: Design.spacing / 2) {
-                        Text("Accessibility").font(.headline)
-                        Text("Lets OpenGestures arrange and switch windows, and press the keys and clicks your gestures ask for.")
+                        Text(L10n.t("Accessibility")).font(.headline)
+                        Text(L10n.t("Lets OpenGestures arrange and switch windows, and press the keys and clicks your gestures ask for."))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -310,14 +326,14 @@ struct PermissionsPane: View {
                 if !granted {
                     HStack {
                         Spacer()
-                        Button("Open Accessibility Settings…", action: System.requestAccessibility)
+                        Button(L10n.t("Open Accessibility Settings…"), action: System.requestAccessibility)
                             .buttonStyle(.borderedProminent)
                     }
                 }
             } footer: {
                 HStack(alignment: .firstTextBaseline, spacing: Design.spacing / 2) {
-                    Text("Switch is on, but gestures do nothing?").foregroundStyle(.secondary)
-                    Button("Show How to Fix It") { (NSApp.delegate as? AppDelegate)?.showRegrant() }
+                    Text(L10n.t("Switch is on, but gestures do nothing?")).foregroundStyle(.secondary)
+                    Button(L10n.t("Show How to Fix It")) { (NSApp.delegate as? AppDelegate)?.showRegrant() }
                         .buttonStyle(.link)
                     Spacer()
                 }
@@ -325,7 +341,7 @@ struct PermissionsPane: View {
             }
         }
         .formStyle(.grouped)
-        .navigationTitle("Permissions")
+        .navigationTitle(L10n.t("Permissions"))
     }
 }
 
@@ -336,13 +352,13 @@ struct AboutPane: View {
                 .resizable()
                 .frame(width: Design.aboutIcon, height: Design.aboutIcon)
             Text("OpenGestures").font(.title2).bold()
-            Text("Version \(System.version) · Free software under GPL-3.0-or-later").foregroundStyle(.secondary)
+            Text(L10n.t("Version %@ · Free software under GPL-3.0-or-later", System.version)).foregroundStyle(.secondary)
             Link("github.com/01wil/OpenGestures", destination: System.repository)
-            Button("Show Welcome…") { (NSApp.delegate as? AppDelegate)?.showOnboarding() }
+            Button(L10n.t("Show Welcome…")) { (NSApp.delegate as? AppDelegate)?.showOnboarding() }
                 .padding(.top)
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .navigationTitle("About")
+        .navigationTitle(L10n.t("About"))
     }
 }

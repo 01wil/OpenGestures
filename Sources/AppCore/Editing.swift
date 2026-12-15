@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import Config
+import Localization
 import Model
 
 public enum GestureKind: String, CaseIterable, Sendable {
@@ -8,20 +9,20 @@ public enum GestureKind: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .swipe: "Swipe"
-        case .tap: "Tap"
-        case .pinch: "Pinch"
-        case .rotate: "Rotate"
-        case .tipTap: "TipTap"
-        case .edgeSwipe: "Swipe from edge"
-        case .cornerTap: "Corner tap"
-        case .edgeSlide: "Slide along edge"
-        case .forceClick: "Force click"
-        case .cornerForceClick: "Corner force click"
-        case .doubleTap: "Double tap"
-        case .hold: "Hold"
-        case .click: "Click"
-        case .forceSwipe: "Force swipe"
+        case .swipe: L10n.t("Swipe")
+        case .tap: L10n.t("Tap")
+        case .pinch: L10n.t("Pinch")
+        case .rotate: L10n.t("Rotate")
+        case .tipTap: L10n.t("TipTap")
+        case .edgeSwipe: L10n.t("Swipe from edge")
+        case .cornerTap: L10n.t("Corner tap")
+        case .edgeSlide: L10n.t("Slide along edge")
+        case .forceClick: L10n.t("Force click")
+        case .cornerForceClick: L10n.t("Corner force click")
+        case .doubleTap: L10n.t("Double tap")
+        case .hold: L10n.t("Hold")
+        case .click: L10n.t("Click")
+        case .forceSwipe: L10n.t("Force swipe")
         }
     }
 

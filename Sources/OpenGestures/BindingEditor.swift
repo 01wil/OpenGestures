@@ -3,6 +3,7 @@
 import Actions
 import AppCore
 import CoreGraphics
+import Localization
 import Model
 import SwiftUI
 
@@ -13,18 +14,18 @@ struct GestureParameter: View {
     var body: some View {
         switch draft.kind {
         case .swipe, .forceSwipe:
-            choice("Direction", $draft.direction, Gesture.Direction.allCases) { $0.rawValue.capitalized }
+            choice(L10n.t("Direction"), $draft.direction, Gesture.Direction.allCases) { L10n.t($0.rawValue.capitalized) }
         case .pinch:
-            choice("Direction", $draft.pinch, Gesture.PinchDirection.allCases) { $0 == .pinchIn ? "In" : "Out" }
+            choice(L10n.t("Direction"), $draft.pinch, Gesture.PinchDirection.allCases) { $0 == .pinchIn ? L10n.t("In") : L10n.t("Out") }
         case .rotate:
-            choice("Direction", $draft.rotation, Gesture.Rotation.allCases) { $0 == .clockwise ? "Clockwise" : "Counterclockwise" }
+            choice(L10n.t("Direction"), $draft.rotation, Gesture.Rotation.allCases) { $0 == .clockwise ? L10n.t("Clockwise") : L10n.t("Counterclockwise") }
         case .tipTap:
-            choice("Resting fingers", $draft.resting, Array(Gesture.tipTapResting)) { "\($0)" }
-            choice("Tap", $draft.side, GestureDraft.tipTapSides(resting: draft.resting)) { $0 == .middle ? "Between" : $0.rawValue.capitalized }
+            choice(L10n.t("Resting fingers"), $draft.resting, Array(Gesture.tipTapResting)) { "\($0)" }
+            choice(L10n.t("Tap"), $draft.side, GestureDraft.tipTapSides(resting: draft.resting)) { $0 == .middle ? L10n.t("Between") : L10n.t($0.rawValue.capitalized) }
         case .edgeSwipe, .edgeSlide:
-            choice("Edge", $draft.edge, Gesture.Edge.allCases) { $0.rawValue.capitalized }
+            choice(L10n.t("Edge"), $draft.edge, Gesture.Edge.allCases) { L10n.t($0.rawValue.capitalized) }
         case .cornerTap, .cornerForceClick:
-            choice("Corner", $draft.corner, Gesture.Corner.allCases) { $0.title.capitalized }
+            choice(L10n.t("Corner"), $draft.corner, Gesture.Corner.allCases) { L10n.t($0.title.capitalized) }
         case .tap, .forceClick, .doubleTap, .hold, .click:
             EmptyView()
         }
@@ -45,54 +46,54 @@ struct ActionFields: View {
     var body: some View {
         switch action {
         case let .windowLayout(layout):
-            Picker("Layout", selection: .init(get: { layout }, set: { action = .windowLayout($0) })) {
+            Picker(L10n.t("Layout"), selection: .init(get: { layout }, set: { action = .windowLayout($0) })) {
                 ForEach(WindowLayout.allCases, id: \.self) { Text($0.title) }
             }
         case let .keyboardShortcut(combo):
-            LabeledContent("Shortcut") { ShortcutRecorder(combo: combo) { action = .keyboardShortcut($0) } }
+            LabeledContent(L10n.t("Shortcut")) { ShortcutRecorder(combo: combo) { action = .keyboardShortcut($0) } }
         case let .openApp(id):
-            LabeledContent("App") {
+            LabeledContent(L10n.t("App")) {
                 HStack {
                     if !id.isEmpty { AppLabel(bundleID: id) }
-                    Button("Choose…") { if let picked = System.chooseApps(multiple: false).first { action = .openApp(bundleID: picked) } }
+                    Button(L10n.t("Choose…")) { if let picked = System.chooseApps(multiple: false).first { action = .openApp(bundleID: picked) } }
                 }
             }
         case let .openURL(url):
-            TextField("URL", text: .init(get: { url }, set: { action = .openURL($0) }), prompt: Text("https://"))
+            TextField(L10n.t("URL"), text: .init(get: { url }, set: { action = .openURL($0) }), prompt: Text("https://"))
         case let .openFile(path):
-            LabeledContent("File") {
+            LabeledContent(L10n.t("File")) {
                 HStack {
-                    Text(path.isEmpty ? "None" : (path as NSString).lastPathComponent).foregroundStyle(.secondary)
-                    Button("Choose…") { if let picked = System.chooseFile() { action = .openFile(path: picked) } }
+                    Text(path.isEmpty ? L10n.t("None") : (path as NSString).lastPathComponent).foregroundStyle(.secondary)
+                    Button(L10n.t("Choose…")) { if let picked = System.chooseFile() { action = .openFile(path: picked) } }
                 }
             }
         case let .shellScript(script):
-            ScriptField(title: "Script", text: .init(get: { script }, set: { action = .shellScript($0) }))
+            ScriptField(title: L10n.t("Script"), text: .init(get: { script }, set: { action = .shellScript($0) }))
         case let .appleScript(script):
-            ScriptField(title: "Script", text: .init(get: { script }, set: { action = .appleScript($0) }))
+            ScriptField(title: L10n.t("Script"), text: .init(get: { script }, set: { action = .appleScript($0) }))
         case let .shortcut(name):
-            TextField("Shortcut name", text: .init(get: { name }, set: { action = .shortcut(name: $0) }), prompt: Text("As named in Shortcuts"))
+            TextField(L10n.t("Shortcut name"), text: .init(get: { name }, set: { action = .shortcut(name: $0) }), prompt: Text(L10n.t("As named in Shortcuts")))
         case let .window(command):
-            Picker("Command", selection: .init(get: { command }, set: { action = .window($0) })) {
+            Picker(L10n.t("Command"), selection: .init(get: { command }, set: { action = .window($0) })) {
                 ForEach(WindowCommand.allCases, id: \.self) { Text($0.title) }
             }
         case let .systemKey(key):
             if Playback.supports(key) {
                 sendTo(key, app: nil)
             } else {
-                Picker("Key", selection: .init(get: { key }, set: { action = .systemKey($0) })) {
+                Picker(L10n.t("Key"), selection: .init(get: { key }, set: { action = .systemKey($0) })) {
                     ForEach(SystemKey.allCases, id: \.self) { Text($0.title) }
                 }
             }
         case let .playback(key, app):
             sendTo(key, app: app)
         case let .adjust(target):
-            Picker("Adjusts", selection: .init(get: { target }, set: { action = .adjust($0) })) {
-                ForEach(AdjustTarget.allCases, id: \.self) { Text($0.rawValue.capitalized) }
+            Picker(L10n.t("Adjusts"), selection: .init(get: { target }, set: { action = .adjust($0) })) {
+                ForEach(AdjustTarget.allCases, id: \.self) { Text(L10n.t($0.rawValue.capitalized)) }
             }
         case let .mouseClick(button):
-            Picker("Button", selection: .init(get: { button }, set: { action = .mouseClick($0) })) {
-                ForEach(MouseButton.allCases, id: \.self) { Text($0.rawValue.capitalized) }
+            Picker(L10n.t("Button"), selection: .init(get: { button }, set: { action = .mouseClick($0) })) {
+                ForEach(MouseButton.allCases, id: \.self) { Text($0.title) }
             }
             .pickerStyle(.segmented)
         case .previousWindow, .nextWindow, .previousDisplay, .nextDisplay, .cursorToNextDisplay:
@@ -106,11 +107,11 @@ extension ActionFields {
     @ViewBuilder func sendTo(_ key: SystemKey, app: String?) -> some View {
         let apps = Playback.apps.filter { $0.id == app || System.appName($0.id) != nil }
         Picker(selection: .init(get: { app ?? "" }, set: { action = $0.isEmpty ? .systemKey(key) : .playback(key, app: $0) })) {
-            Text("Whatever played last").tag("")
+            Text(L10n.t("Whatever played last")).tag("")
             ForEach(apps, id: \.id) { Text($0.name).tag($0.id) }
         } label: {
-            Text("Send to")
-            Text(app == nil ? "Like the media keys: a video in a browser can take it over." : "Only this app reacts. macOS asks once to allow it.")
+            Text(L10n.t("Send to"))
+            Text(app == nil ? L10n.t("Like the media keys: a video in a browser can take it over.") : L10n.t("Only this app reacts. macOS asks once to allow it."))
         }
     }
 }
@@ -144,7 +145,7 @@ struct ShortcutRecorder: View {
     @ViewState private var monitor: Any?
 
     var body: some View {
-        Button(monitor != nil ? "Type shortcut…" : combo.key.isEmpty ? "Record Shortcut" : combo.display, action: toggle)
+        Button(monitor != nil ? L10n.t("Type shortcut…") : combo.key.isEmpty ? L10n.t("Record Shortcut") : combo.display, action: toggle)
             .onDisappear(perform: stop)
     }
 

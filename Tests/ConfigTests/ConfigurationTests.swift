@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import Foundation
+import Localization
 import Testing
 import Model
 @testable import Config
@@ -78,6 +79,14 @@ import Model
         }
         #expect(error == .unsupportedVersion(found: 99, supported: Configuration.currentVersion))
         #expect(error?.localizedDescription.contains("99") == true)
+    }
+
+    @Test func languageDefaultsToSystemAndRoundTrips() throws {
+        #expect(try Configuration.decode(Data("{}".utf8)).settings.language == .system)
+        let c = try Configuration.decode(Data(#"{"settings": {"language": "zh-Hans"}}"#.utf8))
+        #expect(c.settings.language == .simplifiedChinese)
+        let roundTrip = try Configuration.decode(c.encoded())
+        #expect(roundTrip.settings.language == .simplifiedChinese)
     }
 
     @Test func badFieldErrorNamesThePath() {

@@ -5,6 +5,7 @@ import AppCore
 import AppKit
 import Config
 import IOKit
+import Localization
 import Model
 import MultitouchBridge
 import Windows
@@ -497,17 +498,17 @@ struct WindowCommandsAdapter: WindowCommands {
         guard ok else {
             let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "none"
             log.error("window action failed, frontmost app: \(front, privacy: .public)")
-            throw ActionError.failed(AXIsProcessTrusted() ? failure : "OpenGestures needs Accessibility access to control windows (Settings › Permissions).")
+            throw ActionError.failed(AXIsProcessTrusted() ? failure : L10n.t("OpenGestures needs Accessibility access to control windows (Settings › Permissions)."))
         }
     }
 
-    func focusPreviousWindow() throws { try perform("No previous window to switch to.") { $0.focusPreviousWindow() } }
-    func focusNextWindow() throws { try perform("No next window to switch to.") { $0.focusNextWindow() } }
-    func moveFocusedWindowToPreviousDisplay() throws { try perform("No other display to move the window to.") { $0.moveFocusedWindowToPreviousDisplay() } }
-    func moveFocusedWindowToNextDisplay() throws { try perform("No other display to move the window to.") { $0.moveFocusedWindowToNextDisplay() } }
-    func apply(layout: WindowLayout) throws { try perform("No window to arrange.") { $0.apply(layout: layout) } }
-    func moveCursorToNextDisplay() throws { try perform("No other display to move the pointer to.") { $0.moveCursorToNextDisplay() } }
-    func perform(_ command: WindowCommand) throws { try perform("Nothing to \(command.title.lowercased()).") { $0.perform(command) } }
+    func focusPreviousWindow() throws { try perform(L10n.t("No previous window to switch to.")) { $0.focusPreviousWindow() } }
+    func focusNextWindow() throws { try perform(L10n.t("No next window to switch to.")) { $0.focusNextWindow() } }
+    func moveFocusedWindowToPreviousDisplay() throws { try perform(L10n.t("No other display to move the window to.")) { $0.moveFocusedWindowToPreviousDisplay() } }
+    func moveFocusedWindowToNextDisplay() throws { try perform(L10n.t("No other display to move the window to.")) { $0.moveFocusedWindowToNextDisplay() } }
+    func apply(layout: WindowLayout) throws { try perform(L10n.t("No window to arrange.")) { $0.apply(layout: layout) } }
+    func moveCursorToNextDisplay() throws { try perform(L10n.t("No other display to move the pointer to.")) { $0.moveCursorToNextDisplay() } }
+    func perform(_ command: WindowCommand) throws { try perform(L10n.t("Nothing to %@.", command.title.lowercased())) { $0.perform(command) } }
 }
 
 /// State the multitouch thread reads on every frame, kept cheap and lock-protected.

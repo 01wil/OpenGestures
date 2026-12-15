@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import Foundation
+import Localization
 import Model
 
 public struct Settings: Codable, Equatable, Sendable {
@@ -21,10 +22,12 @@ public struct Settings: Codable, Equatable, Sendable {
     public var showFeedback: Bool
     /// Taps are ignored for a moment after a key press, so a resting hand does not fire them while typing.
     public var ignoreTapsWhileTyping: Bool
+    /// The language of the app's interface. `.system` follows the Mac's preferred languages.
+    public var language: AppLanguage
 
     public init(enabled: Bool = true, showMenuBarIcon: Bool = true, launchAtLogin: Bool = false, sensitivity: Double = 0.65,
                 cornerSize: Double = 0.10, blockAppResponses: Bool = true, checkForUpdates: Bool = true, alwaysShowDetails: Bool = false,
-                showFeedback: Bool = false, ignoreTapsWhileTyping: Bool = true) {
+                showFeedback: Bool = false, ignoreTapsWhileTyping: Bool = true, language: AppLanguage = .system) {
         self.enabled = enabled
         self.showMenuBarIcon = showMenuBarIcon
         self.launchAtLogin = launchAtLogin
@@ -35,12 +38,13 @@ public struct Settings: Codable, Equatable, Sendable {
         self.alwaysShowDetails = alwaysShowDetails
         self.showFeedback = showFeedback
         self.ignoreTapsWhileTyping = ignoreTapsWhileTyping
+        self.language = language
     }
 
     public static let cornerSizes = 0.05...0.20
 
     private enum CodingKeys: String, CodingKey {
-        case enabled, showMenuBarIcon, launchAtLogin, sensitivity, cornerSize, blockAppResponses, checkForUpdates, alwaysShowDetails, showFeedback, ignoreTapsWhileTyping
+        case enabled, showMenuBarIcon, launchAtLogin, sensitivity, cornerSize, blockAppResponses, checkForUpdates, alwaysShowDetails, showFeedback, ignoreTapsWhileTyping, language
     }
 
     public init(from decoder: Decoder) throws {
@@ -56,6 +60,7 @@ public struct Settings: Codable, Equatable, Sendable {
         alwaysShowDetails = try c.decodeIfPresent(Bool.self, forKey: .alwaysShowDetails) ?? d.alwaysShowDetails
         showFeedback = try c.decodeIfPresent(Bool.self, forKey: .showFeedback) ?? d.showFeedback
         ignoreTapsWhileTyping = try c.decodeIfPresent(Bool.self, forKey: .ignoreTapsWhileTyping) ?? d.ignoreTapsWhileTyping
+        language = (try? c.decodeIfPresent(AppLanguage.self, forKey: .language)) ?? d.language
     }
 }
 

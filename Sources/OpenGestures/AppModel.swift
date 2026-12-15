@@ -3,6 +3,7 @@
 import AppCore
 import Config
 import AppKit
+import Localization
 import Model
 import Observation
 import ServiceManagement
@@ -135,6 +136,7 @@ final class AppModel {
     }
 
     private func apply(_ c: Configuration) {
+        L10n.language = c.settings.language
         config = c
         pending = ActionApproval.pending(c.bindings, approved: approvals.load())
         let waiting = Set(pending.map(\.id))
@@ -176,8 +178,8 @@ final class AppModel {
             text.string = ApprovalPrompt.details(waiting)
         }
         alert.accessoryView = scroll
-        alert.addButton(withTitle: "Allow")
-        alert.addButton(withTitle: "Not now")
+        alert.addButton(withTitle: L10n.t("Allow"))
+        alert.addButton(withTitle: L10n.t("Not now"))
         NSApp.activate()
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         do {

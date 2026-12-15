@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import Foundation
+import Localization
 import Model
 
 public struct SystemGestureConflict: Equatable, Sendable {
@@ -75,7 +76,7 @@ public enum SystemGestureConflicts {
         return rules.compactMap { rule in
             let on = [builtInTrackpad, bluetoothTrackpad].contains { ($0[rule.key] as? Int ?? 0) != 0 }
             let hits = active.filter { rule.matches($0.gesture) }
-            return on && !hits.isEmpty ? SystemGestureConflict(bindingIDs: hits.map(\.id), message: rule.message) : nil
+            return on && !hits.isEmpty ? SystemGestureConflict(bindingIDs: hits.map(\.id), message: L10n.t(rule.message)) : nil
         }
     }
 

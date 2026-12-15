@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import AppKit
+import Localization
 
 @MainActor
 final class StatusMenu: NSObject, NSMenuDelegate {
@@ -30,30 +31,30 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             menu.addItem(info(notice, symbol: "exclamationmark.triangle"))
         }
         if model.configError != nil {
-            menu.addItem(entry("Config File Has an Error…", #selector(settings)))
+            menu.addItem(entry(L10n.t("Config File Has an Error…"), #selector(settings)))
         }
         model.refreshAccessibility()
         if !model.accessibilityGranted {
-            menu.addItem(entry("Allow Accessibility Access…", #selector(permissions)))
+            menu.addItem(entry(L10n.t("Allow Accessibility Access…"), #selector(permissions)))
         }
         if case let .available(release) = model.updater.state {
-            menu.addItem(entry("Update to \(release.version.description)…", #selector(update)))
+            menu.addItem(entry(L10n.t("Update to %@…", release.version.description), #selector(update)))
         }
         if menu.numberOfItems > 0 { menu.addItem(.separator()) }
 
-        let enabled = entry("Enabled", #selector(toggleEnabled))
+        let enabled = entry(L10n.t("Enabled"), #selector(toggleEnabled))
         enabled.state = model.config.settings.enabled ? .on : .off
         enabled.isEnabled = model.canEdit
         menu.addItem(enabled)
         menu.addItem(.separator())
-        menu.addItem(entry("Settings…", #selector(settings), key: ","))
-        menu.addItem(entry("Open Config File", #selector(openConfig)))
-        let reveal = entry("Reveal Config File in Finder", #selector(revealConfig))
+        menu.addItem(entry(L10n.t("Settings…"), #selector(settings), key: ","))
+        menu.addItem(entry(L10n.t("Open Config File"), #selector(openConfig)))
+        let reveal = entry(L10n.t("Reveal Config File in Finder"), #selector(revealConfig))
         reveal.isAlternate = true
         reveal.keyEquivalentModifierMask = .option
         menu.addItem(reveal)
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Quit OpenGestures", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: L10n.t("Quit OpenGestures"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
     /// The failure notice has been seen once the menu closes.

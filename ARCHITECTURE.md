@@ -7,6 +7,7 @@ OpenGestures reads raw trackpad touches, recognizes gestures from them, looks up
 Defined in `Package.swift`. Each is a library target with its own test target, except `CMultitouch`, which has none of its own (`MultitouchBridgeTests` covers it through the bridge). The app and `og-record` have no tests.
 
 - `Model` is shared value types: `Gesture` (with its string id), `Modifiers`, `Action`, `Binding`, `TouchFrame`. Pure.
+- `Localization` holds the app's text. English is the source language and the lookup key; `Resources/Localizable.xcstrings` carries Simplified Chinese. `L10n.t` reads the table for the language chosen in Settings (the system's by default) and falls back to the key. Pure.
 - `Recognizer` takes touch frames and emits `GestureEvent` values. Pure. Thresholds live in `Tuning`.
 - `Config` loads, saves, validates, migrates and watches the config file, resolves bindings (`BindingResolver`), warns about odd bindings (`Validator`) and detects clashes with macOS gestures (`SystemGestureConflicts`).
 - `Windows` has the most-recently-used window list (`WindowHistory`), display ordering and window frame math (`DisplayGeometry`), and the saved-frame memory for layouts (`RestoreMemory`), all pure. The Accessibility glue is `AX`, `WindowTracker`, `WindowController` and `RestoreWatcher`.
@@ -43,7 +44,7 @@ Actions that run code (shell script, AppleScript, Shortcut, file, URL) are gated
 
 ```
 Configuration  { version: Int, settings: Settings, bindings: [Binding] }
-Settings       { enabled, showMenuBarIcon, launchAtLogin: Bool, sensitivity: 0...1 }
+Settings       { enabled, showMenuBarIcon, launchAtLogin: Bool, sensitivity: 0...1, language: "system"|"en"|"zh-Hans" }
 Binding        { id: UUID, gesture: String, modifiers: ["cmd","shift","ctrl","opt"],
                  apps: [bundle id], action: Action, enabled: Bool, name: String? }
 Action         { "type": <kind>, ...fields }   flat, the fields depend on the kind

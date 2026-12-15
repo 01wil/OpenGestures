@@ -84,6 +84,7 @@ Add a binding for each in the settings window, with any gesture you like, and fi
 - [ ] Advanced tuning is collapsed by default.
 - [ ] The launch at login toggle works: log out and in, and the app starts.
 - [ ] The menu bar icon can be hidden and shown again.
+- [ ] General › Language follows the Mac at first. Pick English or 简体中文: every pane and the menu bar menu change at once, and the choice survives a relaunch (`"language"` in config.json).
 
 ## Conflict warning
 
