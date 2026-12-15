@@ -70,6 +70,15 @@ import Testing
         #expect(try JSONDecoder().decode(Action.self, from: data) == action)
     }
 
+    @Test func mouseClickWithModifiersRoundTrips() throws {
+        let action = Action.mouseClick(.left, modifiers: .command)
+        let data = try JSONEncoder().encode(action)
+        let json = String(decoding: data, as: UTF8.self)
+        #expect(json.contains("\"modifiers\":[\"cmd\"]"))
+        #expect(try JSONDecoder().decode(Action.self, from: data) == action)
+        #expect(try JSONDecoder().decode(Action.self, from: Data(#"{"type":"mouseClick","button":"button4"}"#.utf8)) == .mouseClick(.button4))
+    }
+
     @Test func actionJSONIsFlat() throws {
         let json = String(decoding: try JSONEncoder().encode(Action.openApp(bundleID: "com.apple.Safari")), as: UTF8.self)
         #expect(json.contains("\"type\":\"openApp\""))

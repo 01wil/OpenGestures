@@ -288,6 +288,17 @@ import Model
         #expect(f.log == ["mouse.\(button.rawValue).down", "mouse.\(button.rawValue).up"])
     }
 
+    @Test func clickCanHoldModifiers() {
+        let f = Fake()
+        f.runner().run(.mouseClick(.left, modifiers: .command))
+        #expect(f.log == ["mouse.left.\(CGEventFlags.maskCommand.rawValue).down", "mouse.left.\(CGEventFlags.maskCommand.rawValue).up"])
+    }
+
+    @Test func extraMouseButtonsUseTheirNumbers() {
+        #expect(MouseButton.button3.buttonNumber == 3)
+        #expect(MouseButton.button8.buttonNumber == 8)
+    }
+
     @Test func windowActionsDelegate() {
         let f = Fake()
         let r = f.runner()

@@ -29,7 +29,7 @@ public protocol WindowCommands: Sendable {
 public protocol EventPosting: Sendable {
     func postKey(keyCode: CGKeyCode, flags: CGEventFlags, down: Bool)
     /// At the current cursor location.
-    func postMouse(_ button: MouseButton, down: Bool)
+    func postMouse(_ button: MouseButton, down: Bool, flags: CGEventFlags)
     /// `key` is an NX_KEYTYPE_* code.
     func postMediaKey(_ key: Int32, down: Bool)
 }

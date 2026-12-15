@@ -42,7 +42,41 @@ public enum WindowCommand: String, Codable, Sendable, CaseIterable {
     case bringAppForward
 }
 
-public enum MouseButton: String, Codable, Sendable, CaseIterable { case left, right, middle }
+public enum MouseButton: String, Codable, Sendable, CaseIterable {
+    case left, right, middle
+    /// Extra buttons, numbered as the mouse reports them (3 to 8).
+    case button3, button4, button5, button6, button7, button8
+
+    /// The button number the system uses for a mouse event.
+    public var buttonNumber: Int {
+        switch self {
+        case .left: 0
+        case .right: 1
+        case .middle: 2
+        case .button3: 3
+        case .button4: 4
+        case .button5: 5
+        case .button6: 6
+        case .button7: 7
+        case .button8: 8
+        }
+    }
+
+    /// A name for menus and action summaries.
+    public var title: String {
+        switch self {
+        case .left: "Left"
+        case .right: "Right"
+        case .middle: "Middle"
+        case .button3: "Button 3"
+        case .button4: "Button 4"
+        case .button5: "Button 5"
+        case .button6: "Button 6"
+        case .button7: "Button 7"
+        case .button8: "Button 8"
+        }
+    }
+}
 
 public enum WindowLayout: String, Codable, Sendable, CaseIterable {
     case maximize, center
@@ -65,7 +99,7 @@ public enum Action: Equatable, Sendable {
     case systemKey(SystemKey)
     /// Play/pause, next or previous track sent to one app (Music, Spotify) instead of whatever played last.
     case playback(SystemKey, app: String)
-    case mouseClick(MouseButton)
+    case mouseClick(MouseButton, modifiers: Modifiers = [])
     case previousWindow
     case nextWindow
     case previousDisplay
@@ -102,7 +136,9 @@ extension Action: Codable {
         case .shortcut: self = .shortcut(name: try c.decode(String.self, forKey: .name))
         case .systemKey: self = .systemKey(try c.decode(SystemKey.self, forKey: .key))
         case .playback: self = .playback(try c.decode(SystemKey.self, forKey: .key), app: try c.decode(String.self, forKey: .bundleID))
-        case .mouseClick: self = .mouseClick(try c.decode(MouseButton.self, forKey: .button))
+        case .mouseClick:
+            self = .mouseClick(try c.decode(MouseButton.self, forKey: .button),
+                               modifiers: try c.decodeIfPresent(Modifiers.self, forKey: .modifiers) ?? [])
         case .previousWindow: self = .previousWindow
         case .nextWindow: self = .nextWindow
         case .previousDisplay: self = .previousDisplay
@@ -146,9 +182,10 @@ extension Action: Codable {
             try c.encode(Kind.playback, forKey: .type)
             try c.encode(k, forKey: .key)
             try c.encode(app, forKey: .bundleID)
-        case let .mouseClick(b):
+        case let .mouseClick(b, modifiers):
             try c.encode(Kind.mouseClick, forKey: .type)
             try c.encode(b, forKey: .button)
+            if !modifiers.isEmpty { try c.encode(modifiers, forKey: .modifiers) }
         case .previousWindow: try c.encode(Kind.previousWindow, forKey: .type)
         case .nextWindow: try c.encode(Kind.nextWindow, forKey: .type)
         case .previousDisplay: try c.encode(Kind.previousDisplay, forKey: .type)
