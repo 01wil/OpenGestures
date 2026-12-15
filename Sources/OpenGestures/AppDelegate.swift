@@ -3,6 +3,7 @@
 import AppCore
 import AppKit
 import Config
+import Localization
 import SwiftUI
 
 @MainActor
@@ -15,9 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let presence = WindowPresence()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.mainMenu = Self.mainMenu()
         presence.start()
         model.start()
+        NSApp.mainMenu = Self.mainMenu()
         statusMenu = StatusMenu(model: model, delegate: self)
         let atLogin = Self.launchedAtLogin
         let launched = Date()
@@ -82,13 +83,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         showPendingWhatsNew()
     }
 
+    /// The main menu was built with the old language.
+    func refreshMainMenu() {
+        NSApp.mainMenu = Self.mainMenu()
+    }
+
     func showOnboarding() {
         onboarding?.close()
         let window = NSWindow(contentViewController: NSHostingController(rootView: OnboardingView { [weak self] in
             self?.onboarding?.close()
             self?.onboarding = nil
         }.environment(model)))
-        window.title = "Welcome to OpenGestures"
+        window.title = L10n.t("Welcome to OpenGestures")
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
@@ -105,12 +111,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func showUpdate(_ release: Release) {
         updateWindow?.close()
-        updateWindow = present(UpdateView(release: release) { [weak self] in self?.updateWindow?.close() }, title: "Update OpenGestures")
+        updateWindow = present(UpdateView(release: release) { [weak self] in self?.updateWindow?.close() }, title: L10n.t("Update OpenGestures"))
     }
 
     func showRegrant() {
         regrantWindow?.close()
-        regrantWindow = present(RegrantView { [weak self] in self?.regrantWindow?.close() }, title: "Turn Accessibility On Again")
+        regrantWindow = present(RegrantView { [weak self] in self?.regrantWindow?.close() }, title: L10n.t("Turn Accessibility On Again"))
     }
 
     private func present(_ view: some View, title: String) -> NSWindow {
@@ -133,7 +139,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.whatsNew = nil
             self?.model.newPresets = []
         }.environment(model)))
-        window.title = "What’s New in OpenGestures"
+        window.title = L10n.t("What’s New in OpenGestures")
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
@@ -169,20 +175,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let main = NSMenu()
         main.addItem(menu("OpenGestures", [
-            item("Settings…", #selector(showSettings(_:)), ","),
+            item(L10n.t("Settings…"), #selector(showSettings(_:)), ","),
             .separator(),
-            item("Quit OpenGestures", #selector(NSApplication.terminate(_:)), "q"),
+            item(L10n.t("Quit OpenGestures"), #selector(NSApplication.terminate(_:)), "q"),
         ]))
-        main.addItem(menu("Edit", [
-            item("Undo", Selector(("undo:")), "z"),
-            item("Redo", Selector(("redo:")), "z", [.command, .shift]),
+        main.addItem(menu(L10n.t("Edit"), [
+            item(L10n.t("Undo"), Selector(("undo:")), "z"),
+            item(L10n.t("Redo"), Selector(("redo:")), "z", [.command, .shift]),
             .separator(),
-            item("Cut", #selector(NSText.cut(_:)), "x"),
-            item("Copy", #selector(NSText.copy(_:)), "c"),
-            item("Paste", #selector(NSText.paste(_:)), "v"),
-            item("Select All", #selector(NSText.selectAll(_:)), "a"),
+            item(L10n.t("Cut"), #selector(NSText.cut(_:)), "x"),
+            item(L10n.t("Copy"), #selector(NSText.copy(_:)), "c"),
+            item(L10n.t("Paste"), #selector(NSText.paste(_:)), "v"),
+            item(L10n.t("Select All"), #selector(NSText.selectAll(_:)), "a"),
         ]))
-        main.addItem(menu("Window", [item("Close", #selector(NSWindow.performClose(_:)), "w")]))
+        main.addItem(menu(L10n.t("Window"), [item(L10n.t("Close"), #selector(NSWindow.performClose(_:)), "w")]))
         return main
     }
 }

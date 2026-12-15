@@ -2,6 +2,7 @@
 
 import AppKit
 import Config
+import Localization
 import Model
 import SwiftUI
 
@@ -32,10 +33,10 @@ struct OnboardingView: View {
             }
             Spacer()
             HStack {
-                if !last { Button("Skip", action: done) }
+                if !last { Button(L10n.t("Skip"), action: done) }
                 Spacer()
-                if index > 0 { Button("Back") { self.index = index - 1 } }
-                Button(last ? "Done" : "Continue") { if last { done() } else { self.index = index + 1 } }
+                if index > 0 { Button(L10n.t("Back")) { self.index = index - 1 } }
+                Button(last ? L10n.t("Done") : L10n.t("Continue")) { if last { done() } else { self.index = index + 1 } }
                     .keyboardShortcut(.defaultAction)
             }
         }
@@ -54,8 +55,8 @@ struct OnboardingView: View {
     private var welcome: some View {
         VStack(spacing: Design.spacing * 1.5) {
             Showcase()
-            Text("Welcome to OpenGestures").font(.title2).bold()
-            Text("Your trackpad, doing what you want. Many gestures already work, and Settings shows each one moving.")
+            Text(L10n.t("Welcome to OpenGestures")).font(.title2).bold()
+            Text(L10n.t("Your trackpad, doing what you want. Many gestures already work, and Settings shows each one moving."))
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: 380)
         }
@@ -64,12 +65,12 @@ struct OnboardingView: View {
 
     private var permission: some View {
         VStack(spacing: Design.spacing) {
-            header("lock", "Allow Accessibility")
-            Text("OpenGestures needs Accessibility access to switch and move windows and to send keys.")
+            header("lock", L10n.t("Allow Accessibility"))
+            Text(L10n.t("OpenGestures needs Accessibility access to switch and move windows and to send keys."))
                 .foregroundStyle(.secondary)
             AccessibilityStatus()
             if !model.accessibilityGranted {
-                Button("Allow Access…", action: System.requestAccessibility)
+                Button(L10n.t("Allow Access…"), action: System.requestAccessibility)
             }
         }
         .multilineTextAlignment(.center)
@@ -77,14 +78,14 @@ struct OnboardingView: View {
 
     private func conflict(_ messages: [String]) -> some View {
         VStack(spacing: Design.spacing) {
-            header("exclamationmark.triangle", "macOS Uses These Gestures Too")
+            header("exclamationmark.triangle", L10n.t("macOS Uses These Gestures Too"))
             VStack(spacing: Design.spacing * 1.5) {
                 ForEach(messages, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
             }
-            Text("When both are on, both happen. You can turn the macOS gesture off in Trackpad settings.")
+            Text(L10n.t("When both are on, both happen. You can turn the macOS gesture off in Trackpad settings."))
                 .foregroundStyle(.secondary)
                 .padding(.top, Design.spacing)
-            Button("Open Trackpad Settings…") { NSWorkspace.shared.open(System.trackpadSettings) }
+            Button(L10n.t("Open Trackpad Settings…")) { NSWorkspace.shared.open(System.trackpadSettings) }
                 .padding(.top, Design.spacing)
         }
         .multilineTextAlignment(.center)
@@ -110,7 +111,7 @@ private struct Showcase: View {
                 GestureDrawing(gesture: item.0, after: item.1, style: .stage)
                     .id(i)
                     .transition(.opacity)
-                Text(item.2).font(.headline).id("caption\(i)").transition(.opacity)
+                Text(L10n.t(item.2)).font(.headline).id("caption\(i)").transition(.opacity)
             }
             .animation(.easeInOut(duration: 0.3), value: i)
         }
@@ -125,15 +126,15 @@ private struct TryIt: View {
     var body: some View {
         VStack(spacing: Design.spacing * 1.5) {
             GestureDrawing(gesture: .tap(fingers: 1), live: touches, style: .stage)
-            Text("Try it").font(.title2).bold()
-            Text(touches.isEmpty ? "Put a few fingers on your trackpad." : "That’s you. Swipe left with four fingers to go to your previous window.")
+            Text(L10n.t("Try it")).font(.title2).bold()
+            Text(touches.isEmpty ? L10n.t("Put a few fingers on your trackpad.") : L10n.t("That’s you. Swipe left with four fingers to go to your previous window."))
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: 380)
-            Toggle("Check for new versions once a day", isOn: .init(get: { model.config.settings.checkForUpdates },
+            Toggle(L10n.t("Check for new versions once a day"), isOn: .init(get: { model.config.settings.checkForUpdates },
                                                                set: { on in model.update { $0.settings.checkForUpdates = on } }))
                 .toggleStyle(.checkbox)
                 .foregroundStyle(.secondary)
-                .help("OpenGestures asks GitHub for the latest release. Nothing about you or your Mac is sent.")
+                .help(L10n.t("OpenGestures asks GitHub for the latest release. Nothing about you or your Mac is sent."))
                 .padding(.top, Design.spacing)
         }
         .multilineTextAlignment(.center)

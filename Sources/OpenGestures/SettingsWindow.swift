@@ -3,6 +3,7 @@
 import AppCore
 import AppKit
 import Config
+import Localization
 import Model
 import SwiftUI
 
@@ -12,10 +13,10 @@ enum Pane: String, CaseIterable, Hashable {
 
     var title: String {
         switch self {
-        case .gestures: "Gestures"
-        case .general: "General"
-        case .permissions: "Permissions"
-        case .about: "About"
+        case .gestures: L10n.t("Gestures")
+        case .general: L10n.t("General")
+        case .permissions: L10n.t("Permissions")
+        case .about: L10n.t("About")
         }
     }
 
@@ -51,22 +52,22 @@ enum GestureCategory: Hashable, CaseIterable {
 
     var title: String {
         switch self {
-        case .all: "All Gestures"
-        case .custom: "Your Gestures"
+        case .all: L10n.t("All Gestures")
+        case .custom: L10n.t("Your Gestures")
         case let .preset(g):
             switch g {
-            case .switching: "Switching"
-            case .titleBar: "Title Bar"
-            case .fullScreen: "Full Screen"
-            case .layout: "Window Layout"
-            case .clicks: "Clicks"
-            case .music: "Music & Video"
-            case .tabs: "Tabs"
-            case .levels: "Volume & Brightness"
-            case .screenshots: "Screenshots"
-            case .system: "Lock & Sleep"
-            case .dock: "Dock"
-            case .menuBar: "Menu Bar"
+            case .switching: L10n.t("Switching")
+            case .titleBar: L10n.t("Title Bar")
+            case .fullScreen: L10n.t("Full Screen")
+            case .layout: L10n.t("Window Layout")
+            case .clicks: L10n.t("Clicks")
+            case .music: L10n.t("Music & Video")
+            case .tabs: L10n.t("Tabs")
+            case .levels: L10n.t("Volume & Brightness")
+            case .screenshots: L10n.t("Screenshots")
+            case .system: L10n.t("Lock & Sleep")
+            case .dock: L10n.t("Dock")
+            case .menuBar: L10n.t("Menu Bar")
             }
         }
     }
@@ -96,14 +97,14 @@ enum GestureCategory: Hashable, CaseIterable {
     /// One line under the section title, saying what the group is for when it is not obvious.
     var note: String? {
         switch self {
-        case .preset(.titleBar): "Point at the empty part of a window’s title bar, then use two fingers. It works on any window, not just the front one. Keep your fingers down and swipe on to reach a quarter."
-        case .preset(.layout): "After a five-finger swipe to one side, keep your fingers down and swipe up or down for a quarter."
-        case .preset(.fullScreen): "These work while the front window is in full screen."
-        case .preset(.music): "Rest two fingers and tap beside them to skip, between them to play or pause. They go straight to Music, even after a video played in a browser."
-        case .preset(.tabs): "With the pointer over a browser window, rest one finger and tap beside it to switch tabs."
-        case .preset(.dock): "Point at an app’s icon in the Dock, then use two fingers."
-        case .preset(.menuBar): "Point at an empty part of the menu bar, then use two fingers."
-        case .preset(.system): "Set up but off, so they never surprise you."
+        case .preset(.titleBar): L10n.t("Point at the empty part of a window’s title bar, then use two fingers. It works on any window, not just the front one. Keep your fingers down and swipe on to reach a quarter.")
+        case .preset(.layout): L10n.t("After a five-finger swipe to one side, keep your fingers down and swipe up or down for a quarter.")
+        case .preset(.fullScreen): L10n.t("These work while the front window is in full screen.")
+        case .preset(.music): L10n.t("Rest two fingers and tap beside them to skip, between them to play or pause. They go straight to Music, even after a video played in a browser.")
+        case .preset(.tabs): L10n.t("With the pointer over a browser window, rest one finger and tap beside it to switch tabs.")
+        case .preset(.dock): L10n.t("Point at an app’s icon in the Dock, then use two fingers.")
+        case .preset(.menuBar): L10n.t("Point at an empty part of the menu bar, then use two fingers.")
+        case .preset(.system): L10n.t("Set up but off, so they never surprise you.")
         default: nil
         }
     }
@@ -156,7 +157,7 @@ struct SettingsRoot: View {
         @Bindable var navigation = navigation
         let split = NavigationSplitView {
             List(selection: $navigation.selection) {
-                Section("Gestures") {
+                Section(L10n.t("Gestures")) {
                     ForEach(visibleCategories, id: \.self) { category in
                         Label(category.title, systemImage: category.symbol)
                             .badge(count(category))

@@ -3,6 +3,7 @@
 import AppCore
 import AppKit
 import Foundation
+import Localization
 import Security
 
 /// Finds, verifies and installs new versions from GitHub Releases. The only network access the app makes: once a
@@ -84,12 +85,12 @@ final class Updater {
             guard state == .checking else { return }
             // Release metadata only from the API host itself.
             guard response.url?.host == Self.latestURL.host else {
-                state = .failed("Couldn’t read the latest release from GitHub.")
+                state = .failed(L10n.t("Couldn’t read the latest release from GitHub."))
                 return
             }
             UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastCheckKey)
             guard (response as? HTTPURLResponse)?.statusCode == 200, let release = Release.parse(data) else {
-                state = .failed("Couldn’t read the latest release from GitHub.")
+                state = .failed(L10n.t("Couldn’t read the latest release from GitHub."))
                 return
             }
             guard let running = Self.running, release.version > running else {
@@ -103,7 +104,7 @@ final class Updater {
             }
         } catch {
             guard state == .checking else { return }
-            state = .failed("Couldn’t reach GitHub: \(error.localizedDescription)")
+            state = .failed(L10n.t("Couldn’t reach GitHub: %@", error.localizedDescription))
         }
     }
 
@@ -116,23 +117,23 @@ final class Updater {
                                                    appropriateFor: Bundle.main.bundleURL, create: true)
             let archive = try await download(release.archive), signature = try await download(release.signature)
             guard Release.verify(archive: archive, signature: signature, version: release.version, publicKey: Self.publicKey) else {
-                throw Failure("The download isn’t signed by OpenGestures. Nothing was installed.")
+                throw Failure(L10n.t("The download isn’t signed by OpenGestures. Nothing was installed."))
             }
             let zip = work.appendingPathComponent("update.zip")
             try archive.write(to: zip)
             let unpacked = work.appendingPathComponent("unpacked", isDirectory: true)
             try await Task.detached { try Self.run("/usr/bin/ditto", ["-x", "-k", zip.path, unpacked.path]) }.value
             guard Self.size(of: unpacked) < Int64(Self.maxDownload) * 3 else {
-                throw Failure("The download unpacks to far more than an app. Nothing was installed.")
+                throw Failure(L10n.t("The download unpacks to far more than an app. Nothing was installed."))
             }
             let items = try FileManager.default.contentsOfDirectory(atPath: unpacked.path).filter { !$0.hasPrefix(".") }
-            guard items == ["OpenGestures.app"] else { throw Failure("The download has unexpected contents. Nothing was installed.") }
+            guard items == ["OpenGestures.app"] else { throw Failure(L10n.t("The download has unexpected contents. Nothing was installed.")) }
             let new = unpacked.appendingPathComponent("OpenGestures.app")
             try check(new, expected: release.version)
             try replace(with: new, backup: work)
             relaunch()
         } catch {
-            state = .failed((error as? Failure)?.message ?? "The update failed: \(error.localizedDescription)")
+            state = .failed((error as? Failure)?.message ?? L10n.t("The update failed: %@", error.localizedDescription))
         }
     }
 
@@ -142,9 +143,9 @@ final class Updater {
     private func download(_ url: URL) async throws -> Data {
         let (bytes, response) = try await session.bytes(from: url)
         guard (response as? HTTPURLResponse)?.statusCode == 200, let final = response.url, Release.allowed(final) else {
-            throw Failure("GitHub didn’t deliver the update. Try again later.")
+            throw Failure(L10n.t("GitHub didn’t deliver the update. Try again later."))
         }
-        let tooLarge = Failure("The download is far larger than OpenGestures. Nothing was installed.")
+        let tooLarge = Failure(L10n.t("The download is far larger than OpenGestures. Nothing was installed."))
         guard response.expectedContentLength <= Int64(Self.maxDownload) else { throw tooLarge }
         var data = Data()
         data.reserveCapacity(max(Int(response.expectedContentLength), 0))
@@ -169,19 +170,19 @@ final class Updater {
         guard let bundle = Bundle(url: app), bundle.bundleIdentifier == Bundle.main.bundleIdentifier,
               let v = (bundle.infoDictionary?["CFBundleShortVersionString"] as? String).flatMap(Version.init), v == expected,
               let running = Self.running, v > running else {
-            throw Failure("The download isn’t a newer OpenGestures. Nothing was installed.")
+            throw Failure(L10n.t("The download isn’t a newer OpenGestures. Nothing was installed."))
         }
         var code: SecStaticCode?
         let flags = SecCSFlags(rawValue: kSecCSCheckAllArchitectures | kSecCSStrictValidate | kSecCSCheckNestedCode)
         guard SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code,
               SecStaticCodeCheckValidity(code, flags, nil) == errSecSuccess else {
-            throw Failure("The downloaded app’s signature is broken. Nothing was installed.")
+            throw Failure(L10n.t("The downloaded app’s signature is broken. Nothing was installed."))
         }
         // An official build (signed with a certificate) only accepts a build its designated requirement allows,
         // which also keeps the Accessibility grant. A build made from source moves to the official one.
         if let requirement = Self.ownRequirement(), Self.isCertificateBased(requirement),
            SecStaticCodeCheckValidity(code, flags, requirement) != errSecSuccess {
-            throw Failure("The download isn’t signed with OpenGestures’ certificate. Nothing was installed.")
+            throw Failure(L10n.t("The download isn’t signed with OpenGestures’ certificate. Nothing was installed."))
         }
     }
 
@@ -196,9 +197,9 @@ final class Updater {
             do {
                 try FileManager.default.moveItem(at: old, to: current)
             } catch {
-                throw Failure("The update stopped halfway. Your previous OpenGestures is at \(old.path) and the new one at \(new.path); move either to \(current.deletingLastPathComponent().path).")
+                throw Failure(L10n.t("The update stopped halfway. Your previous OpenGestures is at %@ and the new one at %@; move either to %@.", old.path, new.path, current.deletingLastPathComponent().path))
             }
-            throw Failure("macOS didn’t let OpenGestures replace itself (\(error.localizedDescription)). The download is in \(new.deletingLastPathComponent().path).")
+            throw Failure(L10n.t("macOS didn’t let OpenGestures replace itself (%@). The download is in %@.", error.localizedDescription, new.deletingLastPathComponent().path))
         }
     }
 
@@ -233,7 +234,7 @@ final class Updater {
         p.arguments = args
         try p.run()
         p.waitUntilExit()
-        guard p.terminationStatus == 0 else { throw Failure("Couldn’t unpack the download. Nothing was installed.") }
+        guard p.terminationStatus == 0 else { throw Failure(L10n.t("Couldn’t unpack the download. Nothing was installed.")) }
     }
 }
 

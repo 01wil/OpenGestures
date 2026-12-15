@@ -17,16 +17,21 @@ let package = Package(
         .executable(name: "og-record", targets: ["og-record"]),
     ],
     targets: [
+        // Translations: the app's UI text in English and Simplified Chinese, plus the lookup helpers.
+        .target(
+            name: "Localization",
+            resources: [.process("Resources")]
+        ),
         // Shared value types: gestures, triggers, actions, bindings, config schema. Pure.
-        .target(name: "Model"),
+        .target(name: "Model", dependencies: ["Localization"]),
         // Touch frames in, gesture events out. Pure, fixture-tested.
         .target(name: "Recognizer", dependencies: ["Model"]),
         // Config file load/save/validate/migrate/watch and binding resolution.
-        .target(name: "Config", dependencies: ["Model"]),
+        .target(name: "Config", dependencies: ["Model", "Localization"]),
         // MRU window tracking, display ordering, window frame math (pure) + Accessibility glue.
         .target(name: "Windows", dependencies: ["Model"]),
         // Executes Model.Action values; window actions go through an injected protocol.
-        .target(name: "Actions", dependencies: ["Model"]),
+        .target(name: "Actions", dependencies: ["Model", "Localization"]),
         // Private MultitouchSupport.framework declarations.
         .target(
             name: "CMultitouch",
@@ -35,18 +40,19 @@ let package = Package(
         // Turns device callbacks into Model.TouchFrame values.
         .target(name: "MultitouchBridge", dependencies: ["CMultitouch", "Model"]),
         // App logic without UI: per-device recognition, dispatch, editor models, display names. Pure.
-        .target(name: "AppCore", dependencies: ["Model", "Recognizer", "Config", "Actions"]),
+        .target(name: "AppCore", dependencies: ["Model", "Recognizer", "Config", "Actions", "Localization"]),
         .executableTarget(
             name: "OpenGestures",
-            dependencies: ["AppCore", "Model", "Recognizer", "Config", "Windows", "Actions", "MultitouchBridge"]
+            dependencies: ["AppCore", "Model", "Recognizer", "Config", "Windows", "Actions", "MultitouchBridge", "Localization"]
         ),
         // Records touch frames to JSON for recogniser fixtures.
         .executableTarget(name: "og-record", dependencies: ["Model", "MultitouchBridge"]),
         // Synthetic touch streams for tests; never linked into the app.
         .target(name: "TestSupport", dependencies: ["Model", "Recognizer"]),
         .testTarget(name: "ModelTests", dependencies: ["Model"], swiftSettings: testSettings),
+        .testTarget(name: "LocalizationTests", dependencies: ["Localization"], swiftSettings: testSettings),
         .testTarget(name: "RecognizerTests", dependencies: ["Recognizer", "Model", "TestSupport"], resources: [.copy("Fixtures")], swiftSettings: testSettings),
-        .testTarget(name: "ConfigTests", dependencies: ["Config", "Model"], swiftSettings: testSettings),
+        .testTarget(name: "ConfigTests", dependencies: ["Config", "Model", "Localization"], swiftSettings: testSettings),
         .testTarget(name: "WindowsTests", dependencies: ["Windows", "Model"], swiftSettings: testSettings),
         .testTarget(name: "ActionsTests", dependencies: ["Actions", "Model"], swiftSettings: testSettings),
         .testTarget(name: "MultitouchBridgeTests", dependencies: ["MultitouchBridge", "CMultitouch", "Model"], swiftSettings: testSettings),

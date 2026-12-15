@@ -2,6 +2,7 @@
 
 import AppCore
 import Config
+import Localization
 import Model
 import SwiftUI
 
@@ -20,8 +21,8 @@ struct WhatsNewView: View {
         VStack(spacing: 0) {
             VStack(spacing: Design.spacing) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56)
-                Text("New in OpenGestures \(System.version)").font(.title2).bold()
-                Text("These gestures are ready but switched off, so nothing you’re used to changed. Turn on what you like, or later in Settings.")
+                Text(L10n.t("New in OpenGestures %@", System.version)).font(.title2).bold()
+                Text(L10n.t("These gestures are ready but switched off, so nothing you’re used to changed. Turn on what you like, or later in Settings."))
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: 420)
@@ -39,7 +40,7 @@ struct WhatsNewView: View {
                                     Text(b.gestureDescription).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                                 }
                                 Spacer()
-                                Toggle("On", isOn: .init(get: { enabled(b) }, set: { on in model.update { $0.setEnabled(on, id: b.id) } }))
+                                Toggle(L10n.t("On"), isOn: .init(get: { enabled(b) }, set: { on in model.update { $0.setEnabled(on, id: b.id) } }))
                                     .labelsHidden().toggleStyle(.switch).controlSize(.small)
                             }
                         }
@@ -47,7 +48,7 @@ struct WhatsNewView: View {
                         HStack {
                             Label(category.title, systemImage: category.symbol)
                             Spacer()
-                            Button("Turn On All") { model.update { c in for b in list { c.setEnabled(true, id: b.id) } } }
+                            Button(L10n.t("Turn On All")) { model.update { c in for b in list { c.setEnabled(true, id: b.id) } } }
                                 .controlSize(.small)
                                 .disabled(list.allSatisfy(enabled))
                         }
@@ -58,7 +59,7 @@ struct WhatsNewView: View {
             Divider()
             HStack {
                 Spacer()
-                Button("Done", action: close).keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
+                Button(L10n.t("Done"), action: close).keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
             }
             .padding()
         }

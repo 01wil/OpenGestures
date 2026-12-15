@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import Foundation
+import Localization
 
 public struct ConfigStore: Sendable {
     public let url: URL
@@ -36,7 +37,7 @@ public struct ConfigStore: Sendable {
                 // A symlink's destination folder is the user's (e.g. a dotfiles repo): never create it.
                 var isDirectory: ObjCBool = false
                 guard FileManager.default.fileExists(atPath: dir.path, isDirectory: &isDirectory), isDirectory.boolValue else {
-                    throw ConfigError.unreadable("The folder of the symlink target does not exist: \(dir.path)")
+                    throw ConfigError.unreadable(L10n.t("The folder of the symlink target does not exist: %@", dir.path))
                 }
             } else {
                 try Self.createPrivateDirectory(dir)

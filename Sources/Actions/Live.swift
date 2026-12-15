@@ -3,6 +3,7 @@
 import AppKit
 import CoreGraphics
 import Foundation
+import Localization
 import Model
 
 public struct SystemEventPoster: EventPosting {
@@ -186,11 +187,11 @@ public struct SystemWorkspace: WorkspaceOpening {
     }
 
     public func open(url: URL) throws {
-        guard NSWorkspace.shared.open(url) else { throw ActionError.failed("Could not open \(url.absoluteString)") }
+        guard NSWorkspace.shared.open(url) else { throw ActionError.failed(L10n.t("Could not open %@", url.absoluteString)) }
     }
 
     public func openFile(at url: URL) throws {
-        guard FileManager.default.fileExists(atPath: url.path) else { throw ActionError.failed("No such file: \(url.path)") }
-        guard NSWorkspace.shared.open(url) else { throw ActionError.failed("Could not open \(url.path)") }
+        guard FileManager.default.fileExists(atPath: url.path) else { throw ActionError.failed(L10n.t("No such file: %@", url.path)) }
+        guard NSWorkspace.shared.open(url) else { throw ActionError.failed(L10n.t("Could not open %@", url.path)) }
     }
 }

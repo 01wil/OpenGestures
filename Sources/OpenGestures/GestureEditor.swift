@@ -3,6 +3,7 @@
 import Actions
 import AppCore
 import Config
+import Localization
 import Model
 import SwiftUI
 
@@ -94,12 +95,12 @@ struct GestureEditor: View {
                 .frame(maxWidth: .infinity)
             }
             HStack {
-                Text(recording ? "Perform the gesture on your trackpad…" : result.gestureDescription)
+                Text(recording ? L10n.t("Perform the gesture on your trackpad…") : result.gestureDescription)
                     .foregroundStyle(.secondary)
                     .contentTransition(.opacity)
                 Spacer()
-                Button(recording ? "Cancel" : "Perform It Instead", action: toggleRecording)
-                    .help("Do the gesture on the trackpad and the sentence follows.")
+                Button(recording ? L10n.t("Cancel") : L10n.t("Perform It Instead"), action: toggleRecording)
+                    .help(L10n.t("Do the gesture on the trackpad and the sentence follows."))
             }
             .font(.callout)
         }
@@ -134,7 +135,7 @@ struct GestureEditor: View {
                 if i > 0 { Word("then") }
                 StepTokens(draft: $steps[i], chained: i > 0, firstFingers: steps[0].gesture.fingers)
                 if i > 0 {
-                    Button("Remove step", systemImage: "xmark.circle.fill") { withAnimation(.smooth) { _ = steps.popLast() } }
+                    Button(L10n.t("Remove step"), systemImage: "xmark.circle.fill") { withAnimation(.smooth) { _ = steps.popLast() } }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.borderless)
                         .foregroundStyle(.tertiary)
@@ -149,7 +150,7 @@ struct GestureEditor: View {
                 Word("holding")
                 Token(modifiers.symbols.joined()) { ModifierMenu(modifiers: $modifiers) }
             }
-            Word("in")
+            Word("in apps")
             // Punctuation sits flush against the token before it, and wraps with it.
             HStack(spacing: 1) {
                 Token(appsPhrase) { AppsMenu(apps: $apps) }
@@ -169,7 +170,7 @@ struct GestureEditor: View {
                 Word(".")
             }
             if steps.count == 1, steps[0].gesture.canContinue {
-                Button("And Then…", systemImage: "plus") {
+                Button(L10n.t("And Then…"), systemImage: "plus") {
                     withAnimation(.smooth) {
                         var next = GestureDraft(.swipe(fingers: steps[0].gesture.fingers, direction: .up))
                         if case .swipe(_, .up) = steps[0].gesture { next.direction = .right }
@@ -177,7 +178,7 @@ struct GestureEditor: View {
                     }
                 }
                 .buttonStyle(.borderless)
-                .help("Keep your fingers on the trackpad and do a second motion. The second step gets its own action.")
+                .help(L10n.t("Keep your fingers on the trackpad and do a second motion. The second step gets its own action."))
             }
         }
         .font(.title3)
@@ -186,9 +187,9 @@ struct GestureEditor: View {
 
     private var appsPhrase: String {
         switch apps.count {
-        case 0: "all apps"
+        case 0: L10n.t("all apps")
         case 1: System.appName(apps[0]) ?? apps[0]
-        default: "\(apps.count) apps"
+        default: L10n.t("%d apps", apps.count)
         }
     }
 
@@ -212,8 +213,8 @@ struct GestureEditor: View {
                 }
                 if fields.gesture.isContinuous {
                     Toggle(isOn: $keepPointerStill) {
-                        Text("Keep the pointer still")
-                        Text("The pointer stays where it was while your finger slides.")
+                        Text(L10n.t("Keep the pointer still"))
+                        Text(L10n.t("The pointer stays where it was while your finger slides."))
                     }
                 }
             }
@@ -229,21 +230,21 @@ struct GestureEditor: View {
     private var footer: some View {
         HStack {
             if !isNew {
-                Button("Delete…", role: .destructive) { confirmDelete = true }
-                    .confirmationDialog("Delete “\(original.title)”?", isPresented: $confirmDelete) {
-                        Button("Delete", role: .destructive) {
+                Button(L10n.t("Delete…"), role: .destructive) { confirmDelete = true }
+                    .confirmationDialog(L10n.t("Delete “%@”?", original.title), isPresented: $confirmDelete) {
+                        Button(L10n.t("Delete"), role: .destructive) {
                             if model.update({ $0.remove(id: original.id) }) { dismiss() } else { problem = notSaved }
                         }
                     } message: {
-                        Text("You can’t undo this. To keep it for later, switch it off instead.")
+                        Text(L10n.t("You can’t undo this. To keep it for later, switch it off instead."))
                     }
             }
-            Toggle("Show Details", isOn: $showDetails.animation(.smooth))
+            Toggle(L10n.t("Show Details"), isOn: $showDetails.animation(.smooth))
                 .toggleStyle(.checkbox)
             Spacer()
-            Button("Cancel", role: .cancel) { dismiss() }
+            Button(L10n.t("Cancel"), role: .cancel) { dismiss() }
                 .keyboardShortcut(.cancelAction)
-            Button("Done", action: save)
+            Button(L10n.t("Done"), action: save)
                 .keyboardShortcut(.defaultAction)
                 .buttonStyle(.borderedProminent)
                 .disabled(action.missingField != nil)
@@ -252,7 +253,7 @@ struct GestureEditor: View {
     }
 
     private var notSaved: String {
-        model.canEdit ? "Couldn’t save the config file." : "The config file has an error. Fix or delete it first."
+        model.canEdit ? L10n.t("Couldn’t save the config file.") : L10n.t("The config file has an error. Fix or delete it first.")
     }
 
     private func save() {
@@ -260,7 +261,7 @@ struct GestureEditor: View {
         if !model.update({ gone = !$0.save(fields, to: original, isNew: isNew) }) {
             problem = notSaved
         } else if gone {
-            problem = "This gesture was removed from the config file meanwhile. Cancel to close."
+            problem = L10n.t("This gesture was removed from the config file meanwhile. Cancel to close.")
         } else {
             dismiss()
         }
@@ -272,7 +273,7 @@ struct GestureEditor: View {
 private struct Word: View {
     let text: String
     init(_ text: String) { self.text = text }
-    var body: some View { Text(text).foregroundStyle(.secondary) }
+    var body: some View { Text(L10n.t(text)).foregroundStyle(.secondary) }
 }
 
 /// A part of the sentence that opens a menu.
@@ -326,9 +327,9 @@ private struct StepTokens: View {
         detail
         if let range = draft.kind.fingers, !chained {
             Word("with")
-            Token(draft.fingers == 1 ? "1 finger" : "\(draft.fingers) fingers") {
+            Token(draft.fingers == 1 ? L10n.t("1 finger") : L10n.t("%d fingers", draft.fingers)) {
                 ForEach(Array(range), id: \.self) { n in
-                    Toggle(n == 1 ? "1 finger" : "\(n) fingers", isOn: .init(get: { draft.fingers == n }, set: { if $0 { draft.fingers = n } }))
+                    Toggle(n == 1 ? L10n.t("1 finger") : L10n.t("%d fingers", n), isOn: .init(get: { draft.fingers == n }, set: { if $0 { draft.fingers = n } }))
                 }
             }
         }
@@ -341,27 +342,27 @@ private struct StepTokens: View {
     @ViewBuilder private var detail: some View {
         switch draft.kind {
         case .swipe, .forceSwipe:
-            Token(draft.direction.rawValue) { choices(TrackpadGesture.Direction.allCases, $draft.direction) { $0.rawValue.capitalized } }
+            Token(L10n.t(draft.direction.rawValue)) { choices(TrackpadGesture.Direction.allCases, $draft.direction) { L10n.t($0.rawValue.capitalized) } }
         case .pinch:
-            Token(draft.pinch == .pinchIn ? "in" : "out") { choices(TrackpadGesture.PinchDirection.allCases, $draft.pinch) { $0 == .pinchIn ? "In" : "Out" } }
+            Token(draft.pinch == .pinchIn ? L10n.t("In") : L10n.t("Out")) { choices(TrackpadGesture.PinchDirection.allCases, $draft.pinch) { $0 == .pinchIn ? L10n.t("In") : L10n.t("Out") } }
         case .rotate:
-            Token(draft.rotation == .clockwise ? "clockwise" : "counterclockwise") {
-                choices(TrackpadGesture.Rotation.allCases, $draft.rotation) { $0 == .clockwise ? "Clockwise" : "Counterclockwise" }
+            Token(draft.rotation == .clockwise ? L10n.t("clockwise") : L10n.t("counterclockwise")) {
+                choices(TrackpadGesture.Rotation.allCases, $draft.rotation) { $0 == .clockwise ? L10n.t("Clockwise") : L10n.t("Counterclockwise") }
             }
         case .tipTap:
-            let place: (TrackpadGesture.Side) -> String = { $0 == .middle ? "between" : "to the \($0.rawValue) of" }
+            let place: (TrackpadGesture.Side) -> String = { $0 == .middle ? L10n.t("between") : L10n.t("to the %@ of", $0.rawValue) }
             Token(place(draft.gesture.tipTapSide ?? draft.side)) {
                 choices(GestureDraft.tipTapSides(resting: draft.resting), $draft.side) { place($0).capitalizedFirst }
             }
-            Token(draft.resting == 1 ? "1 resting finger" : "\(draft.resting) resting fingers") {
-                choices(Array(TrackpadGesture.tipTapResting), $draft.resting) { $0 == 1 ? "1 resting finger" : "\($0) resting fingers" }
+            Token(draft.resting == 1 ? L10n.t("1 resting finger") : L10n.t("%d resting fingers", draft.resting)) {
+                choices(Array(TrackpadGesture.tipTapResting), $draft.resting) { $0 == 1 ? L10n.t("1 resting finger") : L10n.t("%d resting fingers", $0) }
             }
         case .edgeSwipe, .edgeSlide:
             Word(draft.kind == .edgeSwipe ? "in from the" : "along the")
-            Token("\(draft.edge.rawValue) edge") { choices(TrackpadGesture.Edge.allCases, $draft.edge) { $0.rawValue.capitalized } }
+            Token(L10n.t("%@ edge", L10n.t(draft.edge.rawValue))) { choices(TrackpadGesture.Edge.allCases, $draft.edge) { L10n.t($0.rawValue.capitalized) } }
         case .cornerTap, .cornerForceClick:
             Word("in the")
-            Token("\(draft.corner.title) corner") { choices(TrackpadGesture.Corner.allCases, $draft.corner) { $0.title.capitalized } }
+            Token(L10n.t("%@ corner", draft.corner.title)) { choices(TrackpadGesture.Corner.allCases, $draft.corner) { L10n.t($0.title.capitalized) } }
         case .tap, .doubleTap, .hold, .click, .forceClick:
             EmptyView()
         }
@@ -387,10 +388,10 @@ private struct ModifierMenu: View {
 
     static func name(_ m: Modifiers) -> String {
         switch m {
-        case .control: "Control"
-        case .option: "Option"
-        case .shift: "Shift"
-        default: "Command"
+        case .control: L10n.t("Control")
+        case .option: L10n.t("Option")
+        case .shift: L10n.t("Shift")
+        default: L10n.t("Command")
         }
     }
 }
@@ -399,13 +400,13 @@ private struct AppsMenu: View {
     @SwiftUI.Binding var apps: [String]
 
     var body: some View {
-        Toggle("All apps", isOn: .init(get: { apps.isEmpty }, set: { if $0 { apps = [] } }))
-        Section("Only in") {
+        Toggle(L10n.t("All apps"), isOn: .init(get: { apps.isEmpty }, set: { if $0 { apps = [] } }))
+        Section(L10n.t("Only in")) {
             ForEach(System.runningApps, id: \.id) { app in
                 Toggle(app.name, isOn: .init(get: { apps.contains(app.id) },
                                              set: { if $0 { apps.append(app.id) } else { apps.removeAll { $0 == app.id } } }))
             }
-            Button("Choose from Applications…") { apps += System.chooseApps(multiple: true).filter { !apps.contains($0) } }
+            Button(L10n.t("Choose from Applications…")) { apps += System.chooseApps(multiple: true).filter { !apps.contains($0) } }
         }
     }
 }
@@ -423,15 +424,15 @@ private struct Details: View {
     var body: some View {
         Form {
             Section {
-                TextField("Name", text: $name, prompt: Text("Shown instead of the action"))
+                TextField(L10n.t("Name"), text: $name, prompt: Text(L10n.t("Shown instead of the action")))
             }
             ForEach(steps.indices, id: \.self) { i in
-                Section(steps.count > 1 ? (i == 0 ? "First step" : "Then") : "Gesture") {
-                    Picker("Motion", selection: $steps[i].kind) {
+                Section(steps.count > 1 ? (i == 0 ? L10n.t("First step") : L10n.t("Then")) : L10n.t("Gesture")) {
+                    Picker(L10n.t("Motion"), selection: $steps[i].kind) {
                         ForEach(i == 0 ? GestureKind.allCases : [.swipe, .pinch], id: \.self) { Text($0.title) }
                     }
                     if let range = steps[i].kind.fingers, i == 0 {
-                        Picker("Fingers", selection: $steps[i].fingers) {
+                        Picker(L10n.t("Fingers"), selection: $steps[i].fingers) {
                             ForEach(Array(range), id: \.self) { Text("\($0)") }
                         }
                         .pickerStyle(.segmented)
@@ -440,10 +441,10 @@ private struct Details: View {
                 }
             }
             Section {
-                Picker("Where", selection: $place) {
+                Picker(L10n.t("Where"), selection: $place) {
                     ForEach(Place.allCases, id: \.self) { Text($0.phrase.capitalizedFirst) }
                 }
-                LabeledContent("Hold keys") {
+                LabeledContent(L10n.t("Hold keys")) {
                     HStack(spacing: Design.spacing) {
                         ForEach(Modifiers.ordered, id: \.1) { modifier, symbol in
                             Toggle(symbol, isOn: .init(
@@ -455,21 +456,21 @@ private struct Details: View {
                     }
                 }
             } footer: {
-                Text("A gesture limited to a place or to apps wins over the same gesture without a limit.")
+                Text(L10n.t("A gesture limited to a place or to apps wins over the same gesture without a limit."))
                     .foregroundStyle(.secondary)
             }
-            Section("Apps") {
-                if apps.isEmpty { Text("All apps").foregroundStyle(.secondary) }
+            Section(L10n.t("Apps")) {
+                if apps.isEmpty { Text(L10n.t("All apps")).foregroundStyle(.secondary) }
                 ForEach(apps, id: \.self) { id in
                     HStack {
                         AppLabel(bundleID: id)
                         Spacer()
-                        Button("Remove", systemImage: "minus.circle") { apps.removeAll { $0 == id } }
+                        Button(L10n.t("Remove"), systemImage: "minus.circle") { apps.removeAll { $0 == id } }
                             .labelStyle(.iconOnly)
                             .buttonStyle(.borderless)
                     }
                 }
-                Menu("Add App") { AppsMenu(apps: $apps) }
+                Menu(L10n.t("Add App")) { AppsMenu(apps: $apps) }
             }
         }
         .formStyle(.grouped)
@@ -488,7 +489,7 @@ struct NoteList: View {
             VStack(alignment: .leading, spacing: Design.spacing) {
                 ForEach(notes.messages, id: \.self) { Label($0, systemImage: "exclamationmark.triangle").foregroundStyle(.secondary) }
                 if notes.hasConflict {
-                    Button("Open Trackpad Settings…") { NSWorkspace.shared.open(System.trackpadSettings) }
+                    Button(L10n.t("Open Trackpad Settings…")) { NSWorkspace.shared.open(System.trackpadSettings) }
                 }
             }
             .font(.callout)
@@ -500,20 +501,20 @@ extension GestureKind {
     /// The token's word in the sentence.
     var verb: String {
         switch self {
-        case .swipe: "swipe"
-        case .tap: "tap"
-        case .doubleTap: "double-tap"
-        case .hold: "rest fingers still"
-        case .click: "click"
-        case .forceClick: "force click"
-        case .forceSwipe: "force click and swipe"
-        case .pinch: "pinch"
-        case .rotate: "rotate"
-        case .tipTap: "TipTap"
-        case .edgeSwipe: "swipe"
-        case .edgeSlide: "slide"
-        case .cornerTap: "tap"
-        case .cornerForceClick: "force click"
+        case .swipe: L10n.t("swipe")
+        case .tap: L10n.t("tap")
+        case .doubleTap: L10n.t("double-tap")
+        case .hold: L10n.t("rest fingers still")
+        case .click: L10n.t("click")
+        case .forceClick: L10n.t("force click")
+        case .forceSwipe: L10n.t("force click and swipe")
+        case .pinch: L10n.t("pinch")
+        case .rotate: L10n.t("rotate")
+        case .tipTap: L10n.t("TipTap")
+        case .edgeSwipe: L10n.t("swipe")
+        case .edgeSlide: L10n.t("slide")
+        case .cornerTap: L10n.t("tap")
+        case .cornerForceClick: L10n.t("force click")
         }
     }
 }

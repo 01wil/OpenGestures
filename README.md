@@ -59,6 +59,7 @@ To change a gesture, you edit a sentence, and every part of it is a menu. Or cli
 - Clashes with macOS's own gestures are marked next to the gesture, with a button to the right setting. OpenGestures never changes your system settings.
 - Updates keep your gestures. New gestures in an update arrive switched off and are shown once.
 - If you like, a small label near the pointer names what just ran (General › Show what ran).
+- English and Simplified Chinese. General › Language follows the Mac by default, or pick one; it changes at once.
 
 ## Install
 

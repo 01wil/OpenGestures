@@ -2,6 +2,7 @@
 
 import AppCore
 import Config
+import Localization
 import Model
 import SwiftUI
 
@@ -30,7 +31,7 @@ struct NotesSection: View {
             Section {
                 ForEach(notes.messages, id: \.self) { Label($0, systemImage: "exclamationmark.triangle") }
                 if notes.hasConflict {
-                    Button("Open Trackpad Settings…") { NSWorkspace.shared.open(System.trackpadSettings) }
+                    Button(L10n.t("Open Trackpad Settings…")) { NSWorkspace.shared.open(System.trackpadSettings) }
                 }
             }
             .foregroundStyle(.secondary)
@@ -68,11 +69,11 @@ struct GestureList: View {
         Group {
             if model.config.bindings.isEmpty && model.canEdit {
                 ContentUnavailableView {
-                    Label("No Gestures", systemImage: "hand.draw")
+                    Label(L10n.t("No Gestures"), systemImage: "hand.draw")
                 } description: {
-                    Text("Add a gesture to switch windows, open apps or press shortcuts.")
+                    Text(L10n.t("Add a gesture to switch windows, open apps or press shortcuts."))
                 } actions: {
-                    Button("New Gesture…", action: add)
+                    Button(L10n.t("New Gesture…"), action: add)
                 }
             } else if bindings.isEmpty {
                 ContentUnavailableView.search(text: search)
@@ -86,10 +87,10 @@ struct GestureList: View {
                                     .contentShape(Rectangle())
                                     .onTapGesture { if model.canEdit { editing = Editing(binding: b, isNew: false) } }
                                     .contextMenu {
-                                        Button("Edit…") { editing = Editing(binding: b, isNew: false) }
-                                        Button("Duplicate") { duplicate(b) }
+                                        Button(L10n.t("Edit…")) { editing = Editing(binding: b, isNew: false) }
+                                        Button(L10n.t("Duplicate")) { duplicate(b) }
                                         Divider()
-                                        Button("Delete…", role: .destructive) {
+                                        Button(L10n.t("Delete…"), role: .destructive) {
                                             deleting = b
                                             confirmingDelete = true
                                         }
@@ -110,34 +111,34 @@ struct GestureList: View {
             }
         }
         .navigationTitle(category.title)
-        .searchable(text: $search, placement: .toolbar, prompt: "Search gestures")
+        .searchable(text: $search, placement: .toolbar, prompt: Text(L10n.t("Search gestures")))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("New Gesture", systemImage: "plus", action: add).disabled(!model.canEdit)
+                Button(L10n.t("New Gesture"), systemImage: "plus", action: add).disabled(!model.canEdit)
             }
         }
         .sheet(item: $editing) { GestureEditor(binding: $0.binding, isNew: $0.isNew) }
-        .confirmationDialog("Delete “\(deleting?.title ?? "")”?", isPresented: $confirmingDelete, presenting: deleting) { b in
-            Button("Delete", role: .destructive) { model.update { $0.remove(id: b.id) } }
+        .confirmationDialog(L10n.t("Delete “%@”?", deleting?.title ?? ""), isPresented: $confirmingDelete, presenting: deleting) { b in
+            Button(L10n.t("Delete"), role: .destructive) { model.update { $0.remove(id: b.id) } }
         } message: { _ in
-            Text("You can’t undo this. To keep it for later, switch it off instead.")
+            Text(L10n.t("You can’t undo this. To keep it for later, switch it off instead."))
         }
         .confirmationDialog(clashTitle, isPresented: $showingClash) {
             if let clash {
-                Button("Turn Off \(clash.others.count == 1 ? "the Other" : "the Others")") {
+                Button(clash.others.count == 1 ? L10n.t("Turn Off the Other") : L10n.t("Turn Off the Others")) {
                     model.update { c in for o in clash.others { c.setEnabled(false, id: o.id) } }
                 }
-                Button("Keep Both", role: .cancel) {}
+                Button(L10n.t("Keep Both"), role: .cancel) {}
             }
         } message: {
-            Text("Only the first one runs while both are on.")
+            Text(L10n.t("Only the first one runs while both are on."))
         }
     }
 
     private var clashTitle: String {
         guard let clash else { return "" }
         let names = clash.others.map { "“\($0.title)”" }.joined(separator: ", ")
-        return "\(names) uses the same gesture as “\(clash.on.title)”."
+        return L10n.t("%@ uses the same gesture as “%@”.", names, clash.on.title)
     }
 
     private var filtered: [GestureBinding] {
@@ -183,14 +184,17 @@ struct Banners: View {
         if let error = model.configError {
             Section {
                 Label(error, systemImage: "xmark.octagon").foregroundStyle(.red)
-                Text("Your last working gestures stay active. Fix the file and it reloads by itself, or delete it to start over.")
+                Text(L10n.t("Your last working gestures stay active. Fix the file and it reloads by itself, or delete it to start over."))
                     .foregroundStyle(.secondary)
             }
         }
         if !model.pending.isEmpty {
             Section {
-                Label("\(model.pending.count) action\(model.pending.count == 1 ? "" : "s") from the config file \(model.pending.count == 1 ? "is" : "are") waiting for your approval. Until you allow \(model.pending.count == 1 ? "it" : "them"), nothing happens.", systemImage: "hand.raised")
-                Button("Review…", action: model.reviewPending)
+                let message = model.pending.count == 1
+                    ? L10n.t("1 action from the config file is waiting for your approval. Until you allow it, nothing happens.")
+                    : L10n.t("%d actions from the config file are waiting for your approval. Until you allow them, nothing happens.", model.pending.count)
+                Label(message, systemImage: "hand.raised")
+                Button(L10n.t("Review…"), action: model.reviewPending)
             }
             .foregroundStyle(.secondary)
         }
@@ -202,7 +206,7 @@ struct ScopeHeader: View {
 
     var body: some View {
         if apps.isEmpty {
-            Text("All Apps")
+            Text(L10n.t("All Apps"))
         } else {
             HStack(spacing: Design.spacing) {
                 ForEach(apps, id: \.self) { AppLabel(bundleID: $0) }
@@ -236,7 +240,7 @@ struct GestureRow: View {
             GestureDrawing(gesture: binding.gesture, after: binding.after, animate: binding.enabled)
                 .opacity(binding.enabled ? 1 : 0.55)
             VStack(alignment: .leading, spacing: 2) {
-                Text(waiting ? "Waiting for approval" : binding.title)
+                Text(waiting ? L10n.t("Waiting for approval") : binding.title)
                     .foregroundStyle(binding.enabled ? .primary : .secondary)
                 HStack(spacing: Design.spacing / 2) {
                     if let symbol = binding.place.symbol { Image(systemName: symbol) }
@@ -259,7 +263,7 @@ struct GestureRow: View {
             }
             if !notes.messages.isEmpty, binding.enabled {
                 Button { showNotes.toggle() } label: {
-                    Label("Note", systemImage: "exclamationmark.triangle").labelStyle(.iconOnly).foregroundStyle(.orange)
+                    Label(L10n.t("Note"), systemImage: "exclamationmark.triangle").labelStyle(.iconOnly).foregroundStyle(.orange)
                 }
                 .buttonStyle(.borderless)
                 .help(notes.messages.joined(separator: "\n"))
@@ -267,7 +271,7 @@ struct GestureRow: View {
                     VStack(alignment: .leading, spacing: Design.spacing) {
                         ForEach(notes.messages, id: \.self) { Text($0) }
                         if notes.hasConflict {
-                            Button("Open Trackpad Settings…") { NSWorkspace.shared.open(System.trackpadSettings) }
+                            Button(L10n.t("Open Trackpad Settings…")) { NSWorkspace.shared.open(System.trackpadSettings) }
                         }
                     }
                     .padding()
@@ -275,7 +279,7 @@ struct GestureRow: View {
                 }
             }
             // A closure literal, not the function value: Swift 6.3 crashes converting the latter.
-            Toggle("On", isOn: .init(get: { binding.enabled }, set: { on in setEnabled(on) }))
+            Toggle(L10n.t("On"), isOn: .init(get: { binding.enabled }, set: { on in setEnabled(on) }))
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.small)
@@ -288,9 +292,13 @@ struct GestureRow: View {
 extension GestureBinding {
     /// The row title: the user's name for it, or what it does.
     @MainActor var title: String {
-        if let name, !name.isEmpty { return name }
+        if let name, !name.isEmpty {
+            // Shipped preset names are stored in the config file in English; show their translation.
+            if let preset = Preset.preset(for: id), preset.binding.name == name { return L10n.t(name) }
+            return name
+        }
         // A shipped gesture with its shipped action keeps its shipped name.
-        if let preset = Preset.preset(for: id)?.binding, preset.action == action, let name = preset.name { return name }
+        if let preset = Preset.preset(for: id)?.binding, preset.action == action, let name = preset.name { return L10n.t(name) }
         return action.summary(appName: System.appName)
     }
 }

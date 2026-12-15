@@ -1,0 +1,5286 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    " in %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（%@）"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@ corner": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@角"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@ edge": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@边缘"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@ in %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 %2$@ 中%1$@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@ uses the same gesture as “%@”.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 与“%@”使用相同的手势。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%d actions from the config file are waiting for your approval. Until you allow them, nothing happens.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配置文件中有 %d 个操作正在等待你的批准。在你允许它们之前，什么都不会发生。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%d apps": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 个 App"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%d fingers": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 指"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%d resting fingers": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 %d 指"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%d-finger TipTap %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 指 TipTap %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%d-finger click": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 指点按"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%d-finger double tap": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 指双击"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%d-finger force click": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 指用力点按"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%d-finger force swipe %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 指用力点按后%@滑"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%d-finger hold": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 指按住"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%d-finger pinch %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 指%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%d-finger pinch in": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 指捏合"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%d-finger pinch out": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 指张开"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%d-finger swipe %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 指%@滑"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%d-finger tap": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 指轻点"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    ",": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "，"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    ", ": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "，"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    ".": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "1 action from the config file is waiting for your approval. Until you allow it, nothing happens.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配置文件中有 1 个操作正在等待你的批准。在你允许它之前，什么都不会发生。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "1 finger": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 指"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "1 resting finger": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 1 指"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "A gesture limited to a place or to apps wins over the same gesture without a limit.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "限定了位置或 App 的手势，优先于没有限定的同一手势。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "A script failed: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "脚本执行失败：%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "A script ran too long and was stopped.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "脚本运行时间过长，已被停止。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "A small label near the pointer names the action, then fades.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指针旁的小标签会显示操作名称，然后淡出。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "About": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Accessibility": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "辅助功能"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add App": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加 App"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add a gesture to switch windows, open apps or press shortcuts.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加一个手势来切换窗口、打开 App 或按下快捷键。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Adjust %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调整%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Adjusting a value needs a sliding gesture.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调整数值需要使用滑动类手势。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Adjusts": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调整"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "After a five-finger swipe to one side, keep your fingers down and swipe up or down for a quarter.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "五指往一侧滑动后，手指不要抬起，再向上或向下滑动可到四分之一屏。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "After an update, macOS can stop recognizing OpenGestures, even though its switch still looks on. Removing it and adding it again fixes this.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新后，macOS 可能不再识别 OpenGestures，即使它的开关看起来仍然开着。将它移除再重新添加即可解决。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "All Apps": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有 App"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "All Gestures": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有手势"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "All apps": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有 App"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "All your gestures and settings are saved in this file. To use the same gestures on another Mac, copy it there, or keep it in a synced folder and link to it from here.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的所有手势和设置都保存在这个文件中。要在另一台 Mac 上使用相同的手势，把它复制过去，或者放在同步文件夹里并在这里链接它。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Allow": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Allow %d actions from the config file?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许配置文件中的 %d 个操作？"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Allow 1 action from the config file?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许配置文件中的 1 个操作？"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Allow Accessibility": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许辅助功能"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Allow Accessibility Access…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许辅助功能访问…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Allow Access…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许访问…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Always show details in the gesture editor": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手势编辑器中始终显示详细信息"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "And Then…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "然后…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Another gesture is also set to “%@”. Only one of them runs while both are on.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一个手势也设置为“%@”。两者都开启时只有一个会运行。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "App": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "App Exposé": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Exposé"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "AppleScript": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AppleScript"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "AppleScript:\n%@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AppleScript：\n%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "AppleScript…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AppleScript…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Apps": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Apps & files": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 与文件"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "As named in Shortcuts": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与“快捷指令”中的名称一致"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Back": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一步"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Behavior": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行为"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Between": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之间"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bottom": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bottom half": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下半部"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bottom-left quarter": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左下四分之一"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bottom-right quarter": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右下四分之一"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Brightness": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Brightness (slide)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度（滑动）"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Brightness down": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调低亮度"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Brightness up": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调高亮度"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bring all the app’s windows forward": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将该 App 的所有窗口带到前台"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Button": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按键"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cancel": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cannot access configuration file: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法访问配置文件：%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Can’t find the app “%@”.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到 App“%@”。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Center": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "居中"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Check Now": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即检查"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Check for new versions once a day": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每天检查一次新版本"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Check for updates automatically": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动检查更新"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Choose a file": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择文件"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Choose an app": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择 App"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Choose from Applications…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从“应用程序”中选择…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Choose…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Click": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Click Open Accessibility Settings below.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击下方的“打开辅助功能设置”。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Click the plus button (+), choose OpenGestures in Applications, and switch it on.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击加号按钮（+），在“应用程序”中选择 OpenGestures，然后打开它的开关。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Clicks": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Clockwise": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顺时针"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Close": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Close window": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭窗口"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Command": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command 键"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Config File Has an Error…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配置文件有错误…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Config file": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配置文件"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Configuration version %d is newer than this app supports (%d). Update OpenGestures.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配置版本 %d 比此 App 支持的版本（%d）新。请更新 OpenGestures。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Continue": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Control": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control 键"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Copy": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷贝"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Corner": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "角落"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Corner force click": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "角落用力点按"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Corner size": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "角落大小"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Corner tap": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "角落轻点"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Could not open %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法打开 %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Couldn’t change launch at login: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法更改登录时打开：%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Couldn’t reach GitHub: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接 GitHub：%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Couldn’t read the latest release from GitHub.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取 GitHub 上的最新版本。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Couldn’t save the config file.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存配置文件。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Couldn’t start a script: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法启动脚本：%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Couldn’t unpack the download. Nothing was installed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法解压下载内容。没有安装任何东西。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Counterclockwise": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逆时针"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cut": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剪切"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Delete": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Delete “%@”?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除“%@”？"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Delete…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Desktop on the left": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左侧桌面"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Desktop on the right": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右侧桌面"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Direction": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方向"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Do the gesture on the trackpad and the sentence follows.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在触控板上做这个手势，句子会跟着变化。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Dock": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "程序坞"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Done": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Double tap": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "双击"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Down": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Duplicate": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建副本"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Easy": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灵敏"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Easy reacts to small movements; Precise needs deliberate ones.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“灵敏”会对轻微移动做出反应；“精确”需要更刻意的移动。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Edge": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "边缘"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Edit": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Edit…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Enabled": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已启用"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Enter a URL": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入 URL"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Enter a script": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入脚本"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Enter a valid URL, e.g. https://example.com": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入有效的 URL，例如 https://example.com"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Enter the shortcut’s name": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入快捷指令的名称"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Every gesture opens with all its settings, not just the sentence.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每个手势打开时都会显示所有设置，而不仅仅是句子。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Feel": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手感"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "File": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Fingers": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手指"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "First step": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一步"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Follow System": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随系统"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Follows the Mac’s language by default.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认跟随 Mac 的系统语言。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Force click": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用力点按"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Force click %@ corner": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用力点按%@角"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Force swipe": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用力滑动"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Full Screen": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全屏"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Full screen": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全屏"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "General": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通用"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Gesture": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手势"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Gestures": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手势"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Gestures on": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用所有手势"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "GitHub didn’t deliver the update. Try again later.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub 未提供更新。请稍后再试。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Hide app": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏 App"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Hide other apps": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏其他 App"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Hold": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Hold keys": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住修饰键"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "How far into the trackpad a corner tap or corner force click reaches.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "角落轻点或角落用力点按能延伸到触控板内部的距离。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Ignore taps while typing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打字时忽略轻点"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "In": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捏合"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Install %@…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装 %@…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Install and Relaunch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装并重新启动"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Installing…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在安装…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Invalid configuration: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配置无效：%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Keep Both": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留两者"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Keep apps from reacting to gestures": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阻止 App 响应手势"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Keep the pointer still": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保持指针不动"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Keep your fingers on the trackpad and do a second motion. The second step gets its own action.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手指保持在触控板上，再做第二个动作。第二步可以有单独的操作。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Key": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按键"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Keyboard": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "键盘"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Keyboard shortcut": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷键"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Keyboard shortcut…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷键…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Keyboard, web and scripts": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "键盘、网页和脚本"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Language": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语言"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Large": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Later": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稍后"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Launch at login": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录时打开"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Launchpad": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动台"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Layout": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "布局"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leave full screen": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出全屏"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Left": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Left click": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左键点按"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Left half": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左半部"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Left half, from a title bar": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左半屏，从标题栏开始"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lets OpenGestures arrange and switch windows, and press the keys and clicks your gestures ask for.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让 OpenGestures 能够排列和切换窗口，并发送手势所需的按键和点按。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Like the media keys: a video in a browser can take it over.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与媒体键相同：浏览器中的视频可能会接管它。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lock & Sleep": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁定与睡眠"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lock screen": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁定屏幕"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Maximize": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大化"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Media": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒体"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Media & system": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒体与系统"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Media or system key": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒体或系统按键"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Menu Bar": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Middle": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中间"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Middle click": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中键点按"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Minimize": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最小化"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Mission Control": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调度中心"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Motion": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "动作"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Mouse": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鼠标"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Move pointer to next display": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将指针移到下一个显示器"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Move window to next display": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将窗口移到下一个显示器"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Move window to previous display": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将窗口移到上一个显示器"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Music & Video": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐与视频"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Mute": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静音"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Name": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名称"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "New Gesture": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建手势"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "New Gesture…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建手势…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "New in OpenGestures %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenGestures %@ 的新功能"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Next track": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一首"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Next window": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一个窗口"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "No Gestures": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有手势"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "No next window to switch to.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可切换的下一个窗口。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "No other display to move the pointer to.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有其他显示器可移动指针。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "No other display to move the window to.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有其他显示器可移动窗口。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "No previous window to switch to.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可切换的上一个窗口。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "No release notes.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有更新说明。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "No such file: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有此文件：%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "No window to arrange.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可排列的窗口。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "None": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Not now": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂不"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Note": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备注"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Nothing to %@.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可执行的操作：%@。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Off": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "On": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Once a day OpenGestures asks GitHub for the latest version. Nothing about you or your Mac is sent.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenGestures 每天一次向 GitHub 查询最新版本。不会发送任何关于你或你的 Mac 的信息。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Only in": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅限于"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Only the first one runs while both are on.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两者都开启时，只有第一个会运行。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Only this app reacts. macOS asks once to allow it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有这个 App 会响应。macOS 会询问一次是否允许。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open Accessibility Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开辅助功能设置"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open Accessibility Settings…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开辅助功能设置…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open Config File": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开配置文件"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open Login Items…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开登录项…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open Release Page": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开发布页面"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open Trackpad Settings…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开触控板设置…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open URL": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 URL"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open URL…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 URL…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open app": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 App"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open app…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 App…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open file": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开文件"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open file %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开文件 %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open file…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开文件…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "OpenGestures %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenGestures %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "OpenGestures %@ is available": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenGestures %@ 可用"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "OpenGestures asks GitHub for the latest release. Nothing about you or your Mac is sent.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenGestures 会向 GitHub 查询最新版本。不会发送任何关于你或你的 Mac 的信息。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "OpenGestures needs Accessibility access to control windows (Settings › Permissions).": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenGestures 需要辅助功能权限来控制窗口（设置 › 权限）。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "OpenGestures needs Accessibility access to switch and move windows and to send keys.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenGestures 需要辅助功能权限来切换和移动窗口，并发送按键。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Option": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option 键"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Out": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "张开"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Paste": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Pause every gesture at once. The menu bar icon has the same switch.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次性暂停所有手势。菜单栏图标也有同样的开关。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Perform It Instead": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改为演示"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Perform the gesture on your trackpad…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在触控板上做这个手势…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Permissions": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "权限"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Pinch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捏合"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Play or pause": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放或暂停"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Point at an app’s icon in the Dock, then use two fingers.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将指针停在程序坞中某个 App 的图标上，然后用两指。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Point at an empty part of the menu bar, then use two fingers.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将指针停在菜单栏的空白处，然后用两指。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Point at the empty part of a window’s title bar, then use two fingers. It works on any window, not just the front one. Keep your fingers down and swipe on to reach a quarter.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将指针停在窗口标题栏的空白处，然后用两指。它对任何窗口都有效，不只最前面的窗口。手指不要抬起，继续滑动可以到四分之一屏。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Precise": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精确"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Press %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按下 %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Previous track": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一首"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Previous window": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一个窗口"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Put a few fingers on your trackpad.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在触控板上放几根手指。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Quit OpenGestures": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出 OpenGestures"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Quit app": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出 App"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Record Shortcut": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录制快捷键"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Record a shortcut": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录制一个快捷键"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Redo": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重做"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Release on GitHub": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 GitHub 上查看发布"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Remove": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Remove step": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除这一步"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Requires approval in System Settings › General › Login Items.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要在系统设置 › 通用 › 登录项中批准。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rest two fingers and tap beside them to skip, between them to play or pause. They go straight to Music, even after a video played in a browser.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两指按住，在旁边轻点切换到下一首或上一首，在它们之间轻点播放或暂停。它们会直接发送给音乐 App，即使浏览器里刚播放过视频。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Resting fingers": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住的手指"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Restore size, or minimize": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复大小，或最小化"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Reveal": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在访达中显示"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Reveal Config File in Finder": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在访达中显示配置文件"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Review…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Right": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Right click": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右键点按"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Right half": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右半部"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rotate": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旋转"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rotate clockwise": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顺时针旋转"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rotate counterclockwise": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逆时针旋转"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Run AppleScript": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行 AppleScript"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Run a Shortcut…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行快捷指令…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Run shell script": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行 Shell 脚本"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Run shortcut “%@”": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行快捷指令“%@”"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Screenshot": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "截屏"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Screenshot of a selection": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "截取所选区域"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Screenshots": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "截屏"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Script": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "脚本"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Scripts & Shortcuts": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "脚本与快捷指令"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Search gestures": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索手势"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Select All": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全选"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Select OpenGestures in the list and click the minus button (−).": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在列表中选择 OpenGestures，然后点击减号按钮（−）。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Send to": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送到"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Sensitivity": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灵敏度"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Set up but off, so they never surprise you.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已配好但处于关闭状态，不会让你措手不及。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Settings…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Shell script": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shell 脚本"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Shell script:\n%@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shell 脚本：\n%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Shell script…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shell 脚本…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Shift": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift 键"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Shortcut": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷指令"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Shortcut name": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷指令名称"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Shortcut “%@”": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷指令“%@”"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Show Details": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示详细信息"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Show How to Fix It": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看解决方法"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Show Welcome…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示欢迎界面…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Show desktop": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示桌面"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Show menu bar icon": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示菜单栏图标"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Show the app’s windows": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示该 App 的窗口"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Show what ran": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示运行的操作"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Shown instead of the action": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示在操作名称的位置"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Skip": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Sleep": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Slide along %@ edge": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沿%@边缘滑动"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Slide along edge": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沿边缘滑动"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Small": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Swipe": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑动"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Swipe from edge": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从边缘滑动"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Swipe in from %@ edge": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从%@边缘滑入"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Switch is on, but gestures do nothing?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开关已打开，但手势不起作用？"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Switch to previous app": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换到上一个 App"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Switching": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口切换"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "System": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Tabs": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标签页"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Tap": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Tap %@ corner": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点%@角"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Taps right after a key press are skipped, so a resting hand doesn’t trigger them.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按键后立刻的轻点会被忽略，免得手搭在触控板上时误触发。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "That’s you. Swipe left with four fingers to go to your previous window.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这就是你。用四指向左滑动，回到上一个窗口。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The config file has an error. Fix or delete it first.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配置文件有错误。请先修复或删除它。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The download has unexpected contents. Nothing was installed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载内容中有意外内容。没有安装任何东西。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The download is far larger than OpenGestures. Nothing was installed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载内容远大于 OpenGestures。没有安装任何东西。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The download isn’t a newer OpenGestures. Nothing was installed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载的不是更新版本的 OpenGestures。没有安装任何东西。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The download isn’t signed by OpenGestures. Nothing was installed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载内容不是由 OpenGestures 签名的。没有安装任何东西。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The download isn’t signed with OpenGestures’ certificate. Nothing was installed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载内容不是用 OpenGestures 的证书签名的。没有安装任何东西。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The download unpacks to far more than an app. Nothing was installed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载内容解压后远大于一个 App。没有安装任何东西。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The downloaded app’s signature is broken. Nothing was installed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载的 App 签名已损坏。没有安装任何东西。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The folder of the symlink target does not exist: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "符号链接目标所在的文件夹不存在：%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The pointer stays where it was while your finger slides.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手指滑动时，指针保持不动。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The update failed: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新失败：%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The update stopped halfway. Your previous OpenGestures is at %@ and the new one at %@; move either to %@.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新中途停止。原来的 OpenGestures 位于 %@，新的位于 %@；把其中一个移到 %@。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Then": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "然后"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "These actions came from the config file, not from this window. They can run commands or open things with OpenGestures’ permissions. Allow them only if you wrote or trust them.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些操作来自配置文件，而不是这个窗口。它们可以以 OpenGestures 的权限运行命令或打开内容。只有在你亲自编写或信任它们时才允许。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "These gestures are ready but switched off, so nothing you’re used to changed. Turn on what you like, or later in Settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些手势已经准备好，但处于关闭状态，所以你习惯的一切都没有改变。打开你喜欢的，或者以后在设置中打开。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "These work while the front window is in full screen.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前窗口处于全屏时可用。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "This gesture was removed from the config file meanwhile. Cancel to close.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个手势已同时从配置文件中移除。取消即可关闭。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "This is the latest version.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这是最新版本。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Three-finger drag is on, so this swipe also drags what’s under the pointer. You can change this in Accessibility › Pointer Control.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三指拖动已开启，所以此滑动也会拖动指针下的内容。你可以在辅助功能 › 指针控制中更改。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "TipTap": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TipTap"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "TipTap %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TipTap %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Title Bar": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标题栏"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Top": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Top half": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上半部"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Top-left quarter": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左上四分之一"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Top-right quarter": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右上四分之一"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Try it": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试一试"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Turn Accessibility On Again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新开启辅助功能"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Turn Accessibility on again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新开启辅助功能"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Turn Off the Other": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭另一个"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Turn Off the Others": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭其他"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Turn On All": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部开启"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Type shortcut…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请按下快捷键…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "URL": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "URL"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Undo": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Unknown key “%@” in a keyboard shortcut.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷键中有未知按键“%@”。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Up": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Update OpenGestures": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新 OpenGestures"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Update to %@…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新到 %@…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Updates": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Version %@ is available.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本 %@ 可用。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Version %@ · Free software under GPL-3.0-or-later": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本 %@ · 基于 GPL-3.0-or-later 的自由软件"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Volume": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Volume & Brightness": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量与亮度"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Volume (slide)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量（滑动）"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Volume down": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调低音量"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Volume or brightness (slide)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量或亮度（滑动）"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Volume up": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调高音量"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Waiting for approval": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待批准"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Welcome to OpenGestures": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欢迎使用 OpenGestures"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Whatever played last": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次播放的 App"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "What’s New in OpenGestures": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenGestures 新功能"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "When I": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当我"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "When both are on, both happen. You can turn the macOS gesture off in Trackpad settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两者都开启时，两者都会发生。你可以在触控板设置中关闭 macOS 的手势。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "When hidden, open OpenGestures again to get here.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏后，再次打开 OpenGestures 即可进入这里。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Where": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "While a gesture of three or more fingers is on the trackpad, apps don’t also scroll or go back a page.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当三指或更多手指的手势在触控板上进行时，App 不会同时滚动或返回上一页。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Window": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Window Layout": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口布局"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Window layout": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口布局"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Window or app command": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口或 App 命令"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Windows": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "With five fingers down, macOS may also open Launchpad or show the desktop.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "五指放下时，macOS 也可能打开启动台或显示桌面。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "With the pointer over a browser window, rest one finger and tap beside it to switch tabs.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指针停在浏览器窗口上时，一根手指按住，在旁边轻点即可切换标签页。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "You can’t undo this. To keep it for later, switch it off instead.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此操作无法撤销。想以后保留，请改为关闭它。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "You have %@, signed with your own certificate. Build the new version from source, or download it from the release page.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你当前使用的是 %@，由你自己的证书签名。请从源代码构建新版本，或从发布页面下载。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "You have %@. Your gestures and settings stay as they are.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你当前使用的是 %@。你的手势和设置都会保持不变。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your Gestures": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的手势"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your gestures": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的手势"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your last working gestures stay active. Fix the file and it reloads by itself, or delete it to start over.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一次可用的手势仍保持激活。修好配置文件后会自动重新加载，或者删除它重新开始。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your trackpad, doing what you want. Many gestures already work, and Settings shows each one moving.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的触控板，如你所愿。许多手势已经可用，设置中会为每个手势演示动作。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "all apps": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有 App"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "along the": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沿"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "anywhere": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任意位置"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "between": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之间"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "bottom": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "bottom-left": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左下"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "bottom-right": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右下"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "brightness": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "click": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "click with %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 %@ 点按"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "clockwise": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顺时针"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "counterclockwise": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逆时针"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "double-tap": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "双击"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "double-tap with %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 %@ 双击"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "down": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "force click": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用力点按"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "force click and swipe": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用力点按并滑动"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "force click the %@ corner": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用力点按%@角"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "force click with %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 %@ 用力点按"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "force click with %@ and swipe %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 %1$@ 用力点按并向%2$@滑动"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "holding": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "holding %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "in": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捏合"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "in apps": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "in from the": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "in full screen": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全屏时"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "in the": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "left": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "macOS Uses These Gestures Too": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 也使用这些手势"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "macOS didn’t let OpenGestures replace itself (%@). The download is in %@.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 不允许 OpenGestures 替换自身（%@）。下载内容位于 %@。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "macOS uses a three-finger tap to look up words.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 使用三指轻点来查词。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "macOS uses this pinch for Launchpad and Show Desktop.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 使用此捏合手势打开启动台和显示桌面。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "macOS uses this swipe for Mission Control and App Exposé.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 使用此滑动打开调度中心和 App Exposé。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "macOS uses this swipe for Mission Control and App Exposé. It counts five fingers as four.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 使用此滑动打开调度中心和 App Exposé。它会把五指当成四指。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "macOS uses this swipe to move between full-screen apps. It counts five fingers as four.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 使用此滑动在全屏 App 之间切换。它会把五指当成四指。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "macOS uses this swipe to move between pages or full-screen apps.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 使用此滑动在页面或全屏 App 之间切换。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "macOS uses this swipe to open Notification Center.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 使用此滑动打开通知中心。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "middle": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中间"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "missing \"%@\"": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缺少“%@”"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "on a Dock icon": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在程序坞图标上"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "on a title bar": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在标题栏上"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "on the menu bar": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在菜单栏上"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "out": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "张开"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "pinch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捏合"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "pinch in with %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 %@ 捏合"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "rest %@ without moving": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 %@ 按住不动"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "rest a finger and tap to its %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一根手指按住，在它%@轻点"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "rest fingers still": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手指按住不动"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "rest two fingers and tap between them": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两指按住，在它们之间轻点"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "rest two fingers and tap to their %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两指按住，在它们%@轻点"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "right": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "rotate": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旋转"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "rotate 2 fingers %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两指%@旋转"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "slide": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑动"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "slide along the %@ edge": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沿%@边缘滑动"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "spread out with %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 %@ 张开"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "swipe": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑动"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "swipe %@ with %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 %2$@向%1$@滑动"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "swipe in from the %@ edge": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从%@边缘滑入"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "tap": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "tap the %@ corner": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点%@角"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "tap with %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 %@ 轻点"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "then": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "然后"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "then %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "然后%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "to the %@ of": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@侧"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "top": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "top-left": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左上"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "top-right": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右上"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "up": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "volume": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "with": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "“%@” fires once, so it can’t adjust a value. Choose a slide along an edge, or another action.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”只触发一次，不能用于调整数值。请选择沿边缘滑动，或换个操作。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "“%@” is a slide, so it can only adjust volume or brightness.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”是滑动类手势，只能用于调整音量或亮度。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "“%@” is not a valid URL.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”不是有效的 URL。"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Next tab": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一个标签页"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Previous tab": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一个标签页"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Close tab": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭标签页"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Reopen closed tab": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新打开关闭的标签页"
+          }
+        }
+      },
+      "extractionState": "manual"
+    }
+  },
+  "version": "1.0"
+}

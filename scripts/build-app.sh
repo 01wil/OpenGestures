@@ -19,6 +19,10 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 sdk=$(xcrun --sdk macosx --show-sdk-version)
 vtool -set-build-version macos 14.0 "$sdk" -replace -output "$app/Contents/MacOS/OpenGestures" "$bin/OpenGestures"
 cp Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
+# SwiftPM puts each target's resources in a .bundle next to the binary; Bundle.module looks in Contents/Resources.
+for bundle in "$bin"/*.bundle; do
+    if [ -d "$bundle" ]; then cp -R "$bundle" "$app/Contents/Resources/"; fi
+done
 
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

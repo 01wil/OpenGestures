@@ -2,25 +2,26 @@
 
 import Actions
 import Foundation
+import Localization
 import Model
 
 extension Gesture {
     public var title: String {
         switch self {
-        case let .swipe(n, d): "\(n)-finger swipe \(d.rawValue)"
-        case let .tap(n): "\(n)-finger tap"
-        case let .doubleTap(n): "\(n)-finger double tap"
-        case let .hold(n): "\(n)-finger hold"
-        case let .click(n): "\(n)-finger click"
-        case let .forceSwipe(n, d): "\(n)-finger force swipe \(d.rawValue)"
-        case let .pinch(n, d): "\(n)-finger pinch \(d.rawValue)"
-        case let .rotate(r): r == .clockwise ? "Rotate clockwise" : "Rotate counterclockwise"
-        case let .tipTap(s, r): r == 1 ? "TipTap \(s.rawValue)" : "\(r)-finger TipTap \(s.rawValue)"
-        case let .edgeSwipe(e): "Swipe in from \(e.rawValue) edge"
-        case let .cornerTap(c): "Tap \(c.title) corner"
-        case let .edgeSlide(e): "Slide along \(e.rawValue) edge"
-        case let .forceClick(n): "\(n)-finger force click"
-        case let .cornerForceClick(c): "Force click \(c.title) corner"
+        case let .swipe(n, d): L10n.t("%d-finger swipe %@", n, L10n.t(d.rawValue))
+        case let .tap(n): L10n.t("%d-finger tap", n)
+        case let .doubleTap(n): L10n.t("%d-finger double tap", n)
+        case let .hold(n): L10n.t("%d-finger hold", n)
+        case let .click(n): L10n.t("%d-finger click", n)
+        case let .forceSwipe(n, d): L10n.t("%d-finger force swipe %@", n, L10n.t(d.rawValue))
+        case let .pinch(n, d): d == .pinchIn ? L10n.t("%d-finger pinch in", n) : L10n.t("%d-finger pinch out", n)
+        case let .rotate(r): r == .clockwise ? L10n.t("Rotate clockwise") : L10n.t("Rotate counterclockwise")
+        case let .tipTap(s, r): r == 1 ? L10n.t("TipTap %@", L10n.t(s.rawValue)) : L10n.t("%d-finger TipTap %@", r, L10n.t(s.rawValue))
+        case let .edgeSwipe(e): L10n.t("Swipe in from %@ edge", L10n.t(e.rawValue))
+        case let .cornerTap(c): L10n.t("Tap %@ corner", c.title)
+        case let .edgeSlide(e): L10n.t("Slide along %@ edge", L10n.t(e.rawValue))
+        case let .forceClick(n): L10n.t("%d-finger force click", n)
+        case let .cornerForceClick(c): L10n.t("Force click %@ corner", c.title)
         }
     }
 
@@ -73,12 +74,12 @@ public enum ActionGroup: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .windows: "Windows"
-        case .keyboard: "Keyboard"
-        case .appsAndFiles: "Apps & files"
-        case .scripts: "Scripts & Shortcuts"
-        case .mediaAndSystem: "Media & system"
-        case .mouse: "Mouse"
+        case .windows: L10n.t("Windows")
+        case .keyboard: L10n.t("Keyboard")
+        case .appsAndFiles: L10n.t("Apps & files")
+        case .scripts: L10n.t("Scripts & Shortcuts")
+        case .mediaAndSystem: L10n.t("Media & system")
+        case .mouse: L10n.t("Mouse")
         }
     }
 }
@@ -105,23 +106,23 @@ public enum ActionKind: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .previousWindow: "Previous window"
-        case .nextWindow: "Next window"
-        case .previousDisplay: "Move window to previous display"
-        case .nextDisplay: "Move window to next display"
-        case .windowLayout: "Window layout"
-        case .window: "Window or app command"
-        case .keyboardShortcut: "Keyboard shortcut"
-        case .openApp: "Open app"
-        case .openURL: "Open URL"
-        case .openFile: "Open file"
-        case .shellScript: "Shell script"
-        case .appleScript: "AppleScript"
-        case .shortcut: "Shortcut"
-        case .systemKey: "Media or system key"
-        case .adjust: "Volume or brightness (slide)"
-        case .mouseClick: "Click"
-        case .cursorToNextDisplay: "Move pointer to next display"
+        case .previousWindow: L10n.t("Previous window")
+        case .nextWindow: L10n.t("Next window")
+        case .previousDisplay: L10n.t("Move window to previous display")
+        case .nextDisplay: L10n.t("Move window to next display")
+        case .windowLayout: L10n.t("Window layout")
+        case .window: L10n.t("Window or app command")
+        case .keyboardShortcut: L10n.t("Keyboard shortcut")
+        case .openApp: L10n.t("Open app")
+        case .openURL: L10n.t("Open URL")
+        case .openFile: L10n.t("Open file")
+        case .shellScript: L10n.t("Shell script")
+        case .appleScript: L10n.t("AppleScript")
+        case .shortcut: L10n.t("Shortcut")
+        case .systemKey: L10n.t("Media or system key")
+        case .adjust: L10n.t("Volume or brightness (slide)")
+        case .mouseClick: L10n.t("Click")
+        case .cursorToNextDisplay: L10n.t("Move pointer to next display")
         }
     }
 
@@ -174,19 +175,19 @@ extension Action {
     /// One line for a binding row. `appName` turns a bundle identifier into a display name.
     public func summary(appName: (String) -> String? = { _ in nil }) -> String {
         switch self {
-        case let .keyboardShortcut(k): "Press \(k.display)"
-        case let .openApp(id): "Open \(appName(id) ?? id)"
-        case let .openURL(s): "Open \(s)"
-        case let .openFile(p): "Open \((p as NSString).abbreviatingWithTildeInPath)"
-        case .shellScript: "Run shell script"
-        case .appleScript: "Run AppleScript"
-        case let .shortcut(name): "Run shortcut “\(name)”"
+        case let .keyboardShortcut(k): L10n.t("Press %@", k.display)
+        case let .openApp(id): L10n.t("Open %@", appName(id) ?? id)
+        case let .openURL(s): L10n.t("Open %@", s)
+        case let .openFile(p): L10n.t("Open %@", (p as NSString).abbreviatingWithTildeInPath)
+        case .shellScript: L10n.t("Run shell script")
+        case .appleScript: L10n.t("Run AppleScript")
+        case let .shortcut(name): L10n.t("Run shortcut “%@”", name)
         case let .systemKey(k): k.title
-        case let .playback(k, app): "\(k.title) in \(appName(app) ?? Playback.apps.first { $0.id == app }?.name ?? app)"
-        case let .mouseClick(b): "\(b.rawValue.capitalized) click"
+        case let .playback(k, app): L10n.t("%@ in %@", k.title, appName(app) ?? Playback.apps.first { $0.id == app }?.name ?? app)
+        case let .mouseClick(b): b.title
         case let .windowLayout(l): l.title
         case let .window(w): w.title
-        case let .adjust(t): "Adjust \(t.rawValue)"
+        case let .adjust(t): L10n.t("Adjust %@", L10n.t(t.rawValue))
         default: kind.title
         }
     }
@@ -195,24 +196,24 @@ extension Action {
 extension SystemKey {
     public var title: String {
         switch self {
-        case .playPause: "Play or pause"
-        case .nextTrack: "Next track"
-        case .previousTrack: "Previous track"
-        case .volumeUp: "Volume up"
-        case .volumeDown: "Volume down"
-        case .mute: "Mute"
-        case .brightnessUp: "Brightness up"
-        case .brightnessDown: "Brightness down"
-        case .missionControl: "Mission Control"
-        case .appExpose: "App Exposé"
-        case .launchpad: "Launchpad"
-        case .showDesktop: "Show desktop"
-        case .lockScreen: "Lock screen"
-        case .sleep: "Sleep"
-        case .screenshot: "Screenshot"
-        case .screenshotSelection: "Screenshot of a selection"
-        case .desktopLeft: "Desktop on the left"
-        case .desktopRight: "Desktop on the right"
+        case .playPause: L10n.t("Play or pause")
+        case .nextTrack: L10n.t("Next track")
+        case .previousTrack: L10n.t("Previous track")
+        case .volumeUp: L10n.t("Volume up")
+        case .volumeDown: L10n.t("Volume down")
+        case .mute: L10n.t("Mute")
+        case .brightnessUp: L10n.t("Brightness up")
+        case .brightnessDown: L10n.t("Brightness down")
+        case .missionControl: L10n.t("Mission Control")
+        case .appExpose: L10n.t("App Exposé")
+        case .launchpad: L10n.t("Launchpad")
+        case .showDesktop: L10n.t("Show desktop")
+        case .lockScreen: L10n.t("Lock screen")
+        case .sleep: L10n.t("Sleep")
+        case .screenshot: L10n.t("Screenshot")
+        case .screenshotSelection: L10n.t("Screenshot of a selection")
+        case .desktopLeft: L10n.t("Desktop on the left")
+        case .desktopRight: L10n.t("Desktop on the right")
         }
     }
 }
@@ -220,17 +221,17 @@ extension SystemKey {
 extension WindowCommand {
     public var title: String {
         switch self {
-        case .minimize: "Minimize"
-        case .restoreOrMinimize: "Restore size, or minimize"
-        case .close: "Close window"
-        case .fullScreen: "Full screen"
-        case .exitFullScreen: "Leave full screen"
-        case .hideApp: "Hide app"
-        case .hideOthers: "Hide other apps"
-        case .quitApp: "Quit app"
-        case .previousApp: "Switch to previous app"
-        case .showAppWindows: "Show the app’s windows"
-        case .bringAppForward: "Bring all the app’s windows forward"
+        case .minimize: L10n.t("Minimize")
+        case .restoreOrMinimize: L10n.t("Restore size, or minimize")
+        case .close: L10n.t("Close window")
+        case .fullScreen: L10n.t("Full screen")
+        case .exitFullScreen: L10n.t("Leave full screen")
+        case .hideApp: L10n.t("Hide app")
+        case .hideOthers: L10n.t("Hide other apps")
+        case .quitApp: L10n.t("Quit app")
+        case .previousApp: L10n.t("Switch to previous app")
+        case .showAppWindows: L10n.t("Show the app’s windows")
+        case .bringAppForward: L10n.t("Bring all the app’s windows forward")
         }
     }
 }
@@ -238,16 +239,27 @@ extension WindowCommand {
 extension WindowLayout {
     public var title: String {
         switch self {
-        case .maximize: "Maximize"
-        case .center: "Center"
-        case .leftHalf: "Left half"
-        case .rightHalf: "Right half"
-        case .topHalf: "Top half"
-        case .bottomHalf: "Bottom half"
-        case .topLeft: "Top-left quarter"
-        case .topRight: "Top-right quarter"
-        case .bottomLeft: "Bottom-left quarter"
-        case .bottomRight: "Bottom-right quarter"
+        case .maximize: L10n.t("Maximize")
+        case .center: L10n.t("Center")
+        case .leftHalf: L10n.t("Left half")
+        case .rightHalf: L10n.t("Right half")
+        case .topHalf: L10n.t("Top half")
+        case .bottomHalf: L10n.t("Bottom half")
+        case .topLeft: L10n.t("Top-left quarter")
+        case .topRight: L10n.t("Top-right quarter")
+        case .bottomLeft: L10n.t("Bottom-left quarter")
+        case .bottomRight: L10n.t("Bottom-right quarter")
+        }
+    }
+}
+
+extension MouseButton {
+    /// A button with its click, for action names and menus.
+    public var title: String {
+        switch self {
+        case .left: L10n.t("Left click")
+        case .right: L10n.t("Right click")
+        case .middle: L10n.t("Middle click")
         }
     }
 }
@@ -269,13 +281,13 @@ extension ActionError {
 
     public var message: String {
         switch self {
-        case let .unknownKey(k): "Unknown key “\(k)” in a keyboard shortcut."
-        case let .invalidURL(s): "“\(s)” is not a valid URL."
-        case let .appNotFound(id): "Can’t find the app “\(id)”."
-        case let .scriptFailed(m): "A script failed: \(m)"
-        case .timedOut: "A script ran too long and was stopped."
-        case let .launchFailed(m): "Couldn’t start a script: \(m)"
-        case .notDiscrete: "Adjusting a value needs a sliding gesture."
+        case let .unknownKey(k): L10n.t("Unknown key “%@” in a keyboard shortcut.", k)
+        case let .invalidURL(s): L10n.t("“%@” is not a valid URL.", s)
+        case let .appNotFound(id): L10n.t("Can’t find the app “%@”.", id)
+        case let .scriptFailed(m): L10n.t("A script failed: %@", m)
+        case .timedOut: L10n.t("A script ran too long and was stopped.")
+        case let .launchFailed(m): L10n.t("Couldn’t start a script: %@", m)
+        case .notDiscrete: L10n.t("Adjusting a value needs a sliding gesture.")
         case let .failed(m): m
         }
     }
@@ -300,14 +312,14 @@ extension Action {
     public var missingField: String? {
         func empty(_ s: String) -> Bool { s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         switch normalized {
-        case let .keyboardShortcut(k): return empty(k.key) ? "Record a shortcut" : nil
-        case let .openApp(id): return empty(id) ? "Choose an app" : nil
+        case let .keyboardShortcut(k): return empty(k.key) ? L10n.t("Record a shortcut") : nil
+        case let .openApp(id): return empty(id) ? L10n.t("Choose an app") : nil
         case let .openURL(s):
-            if s.isEmpty { return "Enter a URL" }
-            return URL(string: s)?.scheme != nil && !s.contains(where: \.isWhitespace) ? nil : "Enter a valid URL, e.g. https://example.com"
-        case let .openFile(p): return empty(p) ? "Choose a file" : nil
-        case let .shellScript(s), let .appleScript(s): return empty(s) ? "Enter a script" : nil
-        case let .shortcut(n): return empty(n) ? "Enter the shortcut’s name" : nil
+            if s.isEmpty { return L10n.t("Enter a URL") }
+            return URL(string: s)?.scheme != nil && !s.contains(where: \.isWhitespace) ? nil : L10n.t("Enter a valid URL, e.g. https://example.com")
+        case let .openFile(p): return empty(p) ? L10n.t("Choose a file") : nil
+        case let .shellScript(s), let .appleScript(s): return empty(s) ? L10n.t("Enter a script") : nil
+        case let .shortcut(n): return empty(n) ? L10n.t("Enter the shortcut’s name") : nil
         default: return nil
         }
     }

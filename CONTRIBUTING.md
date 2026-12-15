@@ -33,6 +33,7 @@ The file name says what the recognizer must produce. For example `swipe.4.left__
 
 - Every source file starts with `// SPDX-License-Identifier: GPL-3.0-or-later`. Code adapted from another project also names it and its license, as the Vorssaint-derived files do.
 - Match the surrounding code. Prefer the plain, small change. No new dependencies without a reason.
+- User-visible text goes through `L10n.t("…")`; add its Simplified Chinese to `Sources/Localization/Resources/Localizable.xcstrings`. English text is the key and the fallback.
 - Comments explain why, not what.
 - Do not copy code from closed-source tools or from projects whose license is incompatible with GPL-3.0-or-later.
 - Contributions are licensed under GPL-3.0-or-later.

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import Localization
 import Model
 
 public struct ValidationWarning: Equatable, Sendable {
@@ -19,17 +20,17 @@ public enum Validator {
                 switch (a.gesture.isContinuous, a.action) {
                 case (false, .adjust):
                     result.append(.init(kind: .adjustOnDiscreteGesture, bindingIDs: [a.id],
-                                        message: "“\(a.gestureDescription)” fires once, so it can’t adjust a value. Choose a slide along an edge, or another action."))
+                                        message: L10n.t("“%@” fires once, so it can’t adjust a value. Choose a slide along an edge, or another action.", a.gestureDescription)))
                 case (true, let action) where !isAdjust(action):
                     result.append(.init(kind: .discreteActionOnContinuousGesture, bindingIDs: [a.id],
-                                        message: "“\(a.gestureDescription)” is a slide, so it can only adjust volume or brightness."))
+                                        message: L10n.t("“%@” is a slide, so it can only adjust volume or brightness.", a.gestureDescription)))
                 default: break
                 }
             }
             for b in bindings[(i + 1)...] where a.enabled && b.enabled && a.gesture == b.gesture && a.after == b.after
                 && a.modifiers == b.modifiers && overlap(a, b) {
                 result.append(.init(kind: .duplicateTrigger, bindingIDs: [a.id, b.id],
-                                    message: "Another gesture is also set to “\(a.gestureDescription)”. Only one of them runs while both are on."))
+                                    message: L10n.t("Another gesture is also set to “%@”. Only one of them runs while both are on.", a.gestureDescription)))
             }
         }
         return result
