@@ -312,3 +312,26 @@ extension Action {
         }
     }
 }
+
+
+extension HapticFeedback {
+    public var title: String {
+        switch self {
+        case .veryLight: "Very Light Feedback"
+        case .light: "Light Feedback"
+        case .strong: "Strong Feedback"
+        case .lightThenStrong: "Light Then Strong Feedback"
+        case .doubleStrong: "Double Strong Feedback"
+        case .doubleLight: "Double Light Feedback"
+        case .springLight: "Spring Light Feedback"
+        case .springStrong: "Spring Strong Feedback"
+        case .tripleStrong: "Triple Strong Feedback"
+        case .tripleLight: "Triple Light Feedback"
+        case .light2: "Light 2 Feedback"
+        case .normalClick: "Normal Click Feedback"
+        case .forceClick: "Force Click Feedback"
+        case .silentNormalClick: "Silent Normal Click Feedback"
+        case .silentForceClick: "Silent Force Click Feedback"
+        }
+    }
+}

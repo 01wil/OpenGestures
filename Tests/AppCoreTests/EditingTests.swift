@@ -91,6 +91,17 @@ import Testing
         #expect(config.bindings[0].action == .previousWindow)
     }
 
+    @Test func hapticStrengthIsCopiedAndSaved() {
+        let b = Binding(gesture: .tap(fingers: 3), action: .nextWindow, haptic: .strong)
+        var fields = BindingFields(b)
+        #expect(fields.haptic == .strong)
+        fields.haptic = .light
+        #expect(fields.applied(to: b).haptic == .light)
+        #expect(BindingFields(b).haptic == .strong)
+        fields.haptic = nil
+        #expect(fields.applied(to: b).haptic == nil)
+    }
+
     @Test func savingABindingThatWasRemovedMeanwhileDoesNotReAddIt() {
         let b = Binding(gesture: .tap(fingers: 3), action: .nextWindow)
         var config = Configuration(bindings: [])

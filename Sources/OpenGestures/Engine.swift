@@ -25,6 +25,7 @@ final class Engine {
     private let feedback = Feedback()
     private var settings = Settings()
     private var lastKeyDown = 0.0
+    private var lastSlideHaptic: (gesture: Gesture, at: Double)?
     private var keyMonitor: Any?
     /// Shared with the multitouch thread.
     private let touchState = TouchState()
@@ -248,8 +249,9 @@ final class Engine {
                 let place = binding.map { $0.place == .anywhere ? "" : " on \($0.place.rawValue)" } ?? ""
                 log.info("gesture \(event.gesture.id, privacy: .public)\(step, privacy: .public)\(place, privacy: .public) → \(what, privacy: .public)")
             }
-            if event.after != nil, dispatch != nil {
-                NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+            if dispatch != nil, let strength = binding?.haptic ?? (event.after != nil ? .light : nil) {
+                // A slide reports a delta per frame; tick it once when it starts, not on every delta.
+                if event.delta == nil || slideHapticIsDue(event.gesture) { playHaptic(strength) }
             }
             switch dispatch {
             case let .run(action)?:
@@ -275,6 +277,29 @@ final class Engine {
             case nil: break
             }
         }
+    }
+
+    /// Haptic feedback for a binding's chosen preset. The trackpad actuator is the one that works for a
+    /// menu-bar accessory app; NSHapticFeedbackManager is kept as a fallback when no actuator opens.
+    private func playHaptic(_ feedback: HapticFeedback) {
+        if HapticActuator.shared.play(feedback) { return }
+        let pattern: NSHapticFeedbackManager.FeedbackPattern = switch feedback {
+        case .veryLight, .light, .lightThenStrong, .doubleLight, .springLight, .tripleLight, .light2:
+            .alignment
+        case .strong, .doubleStrong, .springStrong, .tripleStrong, .forceClick, .silentForceClick:
+            .levelChange
+        default:
+            .generic
+        }
+        NSHapticFeedbackManager.defaultPerformer.perform(pattern, performanceTime: .now)
+    }
+
+    /// True when a sliding gesture has not ticked for its haptic recently.
+    private func slideHapticIsDue(_ gesture: Gesture) -> Bool {
+        let now = ProcessInfo.processInfo.systemUptime
+        if let last = lastSlideHaptic, last.gesture == gesture, now - last.at < 0.5 { return false }
+        lastSlideHaptic = (gesture, now)
+        return true
     }
 
     // MARK: Typing
@@ -455,6 +480,7 @@ final class Engine {
     /// True when done: a trackpad was found, or the engine is stopped.
     private func restart() -> Bool {
         guard running else { return true }
+        HapticActuator.shared.reset()
         MultitouchBridge.shared.restart(between: pipeline.reset)
         let count = MultitouchBridge.shared.deviceCount
         log.info("engine restarted, \(count) trackpad(s)")
