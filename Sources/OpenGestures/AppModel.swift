@@ -34,6 +34,8 @@ final class AppModel {
     private(set) var pending: [GestureBinding] = []
     /// What the dialog already asked about, so a reload does not ask again. The banner can always ask.
     @ObservationIgnored private var asked: Set<String> = []
+    /// This process only shows the settings window: nothing with side effects may run beside the main app's copy.
+    @ObservationIgnored private(set) var isSettingsHelper = false
 
     var canEdit: Bool { configError == nil }
 
@@ -74,6 +76,23 @@ final class AppModel {
         }
     }
 
+    /// Loads and watches the config for the separate settings-window process. It never starts the gesture engine,
+    /// the updater, the login item or the first-run flow: those belong to the main app alone.
+    func startSettingsHelper() {
+        isSettingsHelper = true
+        do {
+            let loaded = try store.load()
+            config = loaded
+            pending = ActionApproval.pending(loaded.bindings, approved: approvals.load())
+        } catch {
+            configError = error.localizedDescription
+            log.error("config: \(error.localizedDescription, privacy: .private)")
+        }
+        watcher = store.watch { [weak self] result in
+            Task { @MainActor in self?.reloaded(result) }
+        }
+    }
+
     /// Picks up a grant or revoke; when access arrives the engine starts using it without a relaunch.
     func refreshAccessibility() {
         let granted = System.accessibilityGranted
@@ -81,7 +100,7 @@ final class AppModel {
         accessibilityGranted = granted
         if granted { UserDefaults.standard.set(true, forKey: Self.wasGrantedKey) }
         log.info("accessibility \(granted ? "granted" : "revoked", privacy: .public)")
-        if granted { engine.accessibilityGranted() }
+        if granted, !isSettingsHelper { engine.accessibilityGranted() }
     }
 
     /// Saves the change. False when it was not saved: the config file is invalid, or writing it failed.
@@ -127,7 +146,7 @@ final class AppModel {
         case let .success(c):
             configError = nil
             apply(c)
-            askIfNew()
+            if !isSettingsHelper { askIfNew() }
         case let .failure(e):
             configError = e.localizedDescription
             log.error("config: \(e.localizedDescription, privacy: .private)")
@@ -137,6 +156,7 @@ final class AppModel {
     private func apply(_ c: Configuration) {
         config = c
         pending = ActionApproval.pending(c.bindings, approved: approvals.load())
+        guard !isSettingsHelper else { return }
         let waiting = Set(pending.map(\.id))
         engine.configure(bindings: c.bindings.filter { !waiting.contains($0.id) }, settings: c.settings)
         loginItem?.sync(wanted: c.settings.launchAtLogin)

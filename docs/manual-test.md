@@ -84,6 +84,7 @@ Add a binding for each in the settings window, with any gesture you like, and fi
 - [ ] Advanced tuning is collapsed by default.
 - [ ] The launch at login toggle works: log out and in, and the app starts.
 - [ ] The menu bar icon can be hidden and shown again.
+- [ ] Open the settings window: a second process, `OpenGestures --settings-helper`, shows it. Close the window and that process is gone; the menu bar app stays at its idle footprint (~20 MB) in Activity Monitor. Open it again: a new helper starts, on the last pane.
 
 ## Conflict warning
 

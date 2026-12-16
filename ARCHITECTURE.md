@@ -13,7 +13,7 @@ Defined in `Package.swift`. Each is a library target with its own test target, e
 - `Actions` runs a `Model.Action`. Everything with a side effect sits behind a protocol in `Seams.swift` (window commands, event posting, process launching, opening URLs and files), with real implementations in `Live.swift` and fakes in the tests.
 - `CMultitouch` declares the private MultitouchSupport functions. `MultitouchBridge` wraps them and turns device callbacks into `TouchFrame` values.
 - `AppCore` is the app logic without UI: per-device recognition and dispatch, the editor models, display names. Pure, and tested.
-- `OpenGestures` is the app: menu bar item, settings window, first-run screen. It wires the modules together.
+- `OpenGestures` is the app: menu bar item, settings window, first-run screen. It wires the modules together. The settings window runs in a short-lived helper process (`--settings-helper`), started when the window is asked for and gone when it closes, so SwiftUI's view graph and framework caches do not stay in the menu bar app. The helper loads and watches the same config file; edits reach the main app through the file.
 - `og-record` records touch frames to JSON for fixtures.
 
 `WindowHistory` keeps `order[0]` as the current window. The first `previous` goes to `order[1]`, the first `next` to the least recent window. That starts a walk over a frozen snapshot, and each further call moves one step older or newer, wrapping. The walk ends when the user activates a window themselves, and the walked-to window is then recorded as used before the picked one. Activations within half a second of a step are our own focus change echoing back and are ignored.

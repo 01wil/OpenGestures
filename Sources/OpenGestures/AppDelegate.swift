@@ -13,8 +13,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var onboarding: NSWindow?
 
     private let presence = WindowPresence()
+    /// The settings window's process, while it is up.
+    private var settingsHelper: Process?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if SettingsHelper.isActive {
+            runSettingsHelper()
+            return
+        }
         NSApp.mainMenu = Self.mainMenu()
         presence.start()
         model.start()
@@ -46,6 +52,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
     }
 
+    func applicationWillTerminate(_ notification: Notification) {
+        if settingsHelper?.isRunning == true { settingsHelper?.terminate() }
+    }
+
     /// A login item is opened with an "open application" event that says so; a launch from Finder,
     /// Spotlight or the Dock is not. Only those should show a window when the menu bar icon is hidden.
     private static var launchedAtLogin: Bool {
@@ -64,8 +74,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private static let whatsNewKey = "WhatsNewPending"
 
     @objc func showSettings(_ sender: Any?) {
-        settings.show(nil)
-        showPendingWhatsNew()
+        showSettingsWindow(pane: nil)
+        if !SettingsHelper.isActive { showPendingWhatsNew() }
     }
 
     /// New presets an update added while OpenGestures started at login.
@@ -78,8 +88,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func showSettings(pane: Pane) {
-        settings.show(pane)
-        showPendingWhatsNew()
+        showSettingsWindow(pane: pane)
+        if !SettingsHelper.isActive { showPendingWhatsNew() }
+    }
+
+    /// Shows the settings window. It lives in its own helper process, started on demand and gone when the window
+    /// closes: SwiftUI's view graph and framework caches stay with that process instead of the menu bar app.
+    private func showSettingsWindow(pane: Pane?) {
+        if SettingsHelper.isActive { settings.show(pane); return }
+        if let helper = settingsHelper, helper.isRunning {
+            if let pane {
+                DistributedNotificationCenter.default().post(name: SettingsHelper.paneNotification, object: pane.rawValue)
+            }
+            NSRunningApplication(processIdentifier: helper.processIdentifier)?.activate(options: [.activateAllWindows])
+            return
+        }
+        let helper = Process()
+        helper.executableURL = Bundle.main.executableURL
+        helper.arguments = [SettingsHelper.parameter] + (pane.map { [SettingsHelper.paneParameter, $0.rawValue] } ?? [])
+        do {
+            try helper.run()
+            settingsHelper = helper
+        } catch {
+            log.error("settings helper: \(error.localizedDescription, privacy: .public)")
+            settings.show(pane)  // no helper possible: show it here rather than not at all
+        }
+    }
+
+    /// Everything a helper process does: load the config for display, show the one window, quit with it.
+    private func runSettingsHelper() {
+        NSApp.setActivationPolicy(.regular)
+        NSApp.mainMenu = Self.mainMenu()
+        model.startSettingsHelper()
+        settings.onClose = { NSApp.terminate(nil) }
+        settings.show(SettingsHelper.initialPane)
+        DistributedNotificationCenter.default().addObserver(forName: SettingsHelper.paneNotification, object: nil, queue: .main) { [weak self] note in
+            guard let raw = note.object as? String, let pane = Pane(rawValue: raw) else { return }
+            Task { @MainActor in self?.settings.show(pane) }
+        }
     }
 
     func showOnboarding() {
