@@ -120,16 +120,24 @@ final class SettingsNavigation {
 }
 
 @MainActor
-final class SettingsWindowController {
+final class SettingsWindowController: NSObject, NSWindowDelegate {
     private static let frameName = "OpenGesturesSettings"
-    let window: NSWindow
+    private let model: AppModel
     let navigation = SettingsNavigation()
+    /// Made on first use and dropped again when the window closes. Keeping the window, its hosting controller
+    /// and with them SwiftUI's whole view graph alive after close costs about 100 MB for the rest of the run.
+    private(set) var window: NSWindow?
 
     init(model: AppModel) {
+        self.model = model
+        super.init()
+    }
+
+    private func makeWindow() -> NSWindow {
         let host = NSHostingController(rootView: SettingsRoot().environment(model).environment(navigation))
         host.sizingOptions = []
         host.preferredContentSize = Design.windowSize
-        window = NSWindow(contentViewController: host)
+        let window = NSWindow(contentViewController: host)
         window.title = "OpenGestures"
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.toolbarStyle = .unified
@@ -139,12 +147,23 @@ final class SettingsWindowController {
         window.setContentSize(Design.windowSize)
         if !window.setFrameUsingName(Self.frameName) { window.center() }
         window.setFrameAutosaveName(Self.frameName)
+        window.delegate = self
+        return window
     }
 
     func show(_ pane: Pane?) {
         if let pane { navigation.selection = pane == .gestures ? .gestures(.all) : .pane(pane) }
         NSApp.activate()
-        window.makeKeyAndOrderFront(nil)
+        if window == nil { window = makeWindow() }
+        window?.makeKeyAndOrderFront(nil)
+    }
+
+    /// The helper process ends with its window.
+    var onClose: (() -> Void)?
+
+    func windowWillClose(_ notification: Notification) {
+        window = nil
+        onClose?()
     }
 }
 

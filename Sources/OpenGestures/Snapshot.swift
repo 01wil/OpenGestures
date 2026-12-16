@@ -60,9 +60,9 @@ extension AppDelegate {
                     settings.navigation.selection = item
                     settings.show(nil)
                     NSRunningApplication.current.activate(options: [.activateAllWindows])
-                    settings.window.makeKeyAndOrderFront(nil)
+                    settings.window?.makeKeyAndOrderFront(nil)
                     try? await Task.sleep(for: .milliseconds(900))
-                    Self.write(settings.window, to: "\(dir)/settings-\(name)-\(suffix).png")
+                    if let window = settings.window { Self.write(window, to: "\(dir)/settings-\(name)-\(suffix).png") }
                 }
             }
             NSApp.terminate(nil)
