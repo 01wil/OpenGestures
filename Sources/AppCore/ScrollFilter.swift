@@ -19,6 +19,10 @@ public struct ScrollFilter: Sendable {
     /// Gesture-event subtypes apps act on: rotate, magnify, navigation swipe, smart zoom. Touches and pressure pass.
     static let droppedSubtypes: Set<Int64> = [5, 8, 16, 22]
 
+    /// The Dock's own dock-swipe events (Mission Control, App Exposé, Spaces, Launchpad, Show Desktop) arrive
+    /// as a type 30 event with subtype 23 (kIOHIDEventTypeDockSwipe). They drive the system UI, not an app.
+    public static let dockSwipeSubtype: Int64 = 23
+
     private var swallowMomentum = false
     /// All fingers are off the trackpad; only the momentum of the claimed gesture is still being swallowed.
     private var lifted = false
@@ -58,4 +62,14 @@ public struct ScrollFilter: Sendable {
 
     /// Rotate, magnify, swipe and smart zoom events (types 18, 30, 31, 32).
     public func otherGesture() -> Verdict { lifted ? .passAndDisarm : .drop }
+
+    /// Any gesture-type event, by its raw CGEvent type and the subtype in field 110. The Dock reports its own
+    /// swipe as type 30 (magnify) with subtype 23. Dropping it leaves Mission Control, App Exposé and the
+    /// others stuck halfway: it is the system's gesture, not an app's response to the claimed one, so it
+    /// always passes. The older rotate/magnify/swipe/smart-zoom events (18, 30, 31, 32) keep being dropped.
+    public func gesture(type: Int64, subtype: Int64) -> Verdict {
+        if type == 30, subtype == Self.dockSwipeSubtype { return .pass }
+        if type == 29 { return gesture(subtype: subtype) }
+        return otherGesture()
+    }
 }

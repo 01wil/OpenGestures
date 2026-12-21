@@ -196,16 +196,15 @@ final class Suppression: @unchecked Sendable {
         default:
             break
         }
-        let verdict: ScrollFilter.Verdict = switch type.rawValue {
-        case 22:
+        let verdict: ScrollFilter.Verdict = if type.rawValue == 22 {
             filter.scroll(phase: event.getIntegerValueField(.scrollWheelEventScrollPhase),
                           momentum: event.getIntegerValueField(.scrollWheelEventMomentumPhase),
                           continuous: event.getIntegerValueField(.scrollWheelEventIsContinuous) != 0)
-        case 29:
-            // Field 110 is the gesture subtype (undocumented).
-            filter.gesture(subtype: event.getIntegerValueField(CGEventField(rawValue: 110)!))
-        default:
-            filter.otherGesture()
+        } else {
+            // Field 110 is the gesture subtype (undocumented). The Dock's dock-swipe is subtype 23: it must
+            // pass, or Mission Control freezes mid-swipe.
+            filter.gesture(type: Int64(type.rawValue),
+                           subtype: event.getIntegerValueField(CGEventField(rawValue: 110)!))
         }
         switch verdict {
         case .pass: return pass
