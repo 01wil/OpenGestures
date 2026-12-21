@@ -57,4 +57,26 @@ import Testing
         for s: Int64 in [5, 8, 16, 22] { #expect(f.gesture(subtype: s) == .drop) }
         for s: Int64 in [0, 11, 23] { #expect(f.gesture(subtype: s) == .pass) }
     }
+
+    @Test func theDocksOwnSwipeAlwaysPasses() {
+        let f = ScrollFilter()
+        #expect(ScrollFilter.dockSwipeSubtype == 23)
+        // Mission Control, App Exposé, Spaces: a type 30 event with subtype 23 (kIOHIDEventTypeDockSwipe).
+        // It is the system's gesture, not an app reacting to ours: dropping it freezes Mission Control.
+        #expect(f.gesture(type: 30, subtype: 23) == .pass)
+        // Its companion type 29 marker (subtype 0) passes as it always did.
+        #expect(f.gesture(type: 29, subtype: 0) == .pass)
+        // The other old-style gesture events are still dropped while a claimed touch is on.
+        #expect(f.gesture(type: 30, subtype: 8) == .drop)
+        #expect(f.gesture(type: 31, subtype: 0) == .drop)
+        #expect(f.gesture(type: 18, subtype: 0) == .drop)
+        #expect(f.gesture(type: 32, subtype: 0) == .drop)
+    }
+
+    @Test func aDockSwipeAfterTheLiftDoesNotDisarm() {
+        var f = ScrollFilter()
+        f.fingersLifted()
+        #expect(f.gesture(type: 30, subtype: 23) == .pass)
+        #expect(f.gesture(type: 29, subtype: 8) == .passAndDisarm)
+    }
 }

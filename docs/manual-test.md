@@ -134,6 +134,7 @@ New gestures and places
 Polish
 
 - [ ] In Safari with history, fast 4-finger swipes never go back a page; 2-finger scrolling right after feels normal.
+- [ ] With "Keep apps from reacting to gestures" on (also with 3-finger bindings enabled), macOS's own 4-finger swipe up opens Mission Control and swipe down leaves it: neither gets stuck halfway.
 - [ ] Edge slide for volume: the pointer stays where it was and moves again after lifting.
 - [ ] Feedback: a label near the pointer names the action, then fades. Off in General: no label.
 - [ ] Type in a text field and tap with 3 fingers within half a second: nothing. A second later: middle click.
